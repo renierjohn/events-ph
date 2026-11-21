@@ -15,7 +15,7 @@ export function NearbyCard({
   onHover?: (slug: string | null) => void
 }) {
   return (
-    <article className="ncard" onMouseEnter={() => onHover?.(court.slug)} onMouseLeave={() => onHover?.(null)}>
+    <article className="ncard" onMouseEnter={() => onHover?.(court.slug)} onMouseLeave={() => onHover?.(null)} onFocus={() => onHover?.(court.slug)} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onHover?.(null) }}>
       <Link to={`/courts/${court.slug}`} className="ncard-img-link" tabIndex={-1} aria-hidden="true">
         {index != null && <span className="ncard-num">{index}</span>}
         {km != null && <span className="ncard-dist">{distanceLabel(km)}</span>}
@@ -27,6 +27,7 @@ export function NearbyCard({
       </Link>
       <div className="ncard-body">
         <h3 className="ncard-title">{court.name}</h3>
+        {km != null && <span className="sr-only">{distanceLabel(km)}</span>}
         <Stars rating={court.rating} reviews={court.reviews} />
         {court.address && <p className="ncard-addr">{court.address}</p>}
         <div className="ncard-actions">

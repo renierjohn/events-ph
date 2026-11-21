@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { courtJsonLd, jsonLdScript, sitemapXml } from '../seo-body.ts'
+import { courtJsonLd, jsonLdScript, legalPage, sitemapXml } from '../seo-body.ts'
 import { makeCourt } from './fixtures/court.ts'
 
 describe('courtJsonLd', () => {
@@ -23,6 +23,15 @@ describe('courtJsonLd', () => {
 
 test('sitemapXml', () => {
   expect(sitemapXml(['a'])).toContain('<loc>https://events-ph.com/courts/a</loc>')
+  expect(sitemapXml([])).toContain('<loc>https://events-ph.com/privacy</loc>')
+  expect(sitemapXml([])).toContain('<loc>https://events-ph.com/terms</loc>')
+})
+test.each(['privacy', 'terms'] as const)('prebuilt %s page has its own canonical and policy content', (page) => {
+  const html = legalPage('<html><head><title>x</title></head><body><div id="root"></div></body></html>', page)
+  expect(html).toContain(`rel="canonical" href="https://events-ph.com/${page}"`)
+  expect(html).toContain(page === 'privacy' ? '<h2>Information We Collect</h2>' : '<h2>Use License</h2>')
+  expect(html).toContain('June 2026')
+  expect(html).not.toContain('Page not found')
 })
 
 import { courtPage } from '../seo-body.ts'

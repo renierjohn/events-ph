@@ -64,6 +64,10 @@ export default {
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405 })
 
     const route = routeRequest(pathname)
+    if (route.kind === 'legal') {
+      if (pathname.endsWith('/')) return Response.redirect(`${origin}/${route.page}${url.search}`, 301)
+      return staticFile(env, origin, `/${route.page}.html`)
+    }
     if (route.kind === 'r2') {
       const res = await serveR2(env, route.key, req)
       // Preview builds (KEEP_COURTS=1) ship court data in dist/; production builds strip it, so this stays a 404 there.

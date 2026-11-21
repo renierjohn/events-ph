@@ -1,23 +1,36 @@
-import { Suspense, lazy } from 'react'
-import { Link, NavLink, Route, Routes } from 'react-router'
+import { Suspense, lazy, useEffect, useRef } from 'react'
+import { Link, NavLink, Route, Routes, useLocation } from 'react-router'
 import CourtDetail from './pages/CourtDetail.tsx'
 import CourtList from './pages/CourtList.tsx'
 import Home from './pages/Home.tsx'
 import NotFound from './pages/NotFound.tsx'
+import LegalPage from './pages/LegalPage.tsx'
 
 // Dev-only debug pages: `import.meta.env.DEV` is false in production builds, so this import is dropped.
 const DebugApp = import.meta.env.DEV ? lazy(() => import('./debug/DebugApp.tsx')) : null
+const copyrightYear = new Date().getFullYear()
 
 export default function App() {
+  const { pathname } = useLocation()
+  const previousPath = useRef(pathname)
+  const content = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (previousPath.current === pathname) return
+    previousPath.current = pathname
+    content.current?.focus()
+    document.documentElement.scrollTop = 0
+    document.body.scrollTop = 0
+  }, [pathname])
   return (
     <>
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="topbar">
         <div className="wrap topbar-inner">
           <Link to="/" className="brand">
             <img src="/logo.png" alt="" width={32} height={32} className="brand-logo" />
-            Events PH
+            <span>Events PH<span className="brand-caption">FIND YOUR NEXT GAME</span></span>
           </Link>
-          <nav className="nav">
+          <nav className="nav" aria-label="Main navigation">
             <NavLink to="/" end>
               Home
             </NavLink>
@@ -25,10 +38,13 @@ export default function App() {
           </nav>
         </div>
       </header>
+      <div id="main-content" tabIndex={-1} ref={content}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/courts" element={<CourtList />} />
         <Route path="/courts/:slug" element={<CourtDetail />} />
+        <Route path="/privacy" element={<LegalPage page="privacy" />} />
+        <Route path="/terms" element={<LegalPage page="terms" />} />
         {DebugApp && (
           <Route
             path="/debug/*"
@@ -41,8 +57,13 @@ export default function App() {
         )}
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </div>
       <footer className="footer">
-        <div className="wrap small">© Events PH · Court data from Google Maps</div>
+        <div className="wrap footer-inner">
+          <div><Link className="footer-brand" to="/">Events PH</Link><p>Less searching. More playing.</p><span className="small">Court data from Google Maps. Confirm hours with the venue.</span></div>
+          <nav aria-label="Footer navigation"><Link to="/">Home</Link><Link to="/courts">Explore courts</Link><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms and Conditions</Link><a href="#main-content">Back to top ↑</a></nav>
+        </div>
+        <div className="wrap footer-bottom small">© {copyrightYear} Events PH · Made for the Philippine pickleball community</div>
       </footer>
     </>
   )

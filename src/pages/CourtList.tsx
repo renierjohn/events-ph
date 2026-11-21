@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { CourtCard } from '../components/CourtCard.tsx'
 import { filterCourts, useCourts } from '../data/courts.ts'
 import { LIST_TITLE } from '../data/seo.ts'
@@ -9,67 +9,44 @@ export const PAGE_SIZE = 40
 
 export default function CourtList() {
   const { courts, error } = useCourts()
-  const [params] = useSearchParams()
-  const [q, setQ] = useState(() => params.get('q') ?? '')
-  const [city, setCity] = useState('')
-  // How many cards are shown; resets when the search or city changes.
-  const [limit, setLimit] = useState(PAGE_SIZE)
-  useEffect(() => {
-    document.title = LIST_TITLE
-  }, [])
-  const cities = useMemo(() => [...new Set((courts ?? []).map((c) => c.city))].sort(), [courts])
-  const shown = useMemo(() => filterCourts(courts ?? [], q, city), [courts, q, city])
-
+  const [params, setParams] = useSearchParams()
+  const q = params.get('q') ?? ''
+  const city = params.get('city') ?? ''
+  const sort = params.get('sort') ?? 'name'
+  const filterKey = params.toString()
+  const [pagination, setPagination] = useState({ key: filterKey, limit: PAGE_SIZE })
+  const limit = pagination.key === filterKey ? pagination.limit : PAGE_SIZE
+  useEffect(() => { document.title = LIST_TITLE }, [])
+  const cities = useMemo(() => [...new Set((courts ?? []).map(c => c.city).filter(Boolean))].sort(), [courts])
+  const shown = useMemo(() => {
+    const results = filterCourts(courts ?? [], q, city)
+    return [...results].sort((a, b) => sort === 'rating'
+      ? (b.rating ?? -1) - (a.rating ?? -1) || (b.reviews ?? 0) - (a.reviews ?? 0)
+      : sort === 'name-desc' ? b.name.localeCompare(a.name) : a.name.localeCompare(b.name))
+  }, [courts, q, city, sort])
+  const update = (key: string, value: string) => {
+    const next = new URLSearchParams(params)
+    if (value) next.set(key, value); else next.delete(key)
+    setParams(next, { replace: true })
+    setPagination({ key: next.toString(), limit: PAGE_SIZE })
+  }
+  const clear = () => { setParams({}, { replace: true }); setPagination({ key: '', limit: PAGE_SIZE }) }
   return (
-    <main className="wrap">
-      <h1>Pickleball Courts in the Philippines</h1>
+    <main className="wrap directory">
+      <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">Court directory</span></nav>
+      <div className="directory-heading"><div><p className="eyebrow">FIND YOUR PLACE TO PLAY</p><h1>Pickleball Courts in the Philippines</h1><p className="lead">Your next great game is closer than you think. Explore courts by name or city.</p></div><span className="directory-badge" aria-hidden="true">LET’S<br />PLAY ↗</span></div>
       <div className="filters">
-        <input
-          type="search"
-          placeholder="Search courts"
-          aria-label="Search courts"
-          value={q}
-          onChange={(e) => {
-            setQ(e.target.value)
-            setLimit(PAGE_SIZE)
-          }}
-        />
-        <select
-          aria-label="City"
-          value={city}
-          onChange={(e) => {
-            setCity(e.target.value)
-            setLimit(PAGE_SIZE)
-          }}
-        >
-          <option value="">All cities</option>
-          {cities.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
+        <label className="filter-field filter-search"><span>Search courts</span><input type="search" placeholder="Court name, city, or province" value={q} onChange={e => update('q', e.target.value)} /></label>
+        <label className="filter-field"><span id="city-filter-label">City</span><select aria-labelledby="city-filter-label" value={city} onChange={e => update('city', e.target.value)}><option value="">All cities</option>{city && !cities.includes(city) && <option value={city}>{city}</option>}{cities.map(c => <option key={c}>{c}</option>)}</select></label>
+        <label className="filter-field"><span id="sort-filter-label">Sort by</span><select aria-labelledby="sort-filter-label" value={sort} onChange={e => update('sort', e.target.value)}><option value="name">Name: A–Z</option><option value="name-desc">Name: Z–A</option><option value="rating">Highest rated</option></select></label>
+        {(q || city || sort !== 'name') && shown.length > 0 && <button type="button" className="btn btn-outline filter-clear" onClick={clear}>Clear filters</button>}
       </div>
-      {error && <p className="muted">Couldn't load courts. Please try again.</p>}
-      {!courts && !error && <p className="muted">Loading…</p>}
-      {courts && (
-        <p className="muted small">
-          {shown.length > limit
-            ? `Showing ${limit} of ${shown.length} courts`
-            : `${shown.length} court${shown.length === 1 ? '' : 's'}`}
-        </p>
-      )}
-      <div className="grid">
-        {shown.slice(0, limit).map((c) => (
-          <CourtCard key={c.slug} court={c} />
-        ))}
-      </div>
-      {shown.length > limit && (
-        <div className="load-more">
-          <button type="button" className="btn btn-outline btn-lg" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
-            Load More
-          </button>
-          <span className="muted small">{Math.min(PAGE_SIZE, shown.length - limit)} more</span>
-        </div>
-      )}
+      {error && <div className="empty-state" role="alert"><h2>We couldn’t load the courts</h2><p>Please check your connection and try again.</p><button className="btn" onClick={() => window.location.reload()}>Try again</button></div>}
+      {!courts && !error && <p className="loading-state" role="status">Finding your next court…</p>}
+      {courts && <div className="results-bar"><p className="muted small" role="status" aria-live="polite" aria-atomic="true">{shown.length > limit ? `Showing ${limit} of ${shown.length} courts` : `${shown.length} court${shown.length === 1 ? '' : 's'}`}</p><span className="small muted">Discover. Plan. Play.</span></div>}
+      {courts && !shown.length && <div className="empty-state"><span className="empty-symbol" aria-hidden="true">⌕</span><h2>No courts found</h2><p>Try another name or city, or clear your filters to explore all courts.</p><button type="button" className="btn btn-primary" onClick={clear}>Clear filters</button></div>}
+      <div className="grid" aria-label="Court results">{shown.slice(0, limit).map(c => <CourtCard key={c.slug} court={c} />)}</div>
+      {shown.length > limit && <div className="load-more"><button type="button" className="btn btn-outline btn-lg" onClick={() => setPagination({ key: filterKey, limit: limit + PAGE_SIZE })}>Load More</button><span className="muted small">{Math.min(PAGE_SIZE, shown.length - limit)} more</span></div>}
     </main>
   )
 }

@@ -1,4 +1,4 @@
-export type Route = { kind: 'r2'; key: string } | { kind: 'court'; slug: string } | { kind: 'static' }
+export type Route = { kind: 'r2'; key: string } | { kind: 'court'; slug: string } | { kind: 'legal'; page: 'privacy' | 'terms' } | { kind: 'static' }
 
 const SLUG = '[a-z0-9][a-z0-9-]*'
 const R2_FILE = new RegExp(`^/courts/(?:index\\.json|${SLUG}/[\\w-]+\\.(?:json|webp))$`)
@@ -6,6 +6,8 @@ const COURT_PAGE = new RegExp(`^/courts/(${SLUG})/?$`)
 
 export function routeRequest(pathname: string): Route {
   if (pathname.includes('..')) return { kind: 'static' }
+  if (pathname === '/privacy' || pathname === '/privacy/') return { kind: 'legal', page: 'privacy' }
+  if (pathname === '/terms' || pathname === '/terms/') return { kind: 'legal', page: 'terms' }
   if (R2_FILE.test(pathname)) return { kind: 'r2', key: pathname.slice(1) }
   const m = pathname.match(COURT_PAGE)
   if (m) return { kind: 'court', slug: m[1] }

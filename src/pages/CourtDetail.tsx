@@ -29,8 +29,8 @@ export default function CourtDetail() {
   }, [court])
 
   if (notFound) return <NotFound />
-  if (error) return <main className="wrap center muted">Couldn't load this court. Please try again.</main>
-  if (!court) return <main className="wrap center muted">Loading…</main>
+  if (error) return <main className="wrap center"><div className="empty-state" role="alert"><h1>We couldn’t load this court</h1><p>Please check your connection and try again.</p><button className="btn btn-primary" onClick={() => window.location.reload()}>Try again</button> <Link className="btn" to="/courts">Browse all courts</Link></div></main>
+  if (!court) return <main className="wrap center muted"><p role="status">Loading court details…</p></main>
 
   // Fallback when nothing is within 5 km: nearest courts in the same city.
   const nearby = courts && within.length === 0 ? nearestCourts(court, courts, 4) : []
@@ -44,10 +44,10 @@ export default function CourtDetail() {
       <section className="wrap court-top">
         <nav className="crumbs" aria-label="Breadcrumb">
           <Link to="/">Home</Link>
-          <span>/</span>
+          <span aria-hidden="true">/</span>
           <Link to="/courts">Courts</Link>
-          <span>/</span>
-          <span className="crumbs-here">{court.name}</span>
+          <span aria-hidden="true">/</span>
+          <span className="crumbs-here" aria-current="page">{court.name}</span>
         </nav>
         <h1 className="court-title">{court.name}</h1>
         <div className="meta-line">
@@ -67,6 +67,7 @@ export default function CourtDetail() {
           </div>
           <aside className="court-side">
             <div className="info-card">
+              <h2 className="info-heading">Plan your visit</h2>
               <ul className="info-list">
                 {court.address && (
                   <li>
@@ -98,6 +99,7 @@ export default function CourtDetail() {
                   <li>
                     <Icon name="clock" />
                     <table className="hours">
+                      <caption className="sr-only">Opening hours for {court.name}</caption>
                       <tbody>
                         {hours.map((d) => (
                           <tr key={d}>
@@ -127,7 +129,7 @@ export default function CourtDetail() {
         <h2>Around {court.name}</h2>
         <p className="muted around-sub">
           {within.length
-            ? `Pickleball courts within ${RADIUS_KM} km · hover a card to find it on the map · tap a pin for details`
+            ? `Pickleball courts within ${RADIUS_KM} km · focus or hover a card to highlight its pin · select a pin for details`
             : `No other pickleball courts within ${RADIUS_KM} km yet.`}
         </p>
         <NearbyMap court={court} nearby={within} radiusKm={RADIUS_KM} highlight={hover} />
@@ -151,10 +153,10 @@ export default function CourtDetail() {
           <h2>Frequently asked questions</h2>
           <div className="faq">
             {faq.map((f) => (
-              <div key={f.q} className="faq-item">
-                <h3>{f.q}</h3>
+              <details key={f.q} className="faq-item">
+                <summary>{f.q}</summary>
                 <p>{f.a}</p>
-              </div>
+              </details>
             ))}
           </div>
         </section>

@@ -21,6 +21,23 @@ afterEach(() => {
 const cards = () => document.querySelectorAll('.card').length
 const renderList = () => render(<MemoryRouter initialEntries={['/courts']}><CourtList /></MemoryRouter>)
 
+test('empty results offer a reset that restores courts', async () => {
+  renderList()
+  await screen.findByText('Showing 40 of 95 courts')
+  fireEvent.change(screen.getByLabelText('Search courts'), { target: { value: 'no-such-court' } })
+  expect(screen.getByText('No courts found')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+  expect(cards()).toBe(40)
+  expect(screen.getByRole('status').textContent).toContain('Showing 40 of 95 courts')
+})
+
+test('court sorting changes the visible order', async () => {
+  renderList()
+  await screen.findByText('Showing 40 of 95 courts')
+  fireEvent.change(screen.getByLabelText('Sort by'), { target: { value: 'name-desc' } })
+  expect(document.querySelector('.card-title')?.textContent).toBe('Court 94')
+})
+
 test('shows 40, Load More adds 40 more, then hides', async () => {
   expect(PAGE_SIZE).toBe(40)
   renderList()

@@ -1,10 +1,11 @@
-import { useId, useMemo, useState } from 'react'
+import { useId, useMemo, useState, type Ref } from 'react'
 import { useNavigate } from 'react-router'
 import { suggestCourts } from '../data/courts.ts'
 import type { CourtIndexItem } from '../types/court.ts'
+import { Icon } from './Icon.tsx'
 
 /** Search box with court suggestions (name + place on the left, photo on the right). */
-export function CourtSearch({ courts }: { courts: CourtIndexItem[] | null }) {
+export function CourtSearch({ courts, onLocate, locationButtonRef }: { courts: CourtIndexItem[] | null; onLocate?: () => void; locationButtonRef?: Ref<HTMLButtonElement> }) {
   const navigate = useNavigate()
   const id = useId()
   const [q, setQ] = useState('')
@@ -53,6 +54,7 @@ export function CourtSearch({ courts }: { courts: CourtIndexItem[] | null }) {
         type="text"
         role="combobox"
         aria-label="Search pickleball courts"
+        aria-describedby={`${id}-help`}
         aria-expanded={shown}
         aria-controls={`${id}-list`}
         aria-autocomplete="list"
@@ -69,11 +71,14 @@ export function CourtSearch({ courts }: { courts: CourtIndexItem[] | null }) {
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
       />
+      {onLocate && <button ref={locationButtonRef} type="button" className="search-locate" aria-label="Find courts near me" title="Find courts within 5 km of my location" onClick={onLocate}><Icon name="nav" /></button>}
       <button type="submit" className="btn btn-primary search-btn">
         Search
       </button>
+      <span id={`${id}-help`} className="sr-only">Type a court or city. Use up and down arrow keys to choose a suggestion, Enter to open it, or Escape to dismiss.</span>
+      <span className="sr-only" role="status" aria-live="polite">{shown ? `${results.length} suggestions available` : ''}</span>
       {shown && (
-        <ul className="search-list" role="listbox" id={`${id}-list`}>
+        <ul className="search-list" role="listbox" aria-label="Court suggestions" id={`${id}-list`}>
           {results.map((c, i) => (
             <li
               key={c.slug}
@@ -81,11 +86,8 @@ export function CourtSearch({ courts }: { courts: CourtIndexItem[] | null }) {
               role="option"
               aria-selected={i === active}
               className={`search-opt${i === active ? ' active' : ''}`}
-              // mousedown, not click: fires before the input's blur closes the list
-              onMouseDown={(e) => {
-                e.preventDefault()
-                go(c)
-              }}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => go(c)}
               onMouseEnter={() => setActive(i)}
             >
               <span className="search-text">

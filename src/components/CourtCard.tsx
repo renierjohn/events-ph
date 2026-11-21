@@ -18,6 +18,7 @@ export function CourtCard({ court }: { court: CourtIndexItem }) {
         <p className="card-meta">
           <span className="chip">{court.city}</span>
         </p>
+        <span className="card-cta">Explore court <span aria-hidden="true">↗</span></span>
       </div>
     </Link>
   )

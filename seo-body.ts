@@ -3,6 +3,7 @@ import { courtsWithin, distanceLabel } from './src/data/courts.ts'
 import { LIST_TITLE, SITE_NAME, SITE_URL, courtTitle } from './src/data/seo.ts'
 import type { Court, CourtIndexItem } from './src/types/court.ts'
 import { safeUrl } from './scripts/lib/maps.ts'
+import { LEGAL_PAGES, type LegalNode, type LegalPageId } from './src/data/legal.ts'
 
 export const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -121,7 +122,7 @@ export function listBodyHtml(items: CourtIndexItem[]): string {
 }
 
 export function sitemapXml(slugs: string[]): string {
-  const urls = [`${SITE_URL}/`, `${SITE_URL}/courts`, ...slugs.map(courtUrl)]
+  const urls = [`${SITE_URL}/`, `${SITE_URL}/courts`, `${SITE_URL}/privacy`, `${SITE_URL}/terms`, ...slugs.map(courtUrl)]
   return (
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
     urls.map((u) => `  <url><loc>${esc(u)}</loc></url>`).join('\n') +
@@ -202,4 +203,14 @@ export function listPage(template: string, items: CourtIndexItem[]): string {
     },
     listBodyHtml(items),
   )
+}
+
+/** Use the same source policy content for direct visits and the React app. */
+export function legalPage(template: string, page: LegalPageId): string {
+  const policy = LEGAL_PAGES[page]
+  const nodeHtml = (node: LegalNode): string => typeof node === 'string' ? esc(node) : `<${node.tag}>${node.children.map(nodeHtml).join('')}</${node.tag}>`
+  const body = `<main><nav aria-label="Breadcrumb"><a href="/">Home</a> / ${esc(policy.title)}</nav><h1>${esc(policy.title)}</h1><p>${esc(policy.description)}</p><p>Last updated: <time datetime="${policy.updatedDate}">${esc(policy.updated)}</time></p>` +
+    policy.sections.map(section => `<section id="${esc(section.id)}"><h2>${esc(section.title)}</h2>${section.content.map(nodeHtml).join('')}</section>`).join('') +
+    `<nav aria-label="Policies"><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms and Conditions</a></nav></main>`
+  return renderPage(template, { title: `${policy.title} | ${SITE_NAME}`, description: policy.description, canonical: `${SITE_URL}/${page}`, image: '/icon-512.png', jsonLd: [] }, body)
 }
