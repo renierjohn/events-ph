@@ -244,3 +244,5 @@ button.chip-map { cursor: pointer; }
   .around-head { flex-direction: column; gap: .15rem; align-items: flex-start; }
 }
 .card-img, .ncard-img, .gal-main img { height: auto; }
+.load-more { display: flex; flex-direction: column; align-items: center; gap: .4rem; margin: 2rem 0 0; }
+@media (max-width: 600px) { .load-more .btn { width: 100%; justify-content: center; min-height: 48px; } }

@@ -1,0 +1,49 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import CourtList, { PAGE_SIZE } from '../src/pages/CourtList.tsx'
+import type { CourtIndexItem } from '../src/types/court.ts'
+
+const courts: CourtIndexItem[] = Array.from({ length: 95 }, (_, i) => ({
+  slug: `c${i}`, name: `Court ${String(i).padStart(2, '0')}`, city: i < 50 ? 'Taguig' : 'Cebu City', province: '',
+  rating: 4, reviews: 10, coordinates: { lat: 14, lng: 121 }, thumbnail: null, address: null,
+}))
+
+beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(courts), { headers: { 'content-type': 'application/json' } })))
+})
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
+
+const cards = () => document.querySelectorAll('.card').length
+const renderList = () => render(<MemoryRouter initialEntries={['/courts']}><CourtList /></MemoryRouter>)
+
+test('shows 40, Load More adds 40 more, then hides', async () => {
+  expect(PAGE_SIZE).toBe(40)
+  renderList()
+  await screen.findByText('Showing 40 of 95 courts')
+  expect(cards()).toBe(40)
+  fireEvent.click(screen.getByRole('button', { name: 'Load More' }))
+  expect(cards()).toBe(80)
+  expect(screen.getByText('Showing 80 of 95 courts')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Load More' }))
+  expect(cards()).toBe(95)
+  expect(screen.queryByRole('button', { name: 'Load More' })).toBeNull()
+  expect(screen.getByText('95 courts')).toBeTruthy()
+})
+
+test('changing the search or city starts again at 40', async () => {
+  renderList()
+  await screen.findByText('Showing 40 of 95 courts')
+  fireEvent.click(screen.getByRole('button', { name: 'Load More' }))
+  expect(cards()).toBe(80)
+  fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Taguig' } })
+  expect(cards()).toBe(40)
+  expect(screen.getByText('Showing 40 of 50 courts')).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Search courts'), { target: { value: 'Court 0' } })
+  expect(cards()).toBe(10)
+  expect(screen.queryByRole('button', { name: 'Load More' })).toBeNull()
+})
