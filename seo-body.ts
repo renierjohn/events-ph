@@ -152,7 +152,7 @@ export function courtPage(template: string, c: Court): string {
   const ld = [courtJsonLd(c), faqJsonLd(c)].filter((x): x is object => x !== null)
   return renderPage(
     template,
-    { title: courtTitle(c), description: courtDescription(c), canonical: courtUrl(c.slug), image: c.thumbnail, jsonLd: ld },
+    { title: courtTitle(c), description: courtDescription(c), canonical: courtUrl(c.slug), image: c.thumbnail ?? '/icon-512.png', jsonLd: ld },
     courtBodyHtml(c),
   )
 }
@@ -164,7 +164,7 @@ export function listPage(template: string, items: CourtIndexItem[]): string {
       title: LIST_TITLE,
       description: `Find ${items.length} pickleball courts in the Philippines with photos, opening hours, phone numbers, and directions.`,
       canonical: `${SITE_URL}/courts`,
-      image: items.find((x) => x.thumbnail)?.thumbnail ?? null,
+      image: items.find((x) => x.thumbnail)?.thumbnail ?? '/icon-512.png',
       jsonLd: [listJsonLd(items)],
     },
     listBodyHtml(items),

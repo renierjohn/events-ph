@@ -10,6 +10,7 @@ export default function App() {
       <header className="topbar">
         <div className="wrap topbar-inner">
           <Link to="/" className="brand">
+            <img src="/logo.png" alt="" width={32} height={32} className="brand-logo" />
             events-ph
           </Link>
           <nav>
