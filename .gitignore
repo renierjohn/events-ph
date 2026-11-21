@@ -28,3 +28,4 @@ public/courts/
 .env
 .wrangler/
 .superpowers/
+.playwright-profile/

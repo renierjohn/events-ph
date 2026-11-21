@@ -1,0 +1,330 @@
+#!/usr/bin/env bun
+/**
+ * Scrape pickleball courts from Google Maps into public/courts/.
+ *
+ *   bun run scrape:courts "Taguig, Metro Manila" --max 20 --images 6
+ *   bun run scrape:courts "Cebu City, Cebu" --in "Mandaue, Cebu" --max 10
+ *   bun run scrape:courts --login        # sign in to Google once; later runs reuse the profile
+ *   flags: --max N (20) --images N (6) --query "pickleball court" --headful --keep-all
+ *
+ * Signed out, Google Maps shows a "limited view" (1 photo, no review count, today's hours only).
+ * The browser profile in .playwright-profile/ keeps the Google sign-in between runs.
+ */
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
+import { chromium, type Page } from 'playwright'
+import type { Court, CourtImage } from '../src/types/court.ts'
+import { mergeIndex, readIndex, toIndexItem, writeIndex } from './lib/courtsIndex.ts'
+import { isDeleted, loadDeleted } from './lib/deleted.ts'
+import { isPickleball, parseCoords, parseHours, parsePlaceId, splitPlace } from './lib/maps.ts'
+import { uniqueSlug } from './lib/slug.ts'
+import { toWebpUnder } from './lib/webp.ts'
+
+export const COURTS_DIR = fileURLToPath(new URL('../public/courts', import.meta.url))
+
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    max: { type: 'string', default: '20' },
+    images: { type: 'string', default: '6' },
+    query: { type: 'string', default: 'pickleball court' },
+    in: { type: 'string' },
+    headful: { type: 'boolean', default: false },
+    'keep-all': { type: 'boolean', default: false },
+    login: { type: 'boolean', default: false },
+  },
+})
+
+const PROFILE_DIR = fileURLToPath(new URL('../.playwright-profile', import.meta.url))
+
+if (values.login) {
+  const ctx = await chromium.launchPersistentContext(PROFILE_DIR, { headless: false, locale: 'en-US' })
+  const page = ctx.pages()[0] ?? (await ctx.newPage())
+  await page.goto('https://accounts.google.com/ServiceLogin?continue=https://www.google.com/maps')
+  console.log('Sign in to Google in the opened window, then close the window.')
+  await new Promise<void>((r) => ctx.on('close', () => r()))
+  process.exit(0)
+}
+
+const place = positionals[0]
+if (!place) {
+  console.error('usage: bun run scrape:courts "<City, Province>" [--in "<search place>"] [--max 20] [--images 6]')
+  process.exit(1)
+}
+const max = Number(values.max)
+const maxImages = Number(values.images)
+const searchPlace = values.in ?? place
+const { city, province } = splitPlace(place)
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const jitter = () => sleep(1000 + Math.random() * 2000)
+
+async function acceptConsent(page: Page) {
+  if (!page.url().includes('consent.google')) return
+  const btn = page.getByRole('button', { name: /accept all|reject all/i }).first()
+  await btn.click().catch(() => {})
+  await page.waitForURL(/google\.[a-z.]+\/maps/, { timeout: 15000 }).catch(() => {})
+}
+
+async function collectResultLinks(page: Page, limit: number): Promise<string[]> {
+  const url = `https://www.google.com/maps/search/${encodeURIComponent(`${values.query} in ${searchPlace}`)}?hl=en`
+  await page.goto(url, { waitUntil: 'domcontentloaded' })
+  await acceptConsent(page)
+  // A single exact hit opens the place directly instead of a feed.
+  const feed = page.locator('div[role="feed"]')
+  const hasFeed = await feed.waitFor({ timeout: 15000 }).then(
+    () => true,
+    () => false,
+  )
+  if (!hasFeed) return page.url().includes('/maps/place/') ? [page.url()] : []
+
+  let last = -1
+  for (let i = 0; i < 40; i++) {
+    const links = await page.locator('div[role="feed"] a[href*="/maps/place/"]').evaluateAll((as) =>
+      as.map((a) => (a as HTMLAnchorElement).href),
+    )
+    const uniq = [...new Set(links)]
+    const ended = await page.getByText(/you've reached the end of the list/i).count()
+    if (uniq.length >= limit || ended || uniq.length === last) {
+      if (uniq.length >= limit || ended || i > 3) return uniq.slice(0, limit)
+    }
+    last = uniq.length
+    await feed.evaluate((el) => el.scrollBy(0, el.scrollHeight))
+    await sleep(1200)
+  }
+  return []
+}
+
+type Scraped = Omit<Court, 'slug' | 'city' | 'province' | 'thumbnail' | 'images' | 'scrapedAt' | 'r2'> & {
+  photoUrls: string[]
+}
+
+async function scrapePlace(page: Page, href: string): Promise<Scraped | null> {
+  await page.goto(href.includes('hl=') ? href : href + (href.includes('?') ? '&' : '?') + 'hl=en', {
+    waitUntil: 'domcontentloaded',
+  })
+  await page.locator('h1').first().waitFor({ timeout: 15000 })
+  await sleep(1200)
+  // The hours table only shows today until expanded.
+  const showHours = page.locator('div[jsaction*="openhours"][jsaction*="dropdown"]').first()
+  if (await showHours.count()) {
+    await showHours.click().catch(() => {})
+    await sleep(600)
+  }
+  const finalUrl = page.url()
+  const coordinates = parseCoords(href) ?? parseCoords(finalUrl)
+  const placeId = parsePlaceId(href) ?? parsePlaceId(finalUrl)
+  if (!coordinates || !placeId) return null
+
+  const d = await page.evaluate(() => {
+    const text = (el: Element | null | undefined) => el?.textContent?.trim() || null
+    const label = (sel: string) => {
+      const el = document.querySelector(sel)
+      const l = el?.getAttribute('aria-label')
+      return l ? l.replace(/^[^:]+:\s*/, '').trim() : null
+    }
+    const main = document.querySelector('div[role="main"]') ?? document
+    const name = text(main.querySelector('h1'))
+    const category = text(main.querySelector('button[jsaction*="category"]'))
+    const ratingLabel = main.querySelector('[role="img"][aria-label*="star" i]')?.getAttribute('aria-label') ?? ''
+    const rating = ratingLabel.match(/(\d+(?:\.\d+)?)/)?.[1] ?? null
+    const ratingBox = main.querySelector('.F7nice')?.textContent ?? ''
+    const reviewsLabel =
+      ratingBox.match(/\(([\d,.]+)\)/)?.[1] ??
+      main.querySelector('[aria-label$="reviews" i]:not([role="img"])')?.getAttribute('aria-label') ??
+      ''
+    const reviews = reviewsLabel.replace(/[,.]/g, '').match(/(\d+)/)?.[1] ?? null
+    const address = label('button[data-item-id="address"]')
+    const phone = label('button[data-item-id^="phone:tel:"]')
+    const website = (document.querySelector('a[data-item-id="authority"]') as HTMLAnchorElement | null)?.href ?? null
+    const plusCode = label('button[data-item-id="oloc"]')
+    const hours: Array<[string, string]> = []
+    document.querySelectorAll('table tr').forEach((tr) => {
+      const cells = tr.querySelectorAll('td')
+      if (cells.length >= 2) {
+        const day = text(cells[0]) ?? ''
+        const h = cells[1].getAttribute('aria-label') ?? text(cells[1]) ?? ''
+        if (day && h) hours.push([day, h.replace(/\s+/g, ' ').replace(/,\s*/g, ', ')])
+      }
+    })
+    return { name, category, rating, reviews, address, phone, website, plusCode, hours }
+  })
+  if (!d.name) return null
+
+  const photoUrls = await collectPhotos(page)
+  return {
+    placeId,
+    name: d.name,
+    category: d.category,
+    rating: d.rating ? Number(d.rating) : null,
+    reviews: d.reviews ? Number(d.reviews) : null,
+    address: d.address,
+    phone: d.phone,
+    website: d.website,
+    plusCode: d.plusCode,
+    hours: parseHours(d.hours),
+    coordinates,
+    mapsUrl: placeId.startsWith('ChIJ')
+      ? `https://www.google.com/maps/place/?q=place_id:${placeId}`
+      : finalUrl.split('?')[0],
+    photoUrls,
+  }
+}
+
+const PHOTO_RE = /https:\/\/lh\d\.googleusercontent\.com\/(?:p|gps-cs-s|gps-proxy|grass-cs)\/[^"')\s]+/g
+
+function bigPhoto(u: string) {
+  return u.replace(/=[^/=]*$/, '') + '=w1600'
+}
+
+async function collectPhotos(page: Page): Promise<string[]> {
+  if (maxImages <= 0) return []
+  const grab = () =>
+    page.evaluate(() => {
+      const out: string[] = []
+      document.querySelectorAll('img[src], [style*="background-image"]').forEach((el) => {
+        const src = (el as HTMLImageElement).src || (el as HTMLElement).style.backgroundImage || ''
+        out.push(src)
+      })
+      return out.join(' ')
+    })
+  const found = new Set<string>()
+  const add = (blob: string) => {
+    for (const m of blob.match(PHOTO_RE) ?? []) found.add(bigPhoto(m))
+  }
+  add(await grab())
+  // Open the photo viewer to reach more than the hero image.
+  const hero = page.locator('button[aria-label^="Photo of" i], button[jsaction*="heroHeaderImage"]').first()
+  if (found.size < maxImages && (await hero.count())) {
+    await hero.click().catch(() => {})
+    await sleep(2000)
+    for (let i = 0; i < 6 && found.size < maxImages + 2; i++) {
+      add(await grab())
+      await page.mouse.wheel(0, 2000)
+      await sleep(800)
+    }
+    await page.keyboard.press('Escape').catch(() => {})
+  }
+  return [...found].slice(0, maxImages)
+}
+
+async function downloadPhotos(urls: string[], dir: string, slug: string): Promise<CourtImage[]> {
+  const images: CourtImage[] = []
+  for (const source of urls) {
+    try {
+      const res = await fetch(source)
+      if (!res.ok) continue
+      const webp = await toWebpUnder(Buffer.from(await res.arrayBuffer()))
+      const file = `${images.length + 1}.webp`
+      writeFileSync(join(dir, file), webp)
+      images.push({ file, src: `/courts/${slug}/${file}`, source })
+    } catch (e) {
+      console.warn(`  ! photo failed: ${(e as Error).message}`)
+    }
+  }
+  return images
+}
+
+async function main() {
+  mkdirSync(COURTS_DIR, { recursive: true })
+  const deleted = loadDeleted()
+  let index = readIndex(COURTS_DIR)
+  const known = new Map<string, string>() // slug -> placeId
+  const knownIds = new Set<string>()
+  for (const x of index) {
+    const metaPath = join(COURTS_DIR, x.slug, 'meta.json')
+    if (!existsSync(metaPath)) continue
+    const m = JSON.parse(readFileSync(metaPath, 'utf8')) as Court
+    known.set(m.slug, m.placeId)
+    knownIds.add(m.placeId)
+  }
+  // Remove leftovers of an interrupted run (folder without meta.json).
+  for (const name of readdirSync(COURTS_DIR, { withFileTypes: true })) {
+    if (name.isDirectory() && !existsSync(join(COURTS_DIR, name.name, 'meta.json'))) {
+      rmSync(join(COURTS_DIR, name.name), { recursive: true, force: true })
+    }
+  }
+
+  const ctx = await chromium.launchPersistentContext(PROFILE_DIR, {
+    headless: !values.headful,
+    locale: 'en-US',
+    viewport: { width: 1280, height: 900 },
+  })
+  const page = ctx.pages()[0] ?? (await ctx.newPage())
+  let added = 0
+  try {
+    // Over-fetch: the pickleball filter and skips drop some results.
+    const links = await collectResultLinks(page, values['keep-all'] ? max : max * 2)
+    if (await page.getByText(/limited view of google maps/i).count())
+      console.warn('! signed out: limited view (1 photo, no review counts). Run `bun run scrape:courts --login` once.')
+    console.log(`found ${links.length} results for "${values.query} in ${searchPlace}"`)
+    for (const href of links) {
+      if (added >= max) break
+      const pid = parsePlaceId(href)
+      if (pid && knownIds.has(pid)) {
+        console.log(`- skip ${pid}: already scraped`)
+        continue
+      }
+      if (pid && isDeleted(deleted, { placeId: pid })) {
+        console.log(`- skip ${pid}: deleted`)
+        continue
+      }
+      let s: Scraped | null = null
+      try {
+        s = await scrapePlace(page, href)
+      } catch (e) {
+        console.log(`- skip ${href.slice(0, 80)}: ${(e as Error).message.split('\n')[0]}`)
+        continue
+      }
+      if (!s) {
+        console.log(`- skip ${href.slice(0, 80)}: no name/coords/place id`)
+        continue
+      }
+      if (knownIds.has(s.placeId)) {
+        console.log(`- skip ${s.name}: already scraped`)
+        continue
+      }
+      if (!values['keep-all'] && !isPickleball(s.name, s.category)) {
+        console.log(`- skip ${s.name}: not pickleball (${s.category ?? 'no category'})`)
+        continue
+      }
+      const slug = uniqueSlug(s.name, city, s.placeId, known)
+      if (isDeleted(deleted, { slug, placeId: s.placeId })) {
+        console.log(`- skip ${s.name}: deleted`)
+        continue
+      }
+      const dir = join(COURTS_DIR, slug)
+      rmSync(dir, { recursive: true, force: true })
+      mkdirSync(dir, { recursive: true })
+      const images = await downloadPhotos(s.photoUrls, dir, slug)
+      const { photoUrls: _drop, ...rest } = s
+      void _drop
+      const court: Court = {
+        slug,
+        ...rest,
+        city,
+        province,
+        thumbnail: images[0]?.src ?? null,
+        images,
+        scrapedAt: new Date().toISOString(),
+        r2: { complete: false, files: {} },
+      }
+      writeFileSync(join(dir, 'meta.json'), JSON.stringify(court, null, 2) + '\n')
+      // Index only after meta.json exists, so an interrupted run never lists a half-scraped court.
+      index = mergeIndex(index, [toIndexItem(court)])
+      writeIndex(COURTS_DIR, index)
+      known.set(slug, s.placeId)
+      knownIds.add(s.placeId)
+      added++
+      console.log(`+ ${slug} (${images.length} photos)`)
+      await jitter()
+    }
+  } finally {
+    await ctx.close()
+  }
+  console.log(`done: ${added} added, ${index.length} in index`)
+}
+
+await main()
