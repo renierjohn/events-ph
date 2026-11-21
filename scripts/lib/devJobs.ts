@@ -26,6 +26,7 @@ const CLI: Record<JobKind, string> = {
 }
 
 const jobs = new Map<string, Job>()
+const stopping = new Set<string>()
 const procs = new Map<string, ChildProcess>()
 export const jobEvents = new EventEmitter()
 jobEvents.setMaxListeners(50)
@@ -35,8 +36,9 @@ export function getJob(id: string): Job | undefined {
   return jobs.get(id)
 }
 
-export function runningJob(kind: JobKind): Job | undefined {
-  return [...jobs.values()].find((j) => j.kind === kind && j.status === 'running')
+/** Any job still alive (a stopped job counts until its process exits). Jobs all write court files, so one at a time. */
+export function runningJob(): Job | undefined {
+  return [...jobs.values()].find((j) => procs.has(j.id))
 }
 
 function push(job: Job, line: string) {
@@ -46,7 +48,8 @@ function push(job: Job, line: string) {
 }
 
 export function startProcess(kind: JobKind, cmd: string, args: string[]): Job {
-  if (runningJob(kind)) throw new JobBusyError(`a ${kind} job is already running`)
+  const busy = runningJob()
+  if (busy) throw new JobBusyError(`a ${busy.kind} job is still running`)
   const job: Job = { id: `${kind}-${Date.now()}-${++seq}`, kind, args, lines: [], status: 'running', startedAt: new Date().toISOString() }
   jobs.set(job.id, job)
   const child = spawn(cmd, args, { cwd: ROOT, env: { ...process.env, FORCE_COLOR: '0' } })
@@ -63,7 +66,8 @@ export function startProcess(kind: JobKind, cmd: string, args: string[]): Job {
   child.on('error', (e) => push(job, `! ${e.message}`))
   child.on('close', (code) => {
     if (buf.trim()) push(job, buf)
-    if (job.status === 'running') job.status = code === 0 ? 'done' : 'failed'
+    job.status = stopping.has(job.id) ? 'stopped' : code === 0 ? 'done' : 'failed'
+    stopping.delete(job.id)
     procs.delete(job.id)
     jobEvents.emit(`end:${job.id}`, job.status)
   })
@@ -85,7 +89,9 @@ export function stopJob(id: string): boolean {
   const p = procs.get(id)
   const job = jobs.get(id)
   if (!p || !job) return false
-  job.status = 'stopped'
+  // Status stays 'running' (and the lock held) until the process actually exits.
+  stopping.add(id)
+  push(job, '! stopping…')
   p.kill('SIGTERM')
   return true
 }

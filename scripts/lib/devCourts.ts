@@ -11,16 +11,23 @@ export function isPhotoFile(name: string): boolean {
 
 /** Every local edit unpublishes the court and keeps the cover/thumbnail in sync. */
 function touched(c: Court, images: CourtImage[], removedFiles: string[] = []): Court {
-  const removed = [...(c.r2.removed ?? [])]
+  const files = { ...c.r2.files }
+  let removed = [...(c.r2.removed ?? [])]
   for (const f of removedFiles) {
-    const key = c.r2.files[f]?.key
+    const key = files[f]?.key
     if (key && !removed.includes(key)) removed.push(key)
+    delete files[f]
   }
+  // A file that is (again) in use must never be deleted from R2.
+  const inUse = new Set(images.map((i) => `courts/${c.slug}/${i.file}`))
+  removed = removed.filter((k) => !inUse.has(k))
+  const { removed: _old, ...r2 } = c.r2
+  void _old
   return {
     ...c,
     images,
     thumbnail: images[0]?.src ?? null,
-    r2: { ...c.r2, complete: false, ...(removed.length ? { removed } : {}) },
+    r2: { ...r2, files, complete: false, ...(removed.length ? { removed } : {}) },
   }
 }
 

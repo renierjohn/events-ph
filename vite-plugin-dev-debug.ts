@@ -28,7 +28,8 @@ import {
   replaceImage,
   type CourtPatch,
 } from './scripts/lib/devCourts.ts'
-import { JobBusyError, getJob, jobEvents, startJob, stopJob, type JobKind } from './scripts/lib/devJobs.ts'
+import { rejectRequest } from './scripts/lib/devGuard.ts'
+import { JobBusyError, getJob, jobEvents, runningJob, startJob, stopJob, type JobKind } from './scripts/lib/devJobs.ts'
 import { photoFileName } from './scripts/lib/maps.ts'
 import { auditDist } from './scripts/lib/seo-audit.ts'
 import { isValidSlug } from './scripts/lib/slug.ts'
@@ -195,6 +196,11 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   const url = new URL(req.url ?? '/', 'http://local')
   const parts = url.pathname.replace(/^\/__debug\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
   const m = req.method ?? 'GET'
+  const denied = rejectRequest(m, req.headers)
+  if (denied) throw new HttpError(403, denied)
+  // Jobs rewrite meta.json/index.json; an edit now would be overwritten when the job finishes.
+  const busy = runningJob()
+  if (busy && parts[0] === 'courts' && m !== 'GET') throw new HttpError(409, `wait for the ${busy.kind} job to finish`)
 
   if (parts[0] === 'courts') {
     if (parts.length === 1 && m === 'GET') return send(res, 200, courtSummaries())

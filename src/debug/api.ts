@@ -32,18 +32,26 @@ const json = (method: string, data: unknown): RequestInit => ({
   body: JSON.stringify(data),
 })
 
+// Image bodies carry x-debug: 1, a custom header other sites cannot send without a CORS preflight.
+const imageHeaders = (file: Blob, extra: Record<string, string> = {}) => ({
+  'content-type': file.type || 'image/jpeg',
+  'x-debug': '1',
+  ...extra,
+})
+
 export const api = {
   courts: () => call<CourtSummary[]>('/courts'),
   court: (slug: string) => call<Court>(`/courts/${slug}`),
   patch: (slug: string, patch: Partial<Court>) => call<Court>(`/courts/${slug}`, json('PATCH', patch)),
   addPhoto: (slug: string, file: Blob) =>
-    call<Court>(`/courts/${slug}/images`, { method: 'POST', body: file, headers: { 'x-source': 'upload' } }),
+    call<Court>(`/courts/${slug}/images`, { method: 'POST', body: file, headers: imageHeaders(file, { 'x-source': 'upload' }) }),
   replacePhoto: (slug: string, name: string, file: Blob) =>
-    call<Court>(`/courts/${slug}/images/${name}`, { method: 'PUT', body: file }),
-  deletePhoto: (slug: string, name: string) => call<Court>(`/courts/${slug}/images/${name}`, { method: 'DELETE' }),
+    call<Court>(`/courts/${slug}/images/${name}`, { method: 'PUT', body: file, headers: imageHeaders(file) }),
+  deletePhoto: (slug: string, name: string) =>
+    call<Court>(`/courts/${slug}/images/${name}`, { method: 'DELETE', headers: { 'x-debug': '1' } }),
   order: (slug: string, files: string[]) => call<Court>(`/courts/${slug}/images/order`, json('POST', { files })),
   startJob: (req: Record<string, unknown>) => call<Job>('/jobs', json('POST', req)),
-  stopJob: (id: string) => call<{ stopped: boolean }>(`/jobs/${id}/stop`, { method: 'POST' }),
+  stopJob: (id: string) => call<{ stopped: boolean }>(`/jobs/${id}/stop`, json('POST', {})),
   seo: () => call<PageAudit[] | { error: string }>('/seo'),
 }
 
