@@ -4,11 +4,13 @@
  *
  *   bun run scrape:courts "Taguig, Metro Manila" --max 20 --images 6
  *   bun run scrape:courts "Cebu City, Cebu" --in "Mandaue, Cebu" --max 10
- *   bun run scrape:courts --login        # sign in to Google once; later runs reuse the profile
+ *   bun run scrape:courts --login                 # sign in to Google once; later runs reuse the profile
+ *   bun run scrape:courts --refresh [slug ...]    # re-scrape courts you already have (all when no slug)
  *   flags: --max N (20) --images N (6) --query "pickleball court" --headful --keep-all
  *
  * Signed out, Google Maps shows a "limited view" (1 photo, no review count, today's hours only).
- * The browser profile in .playwright-profile/ keeps the Google sign-in between runs.
+ * The browser profile in .playwright-profile/ keeps the Google sign-in between runs. Installed Google Chrome is used
+ * when present (SCRAPE_BROWSER=chromium forces Playwright's bundled Chromium).
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -19,7 +21,8 @@ import type { Court, CourtImage } from '../src/types/court.ts'
 import { mergeIndex, readIndex, toIndexItem, writeIndex } from './lib/courtsIndex.ts'
 import { isDeleted, loadDeleted } from './lib/deleted.ts'
 import { isPickleball, parseCoords, parseHours, parsePlaceId, photoFileName, safeUrl, splitPlace } from './lib/maps.ts'
-import { uniqueSlug } from './lib/slug.ts'
+import { browserChannel, refreshCourt } from './lib/refresh.ts'
+import { isValidSlug, uniqueSlug } from './lib/slug.ts'
 import { toWebpUnder } from './lib/webp.ts'
 
 export const COURTS_DIR = fileURLToPath(new URL('../public/courts', import.meta.url))
@@ -34,13 +37,34 @@ const { values, positionals } = parseArgs({
     headful: { type: 'boolean', default: false },
     'keep-all': { type: 'boolean', default: false },
     login: { type: 'boolean', default: false },
+    refresh: { type: 'boolean', default: false },
   },
 })
 
 const PROFILE_DIR = fileURLToPath(new URL('../.playwright-profile', import.meta.url))
 
+const CHANNEL = browserChannel()
+const CHANNEL_FILE = join(PROFILE_DIR, '.browser')
+
+/** Opens the persistent profile in the same browser that signed in (see browserChannel). */
+async function openBrowser(headless: boolean) {
+  const used = existsSync(CHANNEL_FILE) ? readFileSync(CHANNEL_FILE, 'utf8').trim() : null
+  const now = CHANNEL ?? 'chromium'
+  if (used && used !== now)
+    console.warn(`! signed in with ${used}, now using ${now}: the Google session won't carry over. Run --login again.`)
+  return chromium.launchPersistentContext(PROFILE_DIR, {
+    channel: CHANNEL,
+    headless,
+    locale: 'en-US',
+    viewport: { width: 1280, height: 900 },
+  })
+}
+
 if (values.login) {
-  const ctx = await chromium.launchPersistentContext(PROFILE_DIR, { headless: false, locale: 'en-US' })
+  console.log(`Opening ${CHANNEL === 'chrome' ? 'Google Chrome' : "Playwright's Chromium (Google Chrome not found)"}…`)
+  const ctx = await openBrowser(false)
+  mkdirSync(PROFILE_DIR, { recursive: true })
+  writeFileSync(CHANNEL_FILE, CHANNEL ?? 'chromium')
   const page = ctx.pages()[0] ?? (await ctx.newPage())
   await page.goto('https://accounts.google.com/ServiceLogin?continue=https://www.google.com/maps')
   console.log('Sign in to Google in the opened window, then close the window.')
@@ -49,14 +73,18 @@ if (values.login) {
 }
 
 const place = positionals[0]
-if (!place) {
-  console.error('usage: bun run scrape:courts "<City, Province>" [--in "<search place>"] [--max 20] [--images 6]')
+if (!place && !values.refresh) {
+  console.error(
+    'usage: bun run scrape:courts "<City, Province>" [--in "<search place>"] [--max 20] [--images 6]\n' +
+      '       bun run scrape:courts --refresh [slug ...]\n' +
+      '       bun run scrape:courts --login',
+  )
   process.exit(1)
 }
 const max = Number(values.max)
 const maxImages = Number(values.images)
-const searchPlace = values.in ?? place
-const { city, province } = splitPlace(place)
+const searchPlace = values.in ?? place ?? ''
+const { city, province } = splitPlace(place ?? '')
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const jitter = () => sleep(1000 + Math.random() * 2000)
@@ -101,7 +129,11 @@ type Scraped = Omit<Court, 'slug' | 'city' | 'province' | 'thumbnail' | 'images'
   photoUrls: string[]
 }
 
-async function scrapePlace(page: Page, href: string): Promise<Scraped | null> {
+async function scrapePlace(
+  page: Page,
+  href: string,
+  known?: Pick<Court, 'placeId' | 'coordinates'>,
+): Promise<Scraped | null> {
   await page.goto(href.includes('hl=') ? href : href + (href.includes('?') ? '&' : '?') + 'hl=en', {
     waitUntil: 'domcontentloaded',
   })
@@ -114,8 +146,8 @@ async function scrapePlace(page: Page, href: string): Promise<Scraped | null> {
     await sleep(600)
   }
   const finalUrl = page.url()
-  const coordinates = parseCoords(href) ?? parseCoords(finalUrl)
-  const placeId = parsePlaceId(href) ?? parsePlaceId(finalUrl)
+  const coordinates = parseCoords(href) ?? parseCoords(finalUrl) ?? known?.coordinates ?? null
+  const placeId = parsePlaceId(href) ?? parsePlaceId(finalUrl) ?? known?.placeId ?? null
   if (!coordinates || !placeId) return null
 
   const d = await page.evaluate(() => {
@@ -228,6 +260,67 @@ async function downloadPhotos(urls: string[], dir: string, slug: string): Promis
   return images
 }
 
+function warnIfLimited(page: Page) {
+  return page
+    .getByText(/limited view of google maps/i)
+    .count()
+    .then((n) => {
+      if (n) console.warn('! signed out: limited view (1 photo, no review counts). Run `bun run scrape:courts --login` once.')
+    })
+}
+
+/** --refresh: visit each existing court's Maps page again and update it in place (same slug). */
+async function refresh(slugs: string[]) {
+  const all = readIndex(COURTS_DIR).map((x) => x.slug)
+  const targets = slugs.length ? slugs : all
+  const bad = targets.filter((s) => !isValidSlug(s) || !existsSync(join(COURTS_DIR, s, 'meta.json')))
+  if (bad.length) {
+    console.error(`unknown court(s): ${bad.join(', ')}`)
+    process.exit(1)
+  }
+  let index = readIndex(COURTS_DIR)
+  const ctx = await openBrowser(!values.headful)
+  const page = ctx.pages()[0] ?? (await ctx.newPage())
+  let ok = 0
+  try {
+    for (const [n, slug] of targets.entries()) {
+      const dir = join(COURTS_DIR, slug)
+      const old = JSON.parse(readFileSync(join(dir, 'meta.json'), 'utf8')) as Court
+      let s: Scraped | null = null
+      try {
+        s = await scrapePlace(page, old.mapsUrl, old)
+      } catch (e) {
+        console.log(`- ${slug}: ${(e as Error).message.split('\n')[0]} (kept as is)`)
+        continue
+      }
+      const limited = (await page.getByText(/limited view of google maps/i).count()) > 0
+      if (n === 0) await warnIfLimited(page)
+      if (!s) {
+        console.log(`- ${slug}: page did not load (kept as is)`)
+        continue
+      }
+      const images = await downloadPhotos(s.photoUrls, dir, slug)
+      const { photoUrls: _drop, ...fields } = s
+      void _drop
+      const next = refreshCourt(old, fields, images, new Date().toISOString(), { limited })
+      writeFileSync(join(dir, 'meta.json'), JSON.stringify(next, null, 2) + '\n')
+      // Remove photo files nothing refers to any more (their R2 copies are queued in r2.removed).
+      const keep = new Set(next.images.map((i) => i.file))
+      for (const f of readdirSync(dir)) if (f.endsWith('.webp') && !keep.has(f)) rmSync(join(dir, f))
+      index = mergeIndex(index, [toIndexItem(next)])
+      writeIndex(COURTS_DIR, index)
+      ok++
+      console.log(
+        `~ ${slug} (${next.images.length} photos, ${next.reviews ?? '?'} reviews, ${Object.keys(next.hours ?? {}).length} days of hours)`,
+      )
+      await jitter()
+    }
+  } finally {
+    await ctx.close()
+  }
+  console.log(`done: ${ok}/${targets.length} refreshed. Upload with \`bun run r2:courts upload\`.`)
+}
+
 async function main() {
   mkdirSync(COURTS_DIR, { recursive: true })
   const deleted = loadDeleted()
@@ -248,24 +341,19 @@ async function main() {
     }
   }
 
-  const ctx = await chromium.launchPersistentContext(PROFILE_DIR, {
-    headless: !values.headful,
-    locale: 'en-US',
-    viewport: { width: 1280, height: 900 },
-  })
+  const ctx = await openBrowser(!values.headful)
   const page = ctx.pages()[0] ?? (await ctx.newPage())
   let added = 0
   try {
     // Over-fetch: the pickleball filter and skips drop some results.
     const links = await collectResultLinks(page, values['keep-all'] ? max : max * 2)
-    if (await page.getByText(/limited view of google maps/i).count())
-      console.warn('! signed out: limited view (1 photo, no review counts). Run `bun run scrape:courts --login` once.')
+    await warnIfLimited(page)
     console.log(`found ${links.length} results for "${values.query} in ${searchPlace}"`)
     for (const href of links) {
       if (added >= max) break
       const pid = parsePlaceId(href)
       if (pid && knownIds.has(pid)) {
-        console.log(`- skip ${pid}: already scraped`)
+        console.log(`- skip ${pid}: already scraped (use --refresh to update)`)
         continue
       }
       if (pid && isDeleted(deleted, { placeId: pid })) {
@@ -284,7 +372,7 @@ async function main() {
         continue
       }
       if (knownIds.has(s.placeId)) {
-        console.log(`- skip ${s.name}: already scraped`)
+        console.log(`- skip ${s.name}: already scraped (use --refresh to update)`)
         continue
       }
       if (!values['keep-all'] && !isPickleball(s.name, s.category)) {
@@ -328,4 +416,5 @@ async function main() {
   console.log(`done: ${added} added, ${index.length} in index`)
 }
 
-await main()
+if (values.refresh) await refresh(positionals)
+else await main()
