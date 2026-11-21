@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type * as Leaflet from 'leaflet'
 import type { NearbyCourt } from '../data/courts.ts'
+import { pinPopupHtml } from '../data/popup.ts'
 import type { Court } from '../types/court.ts'
 
 type Props = {
@@ -11,7 +12,8 @@ type Props = {
   highlight: string | null
 }
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+// Pan the map so the whole popup (photo included) clears the chips at the top.
+const POPUP = { minWidth: 240, maxWidth: 240, className: 'pin-pop', autoPanPaddingTopLeft: [12, 96] as [number, number], autoPanPaddingBottomRight: [12, 12] as [number, number] }
 
 /** Leaflet + OpenStreetMap, loaded only once the map scrolls into view. */
 export function NearbyMap({ court, nearby, radiusKm, highlight }: Props) {
@@ -60,7 +62,7 @@ export function NearbyMap({ court, nearby, radiusKm, highlight }: Props) {
         title: court.name,
       })
         .addTo(m)
-        .bindPopup(`<strong>${esc(court.name)}</strong><br><span class="muted">You are here</span>`)
+        .bindPopup(pinPopupHtml(court), POPUP)
       pins.current.clear()
       nearby.forEach(({ court: c, km }, i) => {
         const marker = L.marker([c.coordinates.lat, c.coordinates.lng], {
@@ -68,10 +70,7 @@ export function NearbyMap({ court, nearby, radiusKm, highlight }: Props) {
           title: c.name,
         })
           .addTo(m)
-          .bindPopup(
-            `<strong>${esc(c.name)}</strong><br><span class="muted">${km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(1) + ' km'} away</span>` +
-              `<br><a href="/courts/${esc(c.slug)}">View court →</a>`,
-          )
+          .bindPopup(pinPopupHtml(c, km), POPUP)
         pins.current.set(c.slug, marker)
       })
       fit.current = () => m.fitBounds(circle.getBounds(), { padding: [16, 16] })
