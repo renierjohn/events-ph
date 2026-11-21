@@ -1,0 +1,37 @@
+import type { Coordinates } from '../../src/types/court.ts'
+
+export function parseCoords(url: string): Coordinates | null {
+  const m = url.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) ?? url.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/)
+  return m ? { lat: Number(m[1]), lng: Number(m[2]) } : null
+}
+
+export function parsePlaceId(url: string): string | null {
+  const chij = url.match(/!19s(ChIJ[\w-]+)/)
+  if (chij) return chij[1]
+  const hex = url.match(/!1s(0x[0-9a-f]+:0x[0-9a-f]+)/i)
+  return hex ? hex[1] : null
+}
+
+export function isPickleball(name: string, category: string | null): boolean {
+  return /pickleball/i.test(name) || /pickleball/i.test(category ?? '')
+}
+
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+
+export function parseHours(rows: Array<[string, string]>): Record<string, string> | null {
+  const out: Record<string, string> = {}
+  for (const [day, hours] of rows) {
+    const d = DAYS.find((x) => x.toLowerCase() === day.trim().toLowerCase())
+    if (d && hours.trim()) out[d] = hours.trim()
+  }
+  return Object.keys(out).length ? out : null
+}
+
+export function splitPlace(place: string): { city: string; province: string } {
+  const parts = place
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+  if (parts.length > 1 && /^philippines$/i.test(parts[parts.length - 1])) parts.pop()
+  return { city: parts[0] ?? '', province: parts[1] ?? '' }
+}
