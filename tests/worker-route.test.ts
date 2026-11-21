@@ -1,0 +1,19 @@
+import { expect, test } from 'vitest'
+import { routeRequest } from '../worker-route.ts'
+
+test.each([
+  ['/courts/bgc/1.webp', { kind: 'r2', key: 'courts/bgc/1.webp' }],
+  ['/courts/bgc/meta.json', { kind: 'r2', key: 'courts/bgc/meta.json' }],
+  ['/courts/index.json', { kind: 'r2', key: 'courts/index.json' }],
+  ['/courts/bgc', { kind: 'court', slug: 'bgc' }],
+  ['/courts/bgc/', { kind: 'court', slug: 'bgc' }],
+  ['/courts', { kind: 'static' }],
+  ['/courts/', { kind: 'static' }],
+  ['/', { kind: 'static' }],
+  ['/assets/x.js', { kind: 'static' }],
+  ['/courts/../x.json', { kind: 'static' }],
+  ['/courts/bgc/../../secret.json', { kind: 'static' }],
+  ['/courts/bgc/evil.html', { kind: 'static' }],
+])('%s', (path, expected) => {
+  expect(routeRequest(path)).toEqual(expected)
+})
