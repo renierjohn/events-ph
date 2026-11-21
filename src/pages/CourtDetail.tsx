@@ -1,12 +1,14 @@
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router'
 import { CourtActions } from '../components/CourtActions.tsx'
-import { CourtCard } from '../components/CourtCard.tsx'
 import { Gallery } from '../components/Gallery.tsx'
+import { Icon } from '../components/Icon.tsx'
+import { NearbyCard } from '../components/NearbyCard.tsx'
+import { ShareBar } from '../components/ShareBar.tsx'
 import { Stars } from '../components/Stars.tsx'
 import { courtDescription, courtFaq } from '../data/courtFaq.ts'
-import { nearestCourts, useCourt, useCourts, websiteLabel } from '../data/courts.ts'
-import { courtTitle } from '../data/seo.ts'
+import { nearestCourts, useCourt, useCourts } from '../data/courts.ts'
+import { SITE_URL, courtTitle } from '../data/seo.ts'
 import NotFound from './NotFound.tsx'
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -26,107 +28,121 @@ export default function CourtDetail() {
   if (error) return <main className="wrap center muted">Couldn't load this court. Please try again.</main>
   if (!court) return <main className="wrap center muted">Loading…</main>
 
-  const nearby = courts ? nearestCourts(court, courts) : []
+  const nearby = courts ? nearestCourts(court, courts, 4) : []
   const faq = courtFaq(court)
   const { lat, lng } = court.coordinates
+  const url = `${SITE_URL}/courts/${court.slug}`
+  const hours = DAYS.filter((d) => court.hours?.[d])
 
   return (
-    <main className="wrap">
-      <nav className="crumbs small" aria-label="Breadcrumb">
-        <Link to="/courts">Courts</Link> › <span>{court.city}</span> › <span className="muted">{court.name}</span>
-      </nav>
-      <h1>{court.name}</h1>
-      <p className="meta-line">
-        <Stars rating={court.rating} reviews={court.reviews} />
-        {court.category && <span className="muted">{court.category}</span>}
-      </p>
+    <main>
+      <section className="wrap court-top">
+        <nav className="crumbs" aria-label="Breadcrumb">
+          <Link to="/">Home</Link>
+          <span>/</span>
+          <Link to="/courts">Courts</Link>
+          <span>/</span>
+          <span className="crumbs-here">{court.name}</span>
+        </nav>
+        <h1 className="court-title">{court.name}</h1>
+        <div className="meta-line">
+          <Stars rating={court.rating} reviews={court.reviews} />
+          {court.category && <span className="tag">{court.category}</span>}
+          <span>{court.city}</span>
+        </div>
+        <ShareBar url={url} title={court.name} />
 
-      <Gallery images={court.images} name={court.name} />
+        <div className="court-grid">
+          <div className="court-media">
+            {court.images.length ? (
+              <Gallery images={court.images} name={court.name} />
+            ) : (
+              <div className="gal-empty">🏓</div>
+            )}
+          </div>
+          <aside className="court-side">
+            <div className="info-card">
+              <ul className="info-list">
+                {court.address && (
+                  <li>
+                    <Icon name="pin" />
+                    <span>{court.address}</span>
+                  </li>
+                )}
+                {court.phone && (
+                  <li>
+                    <Icon name="phone" />
+                    <a href={`tel:${court.phone.replace(/[^\d+]/g, '')}`}>{court.phone}</a>
+                  </li>
+                )}
+                {court.website && (
+                  <li>
+                    <Icon name="globe" />
+                    <a href={court.website} target="_blank" rel="noopener nofollow" className="truncate">
+                      {court.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
+                    </a>
+                  </li>
+                )}
+                {court.plusCode && (
+                  <li>
+                    <Icon name="hash" />
+                    <span>{court.plusCode}</span>
+                  </li>
+                )}
+                {hours.length > 0 && (
+                  <li>
+                    <Icon name="clock" />
+                    <table className="hours">
+                      <tbody>
+                        {hours.map((d) => (
+                          <tr key={d}>
+                            <th scope="row">{d}</th>
+                            <td>{court.hours?.[d]}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </li>
+                )}
+              </ul>
+              <CourtActions court={court} />
+            </div>
+            <iframe
+              className="map"
+              title={`Map of ${court.name}`}
+              src={`https://maps.google.com/maps?q=${lat},${lng}&z=16&output=embed`}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </aside>
+        </div>
+      </section>
 
-      <div className="detail">
-        <section className="detail-main">
-          <CourtActions court={court} />
-          <h2>Location</h2>
-          <iframe
-            className="map"
-            title={`Map of ${court.name}`}
-            src={`https://maps.google.com/maps?q=${lat},${lng}&z=16&output=embed`}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
-          {faq.length > 0 && (
-            <>
-              <h2>FAQ</h2>
-              <div className="faq">
-                {faq.map((f) => (
-                  <details key={f.q}>
-                    <summary>{f.q}</summary>
-                    <p>{f.a}</p>
-                  </details>
-                ))}
+      {faq.length > 0 && (
+        <section className="faq-wrap">
+          <h2>Frequently asked questions</h2>
+          <div className="faq">
+            {faq.map((f) => (
+              <div key={f.q} className="faq-item">
+                <h3>{f.q}</h3>
+                <p>{f.a}</p>
               </div>
-            </>
-          )}
-        </section>
-
-        <aside className="detail-side">
-          <dl className="facts">
-            {court.address && (
-              <>
-                <dt>Address</dt>
-                <dd>{court.address}</dd>
-              </>
-            )}
-            {court.phone && (
-              <>
-                <dt>Phone</dt>
-                <dd>
-                  <a href={`tel:${court.phone.replace(/[^\d+]/g, '')}`}>{court.phone}</a>
-                </dd>
-              </>
-            )}
-            {court.website && (
-              <>
-                <dt>{websiteLabel(court.website)}</dt>
-                <dd>
-                  <a href={court.website} target="_blank" rel="noopener nofollow">
-                    {court.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
-                  </a>
-                </dd>
-              </>
-            )}
-            {court.plusCode && (
-              <>
-                <dt>Plus code</dt>
-                <dd>{court.plusCode}</dd>
-              </>
-            )}
-          </dl>
-          {court.hours && (
-            <table className="hours">
-              <caption>Opening hours</caption>
-              <tbody>
-                {DAYS.filter((d) => court.hours?.[d]).map((d) => (
-                  <tr key={d}>
-                    <th scope="row">{d}</th>
-                    <td>{court.hours?.[d]}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </aside>
-      </div>
-
-      {nearby.length > 0 && (
-        <>
-          <h2>More courts in {court.city}</h2>
-          <div className="grid">
-            {nearby.map((c) => (
-              <CourtCard key={c.slug} court={c} />
             ))}
           </div>
-        </>
+        </section>
+      )}
+
+      {nearby.length > 0 && (
+        <section className="more">
+          <div className="wrap">
+            <h2>More courts in {court.city}</h2>
+            <div className="ncards">
+              {nearby.map((c) => (
+                <NearbyCard key={c.slug} court={c} />
+              ))}
+            </div>
+          </div>
+        </section>
       )}
     </main>
   )

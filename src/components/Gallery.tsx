@@ -1,36 +1,51 @@
 import { useEffect, useState } from 'react'
 import type { CourtImage } from '../types/court.ts'
 
+/** Large photo with a thumbnail strip; clicking the large photo opens a lightbox. */
 export function Gallery({ images, name }: { images: CourtImage[]; name: string }) {
-  const [open, setOpen] = useState<number | null>(null)
+  const [current, setCurrent] = useState(0)
+  const [zoom, setZoom] = useState(false)
+  const n = images.length
   useEffect(() => {
-    if (open === null) return
+    if (!zoom) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(null)
-      if (e.key === 'ArrowRight') setOpen((i) => (i === null ? i : (i + 1) % images.length))
-      if (e.key === 'ArrowLeft') setOpen((i) => (i === null ? i : (i - 1 + images.length) % images.length))
+      if (e.key === 'Escape') setZoom(false)
+      if (e.key === 'ArrowRight') setCurrent((i) => (i + 1) % n)
+      if (e.key === 'ArrowLeft') setCurrent((i) => (i - 1 + n) % n)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open, images.length])
-  if (!images.length) return null
+  }, [zoom, n])
+  if (!n) return null
+  const img = images[Math.min(current, n - 1)]
   return (
-    <>
-      <div className={`gallery gallery-${Math.min(images.length, 5)}`}>
-        {images.slice(0, 5).map((img, i) => (
-          <button key={img.file} type="button" className="gallery-item" onClick={() => setOpen(i)}>
-            <img src={img.src} alt={`${name} photo ${i + 1}`} loading={i ? 'lazy' : 'eager'} />
-          </button>
-        ))}
-      </div>
-      {open !== null && (
-        <div className="lightbox" role="dialog" aria-label={`${name} photos`} onClick={() => setOpen(null)}>
-          <img src={images[open].src} alt={`${name} photo ${open + 1}`} />
+    <div className="gal">
+      <button type="button" className="gal-main" onClick={() => setZoom(true)} aria-label="Enlarge photo">
+        <img data-testid="gallery-main" src={img.src} alt={`${name} photo ${current + 1}`} width={800} height={450} />
+      </button>
+      {n > 1 && (
+        <div className="gal-thumbs">
+          {images.map((x, i) => (
+            <button
+              key={x.file}
+              type="button"
+              className={`gal-thumb${i === current ? ' active' : ''}`}
+              aria-label={`Show photo ${i + 1}`}
+              onClick={() => setCurrent(i)}
+            >
+              <img src={x.src} alt="" width={128} height={128} loading="lazy" />
+            </button>
+          ))}
+        </div>
+      )}
+      {zoom && (
+        <div className="lightbox" role="dialog" aria-label={`${name} photos`} onClick={() => setZoom(false)}>
+          <img src={img.src} alt={`${name} photo ${current + 1}`} />
           <span className="lightbox-count">
-            {open + 1} / {images.length}
+            {current + 1} / {n}
           </span>
         </div>
       )}
-    </>
+    </div>
   )
 }

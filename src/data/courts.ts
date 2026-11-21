@@ -74,9 +74,10 @@ export function useCourt(slug: string): { court: Court | null; error: boolean; n
   return state.slug === slug ? state : { court: null, error: false, notFound: false }
 }
 
-export function directionsUrl(c: Pick<Court, 'coordinates' | 'placeId'>): string {
+export function directionsUrl(c: { coordinates: Coordinates; placeId?: string }): string {
   const { lat, lng } = c.coordinates
-  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&destination_place_id=${c.placeId}`
+  const base = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
+  return c.placeId ? `${base}&destination_place_id=${c.placeId}` : base
 }
 
 export function websiteLabel(url: string): 'Facebook' | 'Website' {
