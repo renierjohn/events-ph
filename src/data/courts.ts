@@ -1,0 +1,87 @@
+import { useEffect, useState } from 'react'
+import type { Coordinates, Court, CourtIndexItem } from '../types/court.ts'
+
+const fold = (s: string) =>
+  s
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+
+/** Popularity weight. Signed-out scrapes have no review counts, so reviews default to a neutral 9. */
+const weight = (x: CourtIndexItem) => (x.rating ?? 0) * Math.log10((x.reviews ?? 9) + 1)
+
+export function filterCourts(items: CourtIndexItem[], q: string, city: string): CourtIndexItem[] {
+  const needle = fold(q.trim())
+  return items
+    .filter((x) => (!city || x.city === city) && (!needle || fold(x.name).includes(needle)))
+    .sort((a, b) => weight(b) - weight(a) || a.name.localeCompare(b.name))
+}
+
+export function useCourts(): { courts: CourtIndexItem[] | null; error: boolean } {
+  const [state, setState] = useState<{ courts: CourtIndexItem[] | null; error: boolean }>({ courts: null, error: false })
+  useEffect(() => {
+    let alive = true
+    fetch('/courts/index.json')
+      .then((r) => (r.ok ? (r.json() as Promise<CourtIndexItem[]>) : Promise.reject(new Error(String(r.status)))))
+      .then((courts) => alive && setState({ courts, error: false }))
+      .catch(() => alive && setState({ courts: null, error: true }))
+    return () => {
+      alive = false
+    }
+  }, [])
+  return state
+}
+
+type CourtState = { court: Court | null; error: boolean; notFound: boolean; slug: string | null }
+
+export function useCourt(slug: string): { court: Court | null; error: boolean; notFound: boolean } {
+  const [state, setState] = useState<CourtState>({ court: null, error: false, notFound: false, slug: null })
+  useEffect(() => {
+    let alive = true
+    fetch(`/courts/${encodeURIComponent(slug)}/meta.json`)
+      .then(async (r) => {
+        if (!alive) return
+        if (r.status === 404) return setState({ court: null, error: false, notFound: true, slug })
+        if (!r.ok) throw new Error(String(r.status))
+        setState({ court: (await r.json()) as Court, error: false, notFound: false, slug })
+      })
+      .catch(() => alive && setState({ court: null, error: true, notFound: false, slug }))
+    return () => {
+      alive = false
+    }
+  }, [slug])
+  // Hide the previous court while a new slug loads.
+  return state.slug === slug ? state : { court: null, error: false, notFound: false }
+}
+
+export function directionsUrl(c: Pick<Court, 'coordinates' | 'placeId'>): string {
+  const { lat, lng } = c.coordinates
+  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&destination_place_id=${c.placeId}`
+}
+
+export function websiteLabel(url: string): 'Facebook' | 'Website' {
+  try {
+    const host = new URL(url).hostname.toLowerCase()
+    return /(^|\.)(facebook\.com|fb\.com)$/.test(host) ? 'Facebook' : 'Website'
+  } catch {
+    return 'Website'
+  }
+}
+
+export function haversine(a: Coordinates, b: Coordinates): number {
+  const R = 6371
+  const rad = (d: number) => (d * Math.PI) / 180
+  const dLat = rad(b.lat - a.lat)
+  const dLng = rad(b.lng - a.lng)
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2
+  return 2 * R * Math.asin(Math.sqrt(h))
+}
+
+export function nearestCourts(c: Court, all: CourtIndexItem[], n = 6): CourtIndexItem[] {
+  return all
+    .filter((x) => x.slug !== c.slug && x.city === c.city)
+    .map((x) => ({ x, d: haversine(c.coordinates, x.coordinates) }))
+    .sort((a, b) => a.d - b.d)
+    .slice(0, n)
+    .map(({ x }) => x)
+}
