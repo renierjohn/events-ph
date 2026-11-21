@@ -18,6 +18,7 @@
     "build:preview": "INCLUDE_PENDING=1 KEEP_COURTS=1 bun run build"
   },
   "dependencies": {
+    "leaflet": "1.9.4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router": "^8.5.2"
@@ -29,6 +30,7 @@
     "@rolldown/plugin-babel": "^0.2.3",
     "@testing-library/react": "^16.3.3",
     "@types/babel__core": "^7.20.5",
+    "@types/leaflet": "^1.9.22",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",

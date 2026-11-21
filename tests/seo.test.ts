@@ -24,3 +24,16 @@ describe('courtJsonLd', () => {
 test('sitemapXml', () => {
   expect(sitemapXml(['a'])).toContain('<loc>https://events-ph.com/courts/a</loc>')
 })
+
+import { courtPage } from '../seo-body.ts'
+import { toIndexItem } from '../scripts/lib/courtsIndex.ts'
+
+test('prebuilt page lists courts within 5 km', () => {
+  const here = makeCourt({ slug: 'here', name: 'Here', coordinates: { lat: 14.55, lng: 121.05 } })
+  const near = toIndexItem(makeCourt({ slug: 'near', name: 'Near Court', coordinates: { lat: 14.56, lng: 121.05 } }))
+  const far = toIndexItem(makeCourt({ slug: 'far', name: 'Far Court', coordinates: { lat: 15.5, lng: 121.05 } }))
+  const html = courtPage('<html><head><title>x</title></head><body><div id="root"></div></body></html>', here, [toIndexItem(here), near, far])
+  expect(html).toContain('<h2>Around Here</h2>')
+  expect(html).toContain('<a href="/courts/near">Near Court</a> — 1.1 km away')
+  expect(html).not.toContain('Far Court')
+})

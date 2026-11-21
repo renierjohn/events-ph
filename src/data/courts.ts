@@ -106,3 +106,19 @@ export function nearestCourts(c: Court, all: CourtIndexItem[], n = 6): CourtInde
     .slice(0, n)
     .map(({ x }) => x)
 }
+
+export type NearbyCourt = { court: CourtIndexItem; km: number }
+
+/** Other courts within `km` (straight line, any city), nearest first. */
+export function courtsWithin(c: Pick<Court, 'slug' | 'coordinates'>, all: CourtIndexItem[], km = 5): NearbyCourt[] {
+  return all
+    .filter((x) => x.slug !== c.slug)
+    .map((court) => ({ court, km: haversine(c.coordinates, court.coordinates) }))
+    .filter((x) => x.km <= km)
+    .sort((a, b) => a.km - b.km)
+}
+
+export function distanceLabel(km: number): string {
+  if (km < 1) return `${Math.round(km * 1000)} m away`
+  return `${km < 10 ? km.toFixed(1) : Math.round(km)} km away`
+}

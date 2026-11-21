@@ -1,22 +1,26 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { CourtActions } from '../components/CourtActions.tsx'
 import { Gallery } from '../components/Gallery.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { NearbyCard } from '../components/NearbyCard.tsx'
+import { NearbyMap } from '../components/NearbyMap.tsx'
 import { ShareBar } from '../components/ShareBar.tsx'
 import { Stars } from '../components/Stars.tsx'
 import { courtDescription, courtFaq } from '../data/courtFaq.ts'
-import { nearestCourts, useCourt, useCourts } from '../data/courts.ts'
+import { courtsWithin, nearestCourts, useCourt, useCourts } from '../data/courts.ts'
 import { SITE_URL, courtTitle } from '../data/seo.ts'
 import NotFound from './NotFound.tsx'
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+const RADIUS_KM = 5
 
 export default function CourtDetail() {
   const { slug = '' } = useParams()
   const { court, error, notFound } = useCourt(slug)
   const { courts } = useCourts()
+  const [hover, setHover] = useState<string | null>(null)
+  const within = useMemo(() => (court && courts ? courtsWithin(court, courts, RADIUS_KM) : []), [court, courts])
 
   useEffect(() => {
     if (!court) return
@@ -28,7 +32,8 @@ export default function CourtDetail() {
   if (error) return <main className="wrap center muted">Couldn't load this court. Please try again.</main>
   if (!court) return <main className="wrap center muted">Loading…</main>
 
-  const nearby = courts ? nearestCourts(court, courts, 4) : []
+  // Fallback when nothing is within 5 km: nearest courts in the same city.
+  const nearby = courts && within.length === 0 ? nearestCourts(court, courts, 4) : []
   const faq = courtFaq(court)
   const { lat, lng } = court.coordinates
   const url = `${SITE_URL}/courts/${court.slug}`
@@ -116,6 +121,29 @@ export default function CourtDetail() {
             />
           </aside>
         </div>
+      </section>
+
+      <section className="wrap around">
+        <h2>Around {court.name}</h2>
+        <p className="muted around-sub">
+          {within.length
+            ? `Pickleball courts within ${RADIUS_KM} km · hover a card to find it on the map · tap a pin for details`
+            : `No other pickleball courts within ${RADIUS_KM} km yet.`}
+        </p>
+        <NearbyMap court={court} nearby={within} radiusKm={RADIUS_KM} highlight={hover} />
+        {within.length > 0 && (
+          <>
+            <div className="around-head">
+              <h3>Courts near {court.name}</h3>
+              <span className="muted small">Straight-line distance</span>
+            </div>
+            <div className="ncards">
+              {within.slice(0, 8).map(({ court: c, km }, i) => (
+                <NearbyCard key={c.slug} court={c} km={km} index={i + 1} onHover={setHover} />
+              ))}
+            </div>
+          </>
+        )}
       </section>
 
       {faq.length > 0 && (

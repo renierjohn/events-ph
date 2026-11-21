@@ -1,4 +1,5 @@
 import { courtDescription, courtFaq, hoursSummary } from './src/data/courtFaq.ts'
+import { courtsWithin, distanceLabel } from './src/data/courts.ts'
 import { LIST_TITLE, SITE_NAME, SITE_URL, courtTitle } from './src/data/seo.ts'
 import type { Court, CourtIndexItem } from './src/types/court.ts'
 import { safeUrl } from './scripts/lib/maps.ts'
@@ -75,7 +76,7 @@ function faqJsonLd(c: Court): object | null {
   }
 }
 
-export function courtBodyHtml(c: Court): string {
+export function courtBodyHtml(c: Court, all: CourtIndexItem[] = []): string {
   const facts = [
     c.address && `<p>Address: ${esc(c.address)}</p>`,
     c.phone && `<p>Phone: ${esc(c.phone)}</p>`,
@@ -89,9 +90,15 @@ export function courtBodyHtml(c: Court): string {
   const faq = courtFaq(c)
     .map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`)
     .join('')
+  // Mirrors the visible "Around <court>" section (courts within 5 km).
+  const around = courtsWithin(c, all, 5)
+    .slice(0, 8)
+    .map(({ court: x, km }) => `<li><a href="/courts/${esc(x.slug)}">${esc(x.name)}</a> — ${distanceLabel(km)}</li>`)
+    .join('')
   return (
     `<main><nav><a href="/courts">Courts</a> › ${esc(c.city)}</nav><h1>${esc(c.name)}</h1>` +
     `<p>${esc(courtDescription(c))}</p>${facts}${imgs}` +
+    (around ? `<h2>Around ${esc(c.name)}</h2><ul>${around}</ul>` : '') +
     (faq ? `<h2>FAQ</h2>${faq}` : '') +
     `</main>`
   )
@@ -148,12 +155,12 @@ export function renderPage(template: string, head: HeadInput, body: string): str
     .replace('<div id="root"></div>', () => `<div id="root">${body}</div>`)
 }
 
-export function courtPage(template: string, c: Court): string {
+export function courtPage(template: string, c: Court, all: CourtIndexItem[] = []): string {
   const ld = [courtJsonLd(c), faqJsonLd(c)].filter((x): x is object => x !== null)
   return renderPage(
     template,
     { title: courtTitle(c), description: courtDescription(c), canonical: courtUrl(c.slug), image: c.thumbnail ?? '/icon-512.png', jsonLd: ld },
-    courtBodyHtml(c),
+    courtBodyHtml(c, all),
   )
 }
 

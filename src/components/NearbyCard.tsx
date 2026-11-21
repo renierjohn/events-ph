@@ -1,12 +1,24 @@
 import { Link } from 'react-router'
-import { directionsUrl } from '../data/courts.ts'
+import { directionsUrl, distanceLabel } from '../data/courts.ts'
 import type { CourtIndexItem } from '../types/court.ts'
 import { Stars } from './Stars.tsx'
 
-export function NearbyCard({ court }: { court: CourtIndexItem }) {
+export function NearbyCard({
+  court,
+  km,
+  index,
+  onHover,
+}: {
+  court: CourtIndexItem
+  km?: number
+  index?: number
+  onHover?: (slug: string | null) => void
+}) {
   return (
-    <article className="ncard">
+    <article className="ncard" onMouseEnter={() => onHover?.(court.slug)} onMouseLeave={() => onHover?.(null)}>
       <Link to={`/courts/${court.slug}`} className="ncard-img-link" tabIndex={-1} aria-hidden="true">
+        {index != null && <span className="ncard-num">{index}</span>}
+        {km != null && <span className="ncard-dist">{distanceLabel(km)}</span>}
         {court.thumbnail ? (
           <img className="ncard-img" src={court.thumbnail} alt="" width={400} height={240} loading="lazy" />
         ) : (

@@ -39,7 +39,8 @@ export function generateCourtPages(): Plugin {
       const courts = all.filter((c) => isPublishable(c, deleted, includePending))
       const pending = all.filter((c) => !c.r2?.complete && !isDeleted(deleted, { slug: c.slug, placeId: c.placeId }))
       mkdirSync(join(outDir, 'courts'), { recursive: true })
-      for (const c of courts) writeFileSync(join(outDir, 'courts', `${c.slug}.html`), courtPage(template, c))
+      const items = courts.map(toIndexItem)
+      for (const c of courts) writeFileSync(join(outDir, 'courts', `${c.slug}.html`), courtPage(template, c, items))
       writeFileSync(join(outDir, 'courts', 'index.html'), listPage(template, courts.map(toIndexItem)))
       // index.html stays a clean SPA shell (the worker serves it for 404s); the home page gets its own file.
       writeFileSync(join(outDir, 'home.html'), homePage(template, courts.map(toIndexItem)))

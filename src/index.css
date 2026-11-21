@@ -33,7 +33,7 @@ h2 { font-size: 1.25rem; font-weight: 700; margin: 2rem 0 .75rem; }
 .small { font-size: .875rem; }
 .lead { font-size: 1.15rem; color: var(--muted); }
 
-.topbar { background: var(--surface); box-shadow: var(--shadow); position: sticky; top: 0; z-index: 5; }
+.topbar { background: var(--surface); box-shadow: var(--shadow); position: sticky; top: 0; z-index: 50; }
 .topbar-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
 .brand { display: inline-flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.15rem; color: var(--text); text-decoration: none; }
 .brand-logo { width: 32px; height: 32px; border-radius: 8px; background: #fff; }
@@ -165,3 +165,39 @@ h2 { font-size: 1.25rem; font-weight: 700; margin: 2rem 0 .75rem; }
 .ncard-actions { display: flex; gap: .5rem; margin-top: .6rem; }
 .ncard-actions .btn { flex: 1; justify-content: center; }
 main:has(> .more:last-child) + .footer { margin-top: 0; }
+
+/* ---------- around (nearby map) ---------- */
+.around { padding-top: 3rem; }
+.around h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); font-weight: 800; margin: 0 0 .25rem; }
+.around-sub { margin: 0 0 1rem; font-size: .925rem; }
+.around-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin: 2rem 0 1rem; }
+.around-head h3 { font-size: clamp(1.2rem, 2.5vw, 1.5rem); font-weight: 800; margin: 0; }
+.nmap { position: relative; z-index: 0; isolation: isolate; border-radius: var(--radius); overflow: hidden; box-shadow: 0 1px 3px rgb(0 0 0 / .08); background: var(--line); }
+.nmap-canvas { height: 420px; width: 100%; }
+@media (max-width: 600px) { .nmap-canvas { height: 340px; } }
+.nmap-full { position: fixed; inset: 0; z-index: 60; border-radius: 0; }
+.nmap-full .nmap-canvas { height: 100vh; }
+.nmap-chips { position: absolute; top: .75rem; left: .75rem; z-index: 500; display: flex; flex-wrap: wrap; gap: .4rem; max-width: calc(100% - 4rem); }
+.chip-map { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .7rem; border: 0; border-radius: 999px; background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / .18); font: inherit; font-size: .8rem; font-weight: 600; color: var(--text); }
+button.chip-map { cursor: pointer; }
+.dot { width: .55rem; height: .55rem; border-radius: 50%; display: inline-block; }
+.dot-court { background: var(--accent); }
+.dot-ring { border: 1.5px dashed var(--accent); }
+.nmap-full-btn { position: absolute; top: .75rem; right: .75rem; z-index: 500; width: 2.4rem; height: 2.4rem; border: 0; border-radius: 8px;
+  background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .18); font-size: 1.1rem; cursor: pointer; }
+.pin-here { width: 40px; height: 48px; display: grid; place-items: start center; }
+.pin-here span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+  line-height: 1;
+  background: #dc2626; border: 3px solid #fff; box-shadow: 0 2px 6px rgb(0 0 0 / .35); font-size: 1rem; }
+.pin-num { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff;
+  border: 2px solid #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .35); font-size: .8rem; font-weight: 700; transition: transform .15s; }
+.pin-num.active { transform: scale(1.35); background: #f59e0b; }
+.leaflet-popup-content { font-family: inherit; font-size: .875rem; line-height: 1.45; }
+.leaflet-popup-content a { color: var(--accent); font-weight: 600; }
+.ncard-img-link { position: relative; display: block; }
+.ncard-num { position: absolute; top: .6rem; left: .6rem; display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%;
+  background: var(--accent); color: #fff; font-size: .8rem; font-weight: 700; border: 2px solid #fff; }
+.ncard-dist { position: absolute; top: .6rem; right: .6rem; padding: .2rem .6rem; border-radius: 999px; background: rgb(17 24 39 / .8); color: #fff;
+  font-size: .78rem; font-weight: 600; }
+.court-grid > * { min-width: 0; }
