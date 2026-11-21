@@ -1,0 +1,88 @@
+import { useCallback, useEffect, useState } from 'react'
+import type { Court } from '../types/court.ts'
+
+export type CourtSummary = {
+  slug: string
+  name: string
+  city: string
+  province: string
+  thumbnail: string | null
+  images: number
+  complete: boolean
+  hasPhone: boolean
+  hasWebsite: boolean
+  hasHours: boolean
+}
+
+export type Job = { id: string; kind: 'scrape' | 'upload' | 'delete'; status: string; lines: string[] }
+
+export type Issue = { level: 'error' | 'warn' | 'info'; code: string; msg: string }
+export type PageAudit = { path: string; url: string; scope: 'home' | 'list' | 'court'; issues: Issue[] }
+
+async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`/__debug${path}`, init)
+  const body = (await res.json().catch(() => ({}))) as T & { error?: string }
+  if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`)
+  return body
+}
+
+const json = (method: string, data: unknown): RequestInit => ({
+  method,
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify(data),
+})
+
+export const api = {
+  courts: () => call<CourtSummary[]>('/courts'),
+  court: (slug: string) => call<Court>(`/courts/${slug}`),
+  patch: (slug: string, patch: Partial<Court>) => call<Court>(`/courts/${slug}`, json('PATCH', patch)),
+  addPhoto: (slug: string, file: Blob) =>
+    call<Court>(`/courts/${slug}/images`, { method: 'POST', body: file, headers: { 'x-source': 'upload' } }),
+  replacePhoto: (slug: string, name: string, file: Blob) =>
+    call<Court>(`/courts/${slug}/images/${name}`, { method: 'PUT', body: file }),
+  deletePhoto: (slug: string, name: string) => call<Court>(`/courts/${slug}/images/${name}`, { method: 'DELETE' }),
+  order: (slug: string, files: string[]) => call<Court>(`/courts/${slug}/images/order`, json('POST', { files })),
+  startJob: (req: Record<string, unknown>) => call<Job>('/jobs', json('POST', req)),
+  stopJob: (id: string) => call<{ stopped: boolean }>(`/jobs/${id}/stop`, { method: 'POST' }),
+  seo: () => call<PageAudit[] | { error: string }>('/seo'),
+}
+
+/** Live log for a job via SSE. `onEnd` fires once with the final status. */
+export function useJobLog(jobId: string | null, onEnd?: (status: string) => void) {
+  const [lines, setLines] = useState<string[]>([])
+  const [status, setStatus] = useState<string | null>(null)
+  useEffect(() => {
+    if (!jobId) return
+    setLines([])
+    setStatus('running')
+    const es = new EventSource(`/__debug/jobs/${jobId}/stream`)
+    es.onmessage = (e) => setLines((l) => [...l.slice(-1500), e.data as string])
+    es.addEventListener('end', (e) => {
+      const s = (e as MessageEvent).data as string
+      setStatus(s)
+      onEnd?.(s)
+      es.close()
+    })
+    es.onerror = () => es.close()
+    return () => es.close()
+    // onEnd is intentionally not a dependency: a new callback must not restart the stream.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jobId])
+  return { lines, status }
+}
+
+export function useCourtList() {
+  const [courts, setCourts] = useState<CourtSummary[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const reload = useCallback(() => {
+    api
+      .courts()
+      .then((c) => {
+        setCourts(c)
+        setError(null)
+      })
+      .catch((e: Error) => setError(e.message))
+  }, [])
+  useEffect(reload, [reload])
+  return { courts, error, reload }
+}

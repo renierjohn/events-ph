@@ -280,6 +280,16 @@ export function devDebug(): Plugin {
     name: 'dev-debug',
     apply: 'serve',
     configureServer(server) {
+      // Serve court photos straight from disk: Vite's public-file list can lag behind files the editor just wrote.
+      server.middlewares.use('/courts', (req, res, next) => {
+        const m = (req.url ?? '').split('?')[0].match(/^\/([a-z0-9][a-z0-9-]*)\/([^/]+)$/)
+        if (!m || !isValidSlug(m[1]) || !isPhotoFile(m[2])) return next()
+        const file = join(COURTS, m[1], m[2])
+        if (!existsSync(file)) return next()
+        res.setHeader('content-type', 'image/webp')
+        res.setHeader('cache-control', 'no-cache')
+        res.end(readFileSync(file))
+      })
       server.middlewares.use('/__debug', (req, res) => {
         req.url = '/__debug' + (req.url ?? '')
         handle(req, res).catch((e: unknown) => {
