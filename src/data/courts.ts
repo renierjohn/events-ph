@@ -41,7 +41,9 @@ export function useCourt(slug: string): { court: Court | null; error: boolean; n
     fetch(`/courts/${encodeURIComponent(slug)}/meta.json`)
       .then(async (r) => {
         if (!alive) return
-        if (r.status === 404) return setState({ court: null, error: false, notFound: true, slug })
+        // A missing file is a 404 on R2, but the Vite dev server answers with index.html.
+        const isJson = (r.headers.get('content-type') ?? '').includes('json')
+        if (r.status === 404 || (r.ok && !isJson)) return setState({ court: null, error: false, notFound: true, slug })
         if (!r.ok) throw new Error(String(r.status))
         setState({ court: (await r.json()) as Court, error: false, notFound: false, slug })
       })

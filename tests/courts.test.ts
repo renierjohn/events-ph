@@ -31,3 +31,39 @@ describe('filterCourts', () => {
     expect(filterCourts(items, '', '').map((x) => x.slug)).toEqual(['b', 'a', 'c'])
   })
 })
+
+import { directionsUrl, haversine, nearestCourts, websiteLabel } from '../src/data/courts.ts'
+import { courtFaq } from '../src/data/courtFaq.ts'
+import { makeCourt } from './fixtures/court.ts'
+
+describe('court helpers', () => {
+  test('websiteLabel', () => {
+    expect(websiteLabel('https://www.facebook.com/x')).toBe('Facebook')
+    expect(websiteLabel('https://fb.com/x')).toBe('Facebook')
+    expect(websiteLabel('https://x.ph')).toBe('Website')
+  })
+  test('directionsUrl', () => {
+    expect(directionsUrl(makeCourt())).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=14.55,121.05&destination_place_id=ChIJbgc',
+    )
+  })
+  test('haversine Manila to Cebu', () => {
+    const d = haversine({ lat: 14.5995, lng: 120.9842 }, { lat: 10.3157, lng: 123.8854 })
+    expect(d).toBeGreaterThan(560)
+    expect(d).toBeLessThan(575)
+  })
+  test('nearestCourts excludes self and other cities', () => {
+    const c = makeCourt()
+    const all = [
+      it('bgc-hub', 'Self', 'Taguig', 4, 1),
+      it('far', 'Far', 'Taguig', 4, 1),
+      it('cebu', 'Cebu', 'Cebu City', 4, 1),
+    ]
+    expect(nearestCourts(c, all).map((x) => x.slug)).toEqual(['far'])
+  })
+  test('faq skips hours question when hours unknown', () => {
+    const faq = courtFaq(makeCourt({ hours: null }))
+    expect(faq.some((f) => /open/i.test(f.q))).toBe(false)
+    expect(courtFaq(makeCourt()).some((f) => /open/i.test(f.q))).toBe(true)
+  })
+})

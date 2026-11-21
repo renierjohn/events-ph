@@ -64,3 +64,39 @@ h2 { font-size: 1.25rem; margin: 2rem 0 .75rem; }
 .stars { display: inline-flex; gap: .35rem; align-items: center; color: var(--star); }
 .stars-off { color: var(--line); }
 .stars-num { color: var(--text); font-weight: 600; }
+
+.crumbs { margin-top: 1rem; }
+.crumbs a { text-decoration: none; }
+.meta-line { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin: 0 0 1rem; }
+
+.gallery { display: grid; gap: 6px; border-radius: var(--radius); overflow: hidden; grid-template-columns: 1fr; }
+.gallery-item { all: unset; cursor: zoom-in; display: block; }
+.gallery-item img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 10; }
+@media (min-width: 720px) {
+  .gallery-2, .gallery-3 { grid-template-columns: 2fr 1fr; }
+  .gallery-4, .gallery-5 { grid-template-columns: 2fr 1fr 1fr; }
+  .gallery-2 > :first-child, .gallery-3 > :first-child,
+  .gallery-4 > :first-child, .gallery-5 > :first-child { grid-row: span 2; }
+  .gallery-3 > :first-child img, .gallery-4 > :first-child img, .gallery-5 > :first-child img { aspect-ratio: auto; }
+}
+.lightbox { position: fixed; inset: 0; background: rgb(0 0 0 / .88); display: grid; place-items: center; z-index: 10; cursor: zoom-out; }
+.lightbox img { max-width: 94vw; max-height: 86vh; object-fit: contain; }
+.lightbox-count { position: absolute; bottom: 1rem; color: #fff; }
+
+.detail { display: grid; gap: 1.5rem; margin-top: 1.25rem; }
+@media (min-width: 900px) { .detail { grid-template-columns: minmax(0, 1fr) 340px; } }
+.detail-side { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem;
+  align-self: start; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.map { width: 100%; height: 320px; border: 0; border-radius: var(--radius); background: var(--line); }
+.facts { margin: 0; }
+.facts dt { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-top: .75rem; }
+.facts dt:first-child { margin-top: 0; }
+.facts dd { margin: .15rem 0 0; overflow-wrap: anywhere; }
+.hours { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: .9rem; }
+.hours caption { text-align: left; font-weight: 600; margin-bottom: .35rem; }
+.hours th { text-align: left; font-weight: 500; padding: .2rem 0; }
+.hours td { text-align: right; color: var(--muted); }
+.faq details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .65rem .9rem; margin-bottom: .5rem; }
+.faq summary { cursor: pointer; font-weight: 600; }
+.faq p { margin: .5rem 0 0; }
