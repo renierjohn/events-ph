@@ -1,0 +1,170 @@
+import { courtDescription, courtFaq, hoursSummary } from './src/data/courtFaq.ts'
+import { LIST_TITLE, SITE_NAME, SITE_URL, courtTitle } from './src/data/seo.ts'
+import type { Court, CourtIndexItem } from './src/types/court.ts'
+
+export const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+const abs = (path: string) => (path.startsWith('http') ? path : SITE_URL + path)
+export const courtUrl = (slug: string) => `${SITE_URL}/courts/${slug}`
+
+export function jsonLdScript(data: unknown): string {
+  const json = JSON.stringify(data).replace(/</g, '\\u003c')
+  return `<script type="application/ld+json">${json}</script>`
+}
+
+function to24(h: string, m: string | undefined, ap: string | undefined): string | null {
+  let hour = Number(h)
+  if (hour > 12 || (!ap && hour > 23)) return null
+  if (ap?.toUpperCase() === 'PM' && hour < 12) hour += 12
+  if (ap?.toUpperCase() === 'AM' && hour === 12) hour = 0
+  return `${String(hour).padStart(2, '0')}:${m ?? '00'}`
+}
+
+/** "6 AM–10 PM", "6 AM to 2 AM", "Open 24 hours". Returns null for "Closed" or anything unparseable. */
+export function parseRange(s: string): { opens: string; closes: string } | null {
+  if (/open 24 hours/i.test(s)) return { opens: '00:00', closes: '23:59' }
+  const m = s.match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?\s*(?:–|-|to)\s*(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?/i)
+  if (!m) return null
+  const opens = to24(m[1], m[2], m[3] ?? m[6])
+  const closes = to24(m[4], m[5], m[6])
+  return opens && closes ? { opens, closes } : null
+}
+
+export function courtJsonLd(c: Court): object {
+  const ld: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'SportsActivityLocation',
+    name: c.name,
+    url: courtUrl(c.slug),
+    description: courtDescription(c),
+    geo: { '@type': 'GeoCoordinates', latitude: c.coordinates.lat, longitude: c.coordinates.lng },
+    hasMap: c.mapsUrl,
+    image: c.images.map((i) => abs(i.src)),
+  }
+  if (c.address)
+    ld.address = {
+      '@type': 'PostalAddress',
+      streetAddress: c.address,
+      addressLocality: c.city,
+      ...(c.province ? { addressRegion: c.province } : {}),
+      addressCountry: 'PH',
+    }
+  if (c.phone) ld.telephone = c.phone
+  if (c.website) ld.sameAs = [c.website]
+  if (c.rating != null && c.reviews != null && c.reviews > 0)
+    ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: c.rating, reviewCount: c.reviews, bestRating: 5 }
+  if (c.hours) {
+    const spec = Object.entries(c.hours)
+      .map(([day, h]) => ({ day, r: parseRange(h) }))
+      .filter((x) => x.r)
+      .map(({ day, r }) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: day, ...r }))
+    if (spec.length) ld.openingHoursSpecification = spec
+  }
+  return ld
+}
+
+function faqJsonLd(c: Court): object | null {
+  const faq = courtFaq(c)
+  if (!faq.length) return null
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  }
+}
+
+export function courtBodyHtml(c: Court): string {
+  const facts = [
+    c.address && `<p>Address: ${esc(c.address)}</p>`,
+    c.phone && `<p>Phone: ${esc(c.phone)}</p>`,
+    c.website && `<p>Website: <a href="${esc(c.website)}" rel="nofollow">${esc(c.website)}</a></p>`,
+    c.rating != null && `<p>Rating: ${c.rating.toFixed(1)} / 5${c.reviews != null ? ` (${c.reviews} reviews)` : ''}</p>`,
+    hoursSummary(c.hours) && `<p>Hours: ${esc(hoursSummary(c.hours)!)}</p>`,
+  ]
+    .filter(Boolean)
+    .join('')
+  const imgs = c.images.map((i, n) => `<img src="${esc(i.src)}" alt="${esc(`${c.name} photo ${n + 1}`)}">`).join('')
+  const faq = courtFaq(c)
+    .map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`)
+    .join('')
+  return (
+    `<main><nav><a href="/courts">Courts</a> › ${esc(c.city)}</nav><h1>${esc(c.name)}</h1>` +
+    `<p>${esc(courtDescription(c))}</p>${facts}${imgs}` +
+    (faq ? `<h2>FAQ</h2>${faq}` : '') +
+    `</main>`
+  )
+}
+
+export function listJsonLd(items: CourtIndexItem[]): object {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Pickleball Courts in the Philippines',
+    itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: courtUrl(x.slug), name: x.name })),
+  }
+}
+
+export function listBodyHtml(items: CourtIndexItem[]): string {
+  const li = items
+    .map((x) => `<li><a href="/courts/${esc(x.slug)}">${esc(x.name)}</a> — ${esc(x.city)}</li>`)
+    .join('')
+  return `<main><h1>Pickleball Courts in the Philippines</h1><ul>${li}</ul></main>`
+}
+
+export function sitemapXml(slugs: string[]): string {
+  const urls = [`${SITE_URL}/`, `${SITE_URL}/courts`, ...slugs.map(courtUrl)]
+  return (
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    urls.map((u) => `  <url><loc>${esc(u)}</loc></url>`).join('\n') +
+    `\n</urlset>\n`
+  )
+}
+
+export type HeadInput = { title: string; description: string; canonical: string; image?: string | null; jsonLd: object[] }
+
+/** Fill the built index.html shell with page-specific head tags and crawler body. */
+export function renderPage(template: string, head: HeadInput, body: string): string {
+  const tags = [
+    `<meta name="description" content="${esc(head.description)}">`,
+    `<link rel="canonical" href="${esc(head.canonical)}">`,
+    `<meta property="og:type" content="website">`,
+    `<meta property="og:site_name" content="${SITE_NAME}">`,
+    `<meta property="og:title" content="${esc(head.title)}">`,
+    `<meta property="og:description" content="${esc(head.description)}">`,
+    `<meta property="og:url" content="${esc(head.canonical)}">`,
+    head.image ? `<meta property="og:image" content="${esc(abs(head.image))}">` : '',
+    `<meta name="twitter:card" content="${head.image ? 'summary_large_image' : 'summary'}">`,
+    ...head.jsonLd.map(jsonLdScript),
+  ]
+    .filter(Boolean)
+    .join('\n    ')
+  return template
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(head.title)}</title>`)
+    .replace(/<meta name="description"[^>]*>\s*/, '')
+    .replace('</head>', `    ${tags}\n  </head>`)
+    .replace('<div id="root"></div>', `<div id="root">${body}</div>`)
+}
+
+export function courtPage(template: string, c: Court): string {
+  const ld = [courtJsonLd(c), faqJsonLd(c)].filter((x): x is object => x !== null)
+  return renderPage(
+    template,
+    { title: courtTitle(c), description: courtDescription(c), canonical: courtUrl(c.slug), image: c.thumbnail, jsonLd: ld },
+    courtBodyHtml(c),
+  )
+}
+
+export function listPage(template: string, items: CourtIndexItem[]): string {
+  return renderPage(
+    template,
+    {
+      title: LIST_TITLE,
+      description: `Find ${items.length} pickleball courts in the Philippines with photos, opening hours, phone numbers, and directions.`,
+      canonical: `${SITE_URL}/courts`,
+      image: items.find((x) => x.thumbnail)?.thumbnail ?? null,
+      jsonLd: [listJsonLd(items)],
+    },
+    listBodyHtml(items),
+  )
+}
