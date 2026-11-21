@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 
 export default function NotFound() {
   useEffect(() => {
-    document.title = 'Page not found | events-ph'
+    document.title = 'Page not found | Events PH'
   }, [])
   return (
     <main className="wrap center">

@@ -4,15 +4,21 @@ import { SITE_NAME } from '../data/seo.ts'
 
 export default function Home() {
   useEffect(() => {
-    document.title = `${SITE_NAME} — Pickleball courts in the Philippines`
+    document.title = `Pickleball Courts in the Philippines | ${SITE_NAME}`
   }, [])
   return (
-    <main className="wrap hero">
-      <h1>Find a pickleball court near you</h1>
-      <p className="lead">Courts across the Philippines with photos, hours, and directions.</p>
-      <Link className="btn btn-primary" to="/courts">
-        Browse courts
-      </Link>
+    <main>
+      <section className="hero">
+        <div className="wrap hero-inner">
+          <h1>
+            Find a Pickleball Court. <span className="hero-accent">Go Play.</span>
+          </h1>
+          <p className="lead">Courts across the Philippines with photos, opening hours, and directions.</p>
+          <Link className="btn btn-primary btn-lg" to="/courts">
+            Browse Courts
+          </Link>
+        </div>
+      </section>
     </main>
   )
 }

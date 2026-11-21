@@ -15,7 +15,9 @@ export function CourtCard({ court }: { court: CourtIndexItem }) {
       <div className="card-body">
         <h3 className="card-title">{court.name}</h3>
         <Stars rating={court.rating} reviews={court.reviews} />
-        <p className="muted small">{court.city}</p>
+        <p className="card-meta">
+          <span className="chip">{court.city}</span>
+        </p>
       </div>
     </Link>
   )

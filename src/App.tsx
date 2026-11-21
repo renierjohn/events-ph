@@ -1,4 +1,4 @@
-import { Link, Route, Routes } from 'react-router'
+import { Link, NavLink, Route, Routes } from 'react-router'
 import CourtDetail from './pages/CourtDetail.tsx'
 import CourtList from './pages/CourtList.tsx'
 import Home from './pages/Home.tsx'
@@ -11,10 +11,13 @@ export default function App() {
         <div className="wrap topbar-inner">
           <Link to="/" className="brand">
             <img src="/logo.png" alt="" width={32} height={32} className="brand-logo" />
-            events-ph
+            Events PH
           </Link>
-          <nav>
-            <Link to="/courts">Courts</Link>
+          <nav className="nav">
+            <NavLink to="/" end>
+              Home
+            </NavLink>
+            <NavLink to="/courts">Courts</NavLink>
           </nav>
         </div>
       </header>
@@ -24,7 +27,9 @@ export default function App() {
         <Route path="/courts/:slug" element={<CourtDetail />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
-      <footer className="footer wrap muted small">© events-ph · Court data from Google Maps</footer>
+      <footer className="footer">
+        <div className="wrap small">© Events PH · Court data from Google Maps</div>
+      </footer>
     </>
   )
 }

@@ -1,7 +1,7 @@
 import type { Court } from '../types/court.ts'
 
 export const SITE_URL = 'https://events-ph.com'
-export const SITE_NAME = 'events-ph'
+export const SITE_NAME = 'Events PH'
 export const LIST_TITLE = `Pickleball Courts in the Philippines | ${SITE_NAME}`
 
 export function titleCase(s: string): string {
