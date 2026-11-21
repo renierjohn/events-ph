@@ -67,3 +67,7 @@ describe('court helpers', () => {
     expect(courtFaq(makeCourt()).some((f) => /open/i.test(f.q))).toBe(true)
   })
 })
+
+test('filterCourts search also matches the place', () => {
+  expect(filterCourts(items, 'taguig', '').map((x) => x.slug)).toEqual(['b', 'c'])
+})

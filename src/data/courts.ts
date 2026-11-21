@@ -13,8 +13,26 @@ const weight = (x: CourtIndexItem) => (x.rating ?? 0) * Math.log10((x.reviews ??
 export function filterCourts(items: CourtIndexItem[], q: string, city: string): CourtIndexItem[] {
   const needle = fold(q.trim())
   return items
-    .filter((x) => (!city || x.city === city) && (!needle || fold(x.name).includes(needle)))
+    .filter((x) => (!city || x.city === city) && (!needle || fold(`${x.name} ${x.city} ${x.province}`).includes(needle)))
     .sort((a, b) => weight(b) - weight(a) || a.name.localeCompare(b.name))
+}
+
+/** Autocomplete: matches name, city or province. Name-prefix matches first, then by popularity. */
+export function suggestCourts(items: CourtIndexItem[], q: string, limit = 6): CourtIndexItem[] {
+  const needle = fold(q.trim())
+  if (!needle) return []
+  const rank = (x: CourtIndexItem) => {
+    const name = fold(x.name)
+    if (name.startsWith(needle)) return 0
+    if (name.includes(needle)) return 1
+    return fold(`${x.city} ${x.province}`).includes(needle) ? 2 : -1
+  }
+  return items
+    .map((x) => ({ x, r: rank(x) }))
+    .filter((e) => e.r >= 0)
+    .sort((a, b) => a.r - b.r || weight(b.x) - weight(a.x) || a.x.name.localeCompare(b.x.name))
+    .slice(0, limit)
+    .map((e) => e.x)
 }
 
 export function useCourts(): { courts: CourtIndexItem[] | null; error: boolean } {

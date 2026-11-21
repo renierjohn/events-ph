@@ -1,0 +1,79 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
+import { afterEach, describe, expect, test } from 'vitest'
+import { CourtSearch } from '../src/components/CourtSearch.tsx'
+import { suggestCourts } from '../src/data/courts.ts'
+import type { CourtIndexItem } from '../src/types/court.ts'
+
+const item = (slug: string, name: string, city: string, thumbnail: string | null = `/courts/${slug}/a.webp`): CourtIndexItem => ({
+  slug, name, city, province: 'Metro Manila', rating: 4, reviews: 10, coordinates: { lat: 14, lng: 121 }, thumbnail, address: null,
+})
+const courts = [item('bgc-hub', 'BGC Pickleball Hub', 'Taguig'), item('junction', 'Pickleball Junction', 'Pasig'), item('cebu', 'Cebu Smash', 'Cebu City', null)]
+
+afterEach(cleanup)
+
+describe('suggestCourts', () => {
+  test('matches name or place, accent-insensitive', () => {
+    expect(suggestCourts(courts, 'pasig').map((x) => x.slug)).toEqual(['junction'])
+    expect(suggestCourts(courts, 'PICKLE').map((x) => x.slug).sort()).toEqual(['bgc-hub', 'junction'])
+  })
+  test('empty query gives nothing; limit applies', () => {
+    expect(suggestCourts(courts, '  ')).toEqual([])
+    expect(suggestCourts(courts, 'a', 1)).toHaveLength(1)
+  })
+  test('name-prefix matches rank first', () => {
+    expect(suggestCourts([item('a', 'Smash Taguig', 'Taguig'), item('b', 'Taguig Courts', 'Pasig')], 'taguig')[0].slug).toBe('b')
+  })
+})
+
+function Where() {
+  const l = useLocation()
+  return <p data-testid="where">{l.pathname + l.search}</p>
+}
+
+const renderSearch = () =>
+  render(
+    <MemoryRouter initialEntries={['/']}>
+      <Routes>
+        <Route path="*" element={<><CourtSearch courts={courts} /><Where /></>} />
+      </Routes>
+    </MemoryRouter>,
+  )
+
+describe('CourtSearch', () => {
+  test('shows name, place and image for each suggestion', () => {
+    renderSearch()
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'pickle' } })
+    const opts = screen.getAllByRole('option')
+    expect(opts).toHaveLength(2)
+    // "Pickleball Junction" starts with the query, so it ranks first.
+    expect(opts[1].textContent).toContain('BGC Pickleball Hub')
+    expect(opts[1].textContent).toContain('Taguig, Metro Manila')
+    expect(opts[1].querySelector('img')?.getAttribute('src')).toBe('/courts/bgc-hub/a.webp')
+  })
+  test('arrow keys + Enter open the court', () => {
+    renderSearch()
+    const box = screen.getByRole('combobox')
+    fireEvent.change(box, { target: { value: 'pickle' } })
+    fireEvent.keyDown(box, { key: 'ArrowDown' })
+    fireEvent.keyDown(box, { key: 'ArrowDown' })
+    expect(box.getAttribute('aria-activedescendant')).toBeTruthy()
+    fireEvent.keyDown(box, { key: 'Enter' })
+    expect(screen.getByTestId('where').textContent).toBe('/courts/bgc-hub')
+  })
+  test('Enter with no highlight searches the list; Escape closes', () => {
+    renderSearch()
+    const box = screen.getByRole('combobox')
+    fireEvent.change(box, { target: { value: 'cebu' } })
+    fireEvent.keyDown(box, { key: 'Escape' })
+    expect(screen.queryAllByRole('option')).toHaveLength(0)
+    fireEvent.keyDown(box, { key: 'Enter' })
+    expect(screen.getByTestId('where').textContent).toBe('/courts?q=cebu')
+  })
+  test('placeholder icon when a court has no photo', () => {
+    renderSearch()
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'cebu' } })
+    expect(screen.getByRole('option').querySelector('img')).toBeNull()
+  })
+})

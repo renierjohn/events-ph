@@ -111,3 +111,23 @@ h2 { font-size: 1.25rem; font-weight: 700; margin: 2rem 0 .75rem; }
 .faq details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: .65rem .9rem; margin-bottom: .5rem; }
 .faq summary { cursor: pointer; font-weight: 600; }
 .faq p { margin: .5rem 0 0; }
+
+.search { position: relative; display: flex; align-items: center; gap: .5rem; max-width: 640px; margin: 0 auto;
+  background: var(--surface); border-radius: var(--radius); padding: .4rem .4rem .4rem 1rem; box-shadow: 0 10px 30px rgb(0 0 0 / .25); text-align: left; }
+.search-icon { width: 1.25rem; height: 1.25rem; color: var(--muted); flex: none; }
+.search input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 1.05rem; padding: .6rem 0; color: var(--text); background: transparent; }
+.search:focus-within { box-shadow: 0 0 0 3px rgb(74 222 128 / .5), 0 10px 30px rgb(0 0 0 / .25); }
+.search-btn { flex: none; padding: .7rem 1.2rem; }
+.search-list { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 20; margin: 0; padding: .35rem; list-style: none;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: 0 16px 40px rgb(0 0 0 / .18);
+  max-height: min(60vh, 420px); overflow-y: auto; }
+.search-opt { display: flex; align-items: center; justify-content: space-between; gap: .9rem; padding: .55rem .7rem; border-radius: 8px; cursor: pointer; color: var(--text); }
+.search-opt.active { background: var(--accent-soft); }
+.search-text { display: grid; min-width: 0; }
+.search-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.search-place { font-size: .85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.search-img { width: 56px; height: 42px; flex: none; border-radius: 6px; object-fit: cover; background: var(--line); }
+.search-img-empty { display: grid; place-items: center; font-size: 1.2rem; }
+.hero-browse { display: inline-block; margin-top: 1rem; color: #d1d5db; font-weight: 500; text-decoration: none; }
+.hero-browse:hover { color: #fff; }
+@media (max-width: 480px) { .search-btn { padding: .65rem .8rem; } .search input { font-size: 1rem; } }

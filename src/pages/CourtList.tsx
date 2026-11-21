@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { CourtCard } from '../components/CourtCard.tsx'
 import { filterCourts, useCourts } from '../data/courts.ts'
 import { LIST_TITLE } from '../data/seo.ts'
 
 export default function CourtList() {
   const { courts, error } = useCourts()
-  const [q, setQ] = useState('')
+  const [params] = useSearchParams()
+  const [q, setQ] = useState(() => params.get('q') ?? '')
   const [city, setCity] = useState('')
   useEffect(() => {
     document.title = LIST_TITLE
