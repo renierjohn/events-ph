@@ -13,7 +13,8 @@
     "r2:courts": "bun scripts/r2-courts.ts",
     "delete:court": "bun scripts/delete-court.ts",
     "worker:dev": "KEEP_COURTS=1 bun run build && wrangler dev --port 8100",
-    "deploy": "bun run r2:courts pull && bun run build && wrangler deploy"
+    "deploy": "bun run r2:courts pull && bun run build && wrangler deploy",
+    "seo:audit": "bun scripts/seo-audit.ts"
   },
   "dependencies": {
     "react": "^19.2.8",

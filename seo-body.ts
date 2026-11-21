@@ -157,6 +157,32 @@ export function courtPage(template: string, c: Court): string {
   )
 }
 
+export const HOME_DESCRIPTION =
+  'Find pickleball courts across the Philippines. Browse photos, opening hours, phone numbers, and directions for courts near you.'
+
+export function homePage(template: string, items: CourtIndexItem[]): string {
+  const cities = [...new Set(items.map((x) => x.city))].sort()
+  const body =
+    `<main><h1>Find a Pickleball Court in the Philippines</h1><p>${esc(HOME_DESCRIPTION)}</p>` +
+    `<p><a href="/courts">Browse all ${items.length} pickleball courts</a></p>` +
+    (cities.length ? `<h2>Courts by city</h2><ul>${cities.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : '') +
+    `</main>`
+  return renderPage(
+    template,
+    {
+      title: `Pickleball Courts in the Philippines | ${SITE_NAME}`,
+      description: HOME_DESCRIPTION,
+      canonical: `${SITE_URL}/`,
+      image: '/icon-512.png',
+      jsonLd: [
+        { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: `${SITE_URL}/` },
+        { '@context': 'https://schema.org', '@type': 'Organization', name: SITE_NAME, url: `${SITE_URL}/`, logo: `${SITE_URL}/icon-512.png` },
+      ],
+    },
+    body,
+  )
+}
+
 export function listPage(template: string, items: CourtIndexItem[]): string {
   return renderPage(
     template,

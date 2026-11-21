@@ -68,7 +68,7 @@ export default {
     if (route.kind === 'court') return serveCourt(env, origin, route.slug)
 
     if (pathname === '/courts/') return Response.redirect(`${origin}/courts`, 301)
-    const path = pathname === '/' ? '/index.html' : pathname === '/courts' ? '/courts/index.html' : pathname
+    const path = pathname === '/' ? '/home.html' : pathname === '/courts' ? '/courts/index.html' : pathname
     const res = await staticFile(env, origin, path + url.search)
     if (res.status === 404 && !/\.[a-z0-9]+$/i.test(pathname)) return shell(env, origin, 404)
     return res

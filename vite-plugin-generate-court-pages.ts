@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { Plugin } from 'vite'
-import { courtPage, listPage, sitemapXml } from './seo-body.ts'
+import { courtPage, homePage, listPage, sitemapXml } from './seo-body.ts'
 import { SITE_URL } from './src/data/seo.ts'
 import type { Court } from './src/types/court.ts'
 import { toIndexItem } from './scripts/lib/courtsIndex.ts'
@@ -38,6 +38,8 @@ export function generateCourtPages(): Plugin {
       mkdirSync(join(outDir, 'courts'), { recursive: true })
       for (const c of courts) writeFileSync(join(outDir, 'courts', `${c.slug}.html`), courtPage(template, c))
       writeFileSync(join(outDir, 'courts', 'index.html'), listPage(template, courts.map(toIndexItem)))
+      // index.html stays a clean SPA shell (the worker serves it for 404s); the home page gets its own file.
+      writeFileSync(join(outDir, 'home.html'), homePage(template, courts.map(toIndexItem)))
       writeFileSync(join(outDir, 'sitemap.xml'), sitemapXml(courts.map((c) => c.slug)))
       writeFileSync(join(outDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`)
       const redirects = Object.fromEntries(loadDeleted().items.map((x) => [x.slug, '/courts']))

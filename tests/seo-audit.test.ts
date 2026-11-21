@@ -22,3 +22,22 @@ describe('auditHtml', () => {
   test('noindex is an error', () =>
     expect(codes(page().replace('</head>', '<meta name="robots" content="noindex"></head>'))).toContain('noindex'))
 })
+
+import { homePage } from '../seo-body.ts'
+import { courtDescription } from '../src/data/courtFaq.ts'
+import { toIndexItem } from '../scripts/lib/courtsIndex.ts'
+
+describe('fixes from first audit', () => {
+  test('home page has no errors', () => {
+    const html = homePage(TEMPLATE, [toIndexItem(makeCourt())])
+    expect(auditHtml(html, 'https://events-ph.com/').filter((i) => i.level === 'error')).toEqual([])
+    expect(html.match(/<h1>/g)).toHaveLength(1)
+  })
+  test('court description fits 160 chars', () => {
+    const long = makeCourt({ name: 'A Very Long Pickleball Court Name For Testing', address: 'x'.repeat(10) + ' ' + 'Street Name '.repeat(8) })
+    const d = courtDescription(long)
+    expect(d.length).toBeLessThanOrEqual(160)
+    expect(d.length).toBeGreaterThanOrEqual(70)
+    expect(d).not.toMatch(/\s$/)
+  })
+})

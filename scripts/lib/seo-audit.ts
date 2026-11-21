@@ -74,7 +74,7 @@ export function auditHtml(html: string, expectedCanonical: string): Issue[] {
 /** Audits dist/index.html, dist/courts/index.html and every dist/courts/<slug>.html. */
 export function auditDist(dir: string): PageAudit[] {
   const pages: Array<Omit<PageAudit, 'issues'>> = [
-    { path: 'index.html', url: `${SITE_URL}/`, scope: 'home' },
+    { path: 'home.html', url: `${SITE_URL}/`, scope: 'home' },
     { path: 'courts/index.html', url: `${SITE_URL}/courts`, scope: 'list' },
   ]
   const courts = join(dir, 'courts')

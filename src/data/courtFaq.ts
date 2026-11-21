@@ -27,8 +27,20 @@ export function courtFaq(c: Court): Array<{ q: string; a: string }> {
 export function courtDescription(c: Court): string {
   const parts = [`${c.name} is a pickleball court in ${c.city}${c.province ? `, ${c.province}` : ''}.`]
   if (c.rating != null) parts.push(`Rated ${c.rating.toFixed(1)}/5 on Google Maps.`)
+  parts.push(c.hours ? 'See opening hours, photos, and directions.' : 'See photos, contact details, and directions.')
   if (c.address) parts.push(`Address: ${c.address}.`)
-  if (c.hours) parts.push('See opening hours, photos, and directions.')
-  else parts.push('See photos and directions.')
-  return parts.join(' ').slice(0, 300)
+  return fitDescription(parts)
+}
+
+/** Joins sentences while they fit in `max` chars (meta descriptions get cut at ~160). */
+export function fitDescription(parts: string[], max = 160): string {
+  let out = ''
+  for (const p of parts) {
+    const next = out ? `${out} ${p}` : p
+    if (next.length > max) break
+    out = next
+  }
+  if (out) return out
+  const cut = parts[0].slice(0, max - 1)
+  return cut.slice(0, cut.lastIndexOf(' ') > 40 ? cut.lastIndexOf(' ') : cut.length).trimEnd() + '…'
 }
