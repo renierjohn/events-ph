@@ -4,6 +4,8 @@ import { LIST_TITLE, SITE_NAME, SITE_URL, courtTitle } from './src/data/seo.ts'
 import type { Court, CourtIndexItem } from './src/types/court.ts'
 import { safeUrl } from './scripts/lib/maps.ts'
 import { LEGAL_PAGES, type LegalNode, type LegalPageId } from './src/data/legal.ts'
+import { paddleImageSrc, paddleSourceUrl, selectFeaturedPaddles } from './src/data/paddles.ts'
+import type { Paddle } from './src/types/paddle.ts'
 
 export const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -168,12 +170,18 @@ export function courtPage(template: string, c: Court, all: CourtIndexItem[] = []
 export const HOME_DESCRIPTION =
   'Find pickleball courts across the Philippines. Browse photos, opening hours, phone numbers, and directions for courts near you.'
 
-export function homePage(template: string, items: CourtIndexItem[]): string {
-  const cities = [...new Set(items.map((x) => x.city))].sort()
+export function homePage(template: string, items: CourtIndexItem[], paddles: Paddle[] = []): string {
+  const featuredPaddles = selectFeaturedPaddles(paddles)
+  const paddleList = featuredPaddles.map(paddle => {
+    const source = paddleSourceUrl(paddle.sourceUrl)
+    const price = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(paddle.pricePhp)
+    const image = paddleImageSrc(paddle)
+    return `<li><h3>${esc(paddle.model)}</h3>${image ? `<img src="${esc(image)}" alt="${esc(paddle.model)}" width="260" height="210">` : ''}<p>${esc(paddle.brand)} · ${esc(price)} PHP estimate</p>${source ? `<a href="${esc(source)}" target="_blank" rel="noopener noreferrer">Explore ${esc(paddle.brand)}</a>` : ''}</li>`
+  }).join('')
   const body =
     `<main><h1>Find a Pickleball Court in the Philippines</h1><p>${esc(HOME_DESCRIPTION)}</p>` +
     `<p><a href="/courts">Browse all ${items.length} pickleball courts</a></p>` +
-    (cities.length ? `<h2>Courts by city</h2><ul>${cities.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : '') +
+    (featuredPaddles.length ? `<section><h2>Six paddles. Six brands.</h2><ul>${paddleList}</ul></section>` : '') +
     `</main>`
   return renderPage(
     template,

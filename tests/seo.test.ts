@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { courtJsonLd, jsonLdScript, legalPage, sitemapXml } from '../seo-body.ts'
+import { courtJsonLd, homePage, jsonLdScript, legalPage, sitemapXml } from '../seo-body.ts'
+import type { Paddle } from '../src/types/paddle.ts'
 import { makeCourt } from './fixtures/court.ts'
 
 describe('courtJsonLd', () => {
@@ -25,6 +26,16 @@ test('sitemapXml', () => {
   expect(sitemapXml(['a'])).toContain('<loc>https://events-ph.com/courts/a</loc>')
   expect(sitemapXml([])).toContain('<loc>https://events-ph.com/privacy</loc>')
   expect(sitemapXml([])).toContain('<loc>https://events-ph.com/terms</loc>')
+})
+test('prebuilt homepage replaces the city section with six distinct paddle brands', () => {
+  const paddles: Paddle[] = ['A', 'A', 'B', 'C', 'D', 'E', 'F', 'G'].map((brand, i) => ({ id: `p${i}`, brand, model: `Model ${i}`, originalPrice: 1, currency: 'USD', exchangeRateToPhp: 1, pricePhp: 25, specs: '', productReference: 'Catalog', sourceUrl: 'https://example.com' }))
+  const html = homePage('<html><head><title>x</title></head><body><div id="root"></div></body></html>', [], paddles)
+  expect(html).toContain('<h2>Six paddles. Six brands.</h2>')
+  expect(html).toContain('Model 0')
+  expect(html).toContain('Model 6')
+  expect(html).not.toContain('Model 1')
+  expect(html).not.toContain('Model 7')
+  expect(html).not.toContain('Courts by city')
 })
 test.each(['privacy', 'terms'] as const)('prebuilt %s page has its own canonical and policy content', (page) => {
   const html = legalPage('<html><head><title>x</title></head><body><div id="root"></div></body></html>', page)

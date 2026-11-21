@@ -6,6 +6,7 @@ import { SITE_URL } from './src/data/seo.ts'
 import type { Court } from './src/types/court.ts'
 import { toIndexItem } from './scripts/lib/courtsIndex.ts'
 import { isDeleted, loadDeleted, type Deleted } from './scripts/lib/deleted.ts'
+import { readPaddles } from './scripts/lib/paddles.ts'
 
 const COURTS = resolve('public/courts')
 
@@ -43,7 +44,7 @@ export function generateCourtPages(): Plugin {
       for (const c of courts) writeFileSync(join(outDir, 'courts', `${c.slug}.html`), courtPage(template, c, items))
       writeFileSync(join(outDir, 'courts', 'index.html'), listPage(template, courts.map(toIndexItem)))
       // index.html stays a clean SPA shell (the worker serves it for 404s); the home page gets its own file.
-      writeFileSync(join(outDir, 'home.html'), homePage(template, courts.map(toIndexItem)))
+      writeFileSync(join(outDir, 'home.html'), homePage(template, courts.map(toIndexItem), readPaddles(resolve('public/paddle.json'))))
       writeFileSync(join(outDir, 'privacy.html'), legalPage(template, 'privacy'))
       writeFileSync(join(outDir, 'terms.html'), legalPage(template, 'terms'))
       writeFileSync(join(outDir, 'sitemap.xml'), sitemapXml(courts.map((c) => c.slug)))
@@ -72,6 +73,11 @@ export function excludePublicCourts(): Plugin {
     },
     closeBundle() {
       if (process.env.KEEP_COURTS === '1') return
+      // The published paddle catalog is served from R2; avoid a stale bundled fallback.
+      const paddles = join(outDir, 'paddle.json')
+      if (existsSync(paddles)) rmSync(paddles)
+      const paddleImages = join(outDir, 'paddles')
+      if (existsSync(paddleImages)) rmSync(paddleImages, { recursive: true, force: true })
       const dir = join(outDir, 'courts')
       if (!existsSync(dir)) return
       for (const d of readdirSync(dir, { withFileTypes: true })) {

@@ -5,7 +5,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-export type JobKind = 'scrape' | 'upload' | 'delete'
+export type JobKind = 'scrape' | 'upload' | 'delete' | 'paddle-upload'
 export type Job = {
   id: string
   kind: JobKind
@@ -23,6 +23,7 @@ const CLI: Record<JobKind, string> = {
   scrape: 'scripts/gmap.ts',
   upload: 'scripts/r2-courts.ts',
   delete: 'scripts/delete-court.ts',
+  'paddle-upload': 'scripts/r2-paddles.ts',
 }
 
 const jobs = new Map<string, Job>()

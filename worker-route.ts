@@ -6,6 +6,8 @@ const COURT_PAGE = new RegExp(`^/courts/(${SLUG})/?$`)
 
 export function routeRequest(pathname: string): Route {
   if (pathname.includes('..')) return { kind: 'static' }
+  if (pathname === '/paddle.json') return { kind: 'r2', key: 'paddle.json' }
+  if (/^\/paddles\/[a-z0-9][a-z0-9-]{0,199}\/[a-f0-9]{10}\.webp$/.test(pathname)) return { kind: 'r2', key: pathname.slice(1) }
   if (pathname === '/privacy' || pathname === '/privacy/') return { kind: 'legal', page: 'privacy' }
   if (pathname === '/terms' || pathname === '/terms/') return { kind: 'legal', page: 'terms' }
   if (R2_FILE.test(pathname)) return { kind: 'r2', key: pathname.slice(1) }

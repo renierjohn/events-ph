@@ -11,6 +11,8 @@
     "test": "vitest run",
     "scrape:courts": "bun scripts/gmap.ts",
     "r2:courts": "bun scripts/r2-courts.ts",
+    "r2:paddles": "bun scripts/r2-paddles.ts",
+    "scrape:paddle-images": "bun scripts/scrape-paddle-images.ts",
     "delete:court": "bun scripts/delete-court.ts",
     "worker:dev": "bun run build:preview && wrangler dev --port 8100 --local",
     "deploy": "bun run r2:courts pull && bun run build && wrangler deploy",

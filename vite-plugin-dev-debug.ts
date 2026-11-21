@@ -34,8 +34,13 @@ import { photoFileName } from './scripts/lib/maps.ts'
 import { auditDist } from './scripts/lib/seo-audit.ts'
 import { isValidSlug } from './scripts/lib/slug.ts'
 import { toWebpUnder } from './scripts/lib/webp.ts'
+import { addPaddle, editPaddle, removePaddle, readPaddles, setPaddleImage, PaddleError } from './scripts/lib/paddles.ts'
+import { downloadPaddleImage, importPaddleImage } from './scripts/lib/paddleImages.ts'
+import { defaultPaddleImageQuery, GoogleImageSearchError, searchGooglePaddleImages } from './scripts/lib/googlePaddleImages.ts'
 
 const COURTS = resolve('public/courts')
+const PADDLES = resolve('public/paddle.json')
+let paddleImageOperations = 0
 const MAX_UPLOAD = 25 * 1024 * 1024
 
 class HttpError extends Error {
@@ -162,6 +167,8 @@ function jobArgs(r: JobRequest): string[] {
       if (!r.slug || !isValidSlug(r.slug)) throw new HttpError(400, 'invalid slug')
       return [r.slug, '--yes', ...(r.localOnly ? ['--local-only'] : [])]
     }
+    case 'paddle-upload':
+      return []
     default:
       throw new HttpError(400, 'unknown job kind')
   }
@@ -200,7 +207,50 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   if (denied) throw new HttpError(403, denied)
   // Jobs rewrite meta.json/index.json; an edit now would be overwritten when the job finishes.
   const busy = runningJob()
-  if (busy && parts[0] === 'courts' && m !== 'GET') throw new HttpError(409, `wait for the ${busy.kind} job to finish`)
+  if (busy && ['courts', 'paddles'].includes(parts[0]) && m !== 'GET') throw new HttpError(409, `wait for the ${busy.kind} job to finish`)
+
+  if (parts[0] === 'paddles') {
+    const paddle = parts[1] ? readPaddles(PADDLES).find(p => p.id === parts[1]) : undefined
+    if (parts.length > 1 && !paddle) throw new HttpError(404, 'Paddle not found')
+    if (parts.length === 4 && parts[2] === 'images' && parts[3] === 'search' && m === 'POST' && paddle) {
+      const body = await readJson<{ query?: unknown }>(req)
+      if (body.query !== undefined && typeof body.query !== 'string') throw new HttpError(400, 'query must be text')
+      const query = typeof body.query === 'string' && body.query.trim() ? body.query.trim() : defaultPaddleImageQuery(paddle)
+      return send(res, 200, { query, provider: 'google', results: await searchGooglePaddleImages(query) })
+    }
+    if (parts.length === 4 && parts[2] === 'images' && parts[3] === 'import' && m === 'POST') {
+      const body = await readJson<{ imageUrl?: unknown; pageUrl?: unknown }>(req)
+      if (typeof body.imageUrl !== 'string' || (body.pageUrl !== undefined && typeof body.pageUrl !== 'string')) throw new HttpError(400, 'imageUrl and pageUrl must be URLs')
+      if (runningJob()) throw new HttpError(409, 'Wait for the active job to finish')
+      paddleImageOperations++
+      try {
+        const buffer = await downloadPaddleImage(body.imageUrl)
+        return send(res, 200, await importPaddleImage(PADDLES, parts[1], buffer, body.imageUrl, body.pageUrl as string | undefined))
+      } finally { paddleImageOperations-- }
+    }
+    if (parts.length === 3 && parts[2] === 'image') {
+      if (m === 'DELETE') return send(res, 200, setPaddleImage(PADDLES, parts[1], null))
+      if (m === 'POST') {
+        const buffer = await readBody(req)
+        if (runningJob()) throw new HttpError(409, 'Wait for the active job to finish')
+        paddleImageOperations++
+        try { return send(res, 200, await importPaddleImage(PADDLES, parts[1], buffer, '')) }
+        finally { paddleImageOperations-- }
+      }
+    }
+    if (parts.length === 1 && m === 'GET') return send(res, 200, readPaddles(PADDLES))
+    if (parts.length === 1 && m === 'POST') {
+      const input = await readJson<unknown>(req)
+      if (runningJob()) throw new HttpError(409, 'Wait for the active job to finish')
+      return send(res, 201, addPaddle(PADDLES, input))
+    }
+    if (parts.length === 2 && m === 'PUT') {
+      const input = await readJson<unknown>(req)
+      if (runningJob()) throw new HttpError(409, 'Wait for the active job to finish')
+      return send(res, 200, editPaddle(PADDLES, parts[1], input))
+    }
+    if (parts.length === 2 && m === 'DELETE') return send(res, 200, { deleted: removePaddle(PADDLES, parts[1]) })
+  }
 
   if (parts[0] === 'courts') {
     if (parts.length === 1 && m === 'GET') return send(res, 200, courtSummaries())
@@ -261,7 +311,9 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
 
   if (parts[0] === 'jobs') {
     if (parts.length === 1 && m === 'POST') {
+      if (paddleImageOperations) throw new HttpError(409, 'Wait for the paddle image import to finish')
       const r = await readJson<JobRequest>(req)
+      if (paddleImageOperations) throw new HttpError(409, 'Wait for the paddle image import to finish')
       try {
         return send(res, 200, startJob(r.kind, jobArgs(r)))
       } catch (e) {
@@ -286,6 +338,15 @@ export function devDebug(): Plugin {
     name: 'dev-debug',
     apply: 'serve',
     configureServer(server) {
+      server.middlewares.use('/paddles', (req, res, next) => {
+        const match = (req.url ?? '').split('?')[0].match(/^\/([a-z0-9][a-z0-9-]{0,199})\/([a-f0-9]{10}\.webp)$/)
+        if (!match) return next()
+        const file = resolve('public/paddles', match[1], match[2])
+        if (!existsSync(file)) return next()
+        res.setHeader('content-type', 'image/webp')
+        res.setHeader('cache-control', 'no-cache')
+        res.end(readFileSync(file))
+      })
       // Serve court photos straight from disk: Vite's public-file list can lag behind files the editor just wrote.
       server.middlewares.use('/courts', (req, res, next) => {
         const m = (req.url ?? '').split('?')[0].match(/^\/([a-z0-9][a-z0-9-]*)\/([^/]+)$/)
@@ -300,7 +361,7 @@ export function devDebug(): Plugin {
         req.url = '/__debug' + (req.url ?? '')
         handle(req, res).catch((e: unknown) => {
           if (res.headersSent) return res.end()
-          const status = e instanceof HttpError ? e.status : 500
+          const status = e instanceof HttpError || e instanceof PaddleError || e instanceof GoogleImageSearchError ? e.status : 500
           send(res, status, { error: (e as Error).message })
         })
       })

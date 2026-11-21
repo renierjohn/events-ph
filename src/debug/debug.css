@@ -33,6 +33,7 @@
 .dbg-log pre { margin: 0; max-height: 320px; overflow: auto; padding: .8rem; background: #0f172a; color: #e2e8f0; font-size: .8rem; line-height: 1.45; white-space: pre-wrap; }
 .dbg-status { font-weight: 600; text-transform: uppercase; }
 .dbg-status-running { color: #fbbf24; }
+.dbg-status-reconnecting { color: #fbbf24; }
 .dbg-status-done { color: #4ade80; }
 .dbg-status-failed, .dbg-status-stopped { color: #f87171; }
 
@@ -74,3 +75,27 @@
 .dbg-dot-error { background: #dc2626; }
 .dbg-dot-warn { background: #f59e0b; }
 .dbg-dot-ok { background: var(--accent); }
+
+.dbg-paddles .dbg-paddle-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
+.dbg-paddles .dbg-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.dbg-paddles textarea { font: inherit; padding: .55rem .75rem; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--text); resize: vertical; }
+.dbg-paddles .filters label { display: grid; gap: .3rem; }
+.dbg-paddles .dbg-table-wrap { margin-top: 1rem; }
+.dbg-paddles .dbg-paddle-caption { text-align: left; padding: .75rem; color: var(--muted); }
+.dbg-paddles .dbg-paddle-specs { min-width: 160px; white-space: pre-wrap; }
+.dbg-paddles .dbg-paddle-source { overflow-wrap: anywhere; min-width: 140px; max-width: 240px; font-size: .8rem; color: var(--muted); }
+.dbg-paddles .dbg-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.dbg-paddles .dbg-paddle-thumb { display: block; width: 56px; height: 64px; object-fit: contain; margin-bottom: .4rem; background: var(--bg); border-radius: 6px; }
+.dbg-paddles .dbg-paddle-images { margin-bottom: 1rem; }
+.dbg-paddles .dbg-paddle-current { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin: 1rem 0; }
+.dbg-paddles .dbg-paddle-current img { width: 160px; height: 180px; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; }
+.dbg-paddles .dbg-paddle-current .dbg-row { margin-top: .7rem; }
+.dbg-paddles .dbg-paddle-image-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 1rem; margin-top: 1rem; }
+.dbg-paddles .dbg-paddle-image-result { padding: .75rem; border: 1px solid var(--line); border-radius: 10px; overflow-wrap: anywhere; }
+.dbg-paddles .dbg-paddle-image-result img { display: block; width: 100%; height: 160px; object-fit: contain; background: var(--bg); }
+.dbg-paddles .dbg-paddle-image-result p { font-size: .85rem; }
+.dbg-paddles .dbg-paddle-image-result .dbg-row { justify-content: space-between; font-size: .85rem; }
+.dbg-paddles .dbg-paddle-image-fallbacks { display: grid; gap: 1.2rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.dbg-paddles .dbg-paddle-upload-label { display: grid; gap: .5rem; font-weight: 500; }
+.dbg-paddles .dbg-form, .dbg-paddles .dbg-form label { min-width: 0; width: 100%; }
+.dbg-paddles .dbg-form input, .dbg-paddles .dbg-form textarea, .dbg-paddles .dbg-paddle-upload-label input { min-width: 0; width: 100%; max-width: 100%; }

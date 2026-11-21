@@ -5,9 +5,12 @@ import { CourtCard } from '../components/CourtCard.tsx'
 import { useCourts } from '../data/courts.ts'
 import { SITE_NAME } from '../data/seo.ts'
 import { LocationBanner, type LocationState } from '../components/LocationBanner.tsx'
+import PaddleCarousel from '../components/PaddleCarousel.tsx'
+import { usePaddles } from '../data/paddles.ts'
 
 export default function Home() {
   const { courts, error } = useCourts()
+  const { paddles, error: paddlesError, retry: retryPaddles } = usePaddles()
   const [location, setLocation] = useState<LocationState | null>(null)
   const locationButton = useRef<HTMLButtonElement>(null)
   const request = useRef(0)
@@ -46,11 +49,6 @@ export default function Home() {
     restoreFocus.current = true
     setLocation(null)
   }
-  const cities = useMemo(() => {
-    const counts = new Map<string, number>()
-    courts?.forEach(c => { if (c.city) counts.set(c.city, (counts.get(c.city) ?? 0) + 1) })
-    return [...counts].sort((a, b) => b[1] - a[1]).slice(0, 6)
-  }, [courts])
   const featured = useMemo(() => [...(courts ?? [])].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || (b.reviews ?? 0) - (a.reviews ?? 0)).slice(0, 4), [courts])
   useEffect(() => { document.title = `Pickleball Courts in the Philippines | ${SITE_NAME}` }, [])
   return (
@@ -74,12 +72,7 @@ export default function Home() {
           </div>
         </div>}
       </section>
-      <section className="wrap discovery-section" aria-labelledby="cities-heading">
-        <div className="section-heading"><div><p className="eyebrow">PLAY LOCAL</p><h2 id="cities-heading">A court closer to you.</h2></div><Link className="text-link" to="/courts">All locations →</Link></div>
-        {error && <p role="status">Court locations are unavailable right now. <Link to="/courts">Try the court directory</Link>.</p>}
-        {!courts && !error && <p role="status">Finding places to play…</p>}
-        <div className="city-grid">{cities.map(([city, count], i) => <Link className="city-card" key={city} to={`/courts?city=${encodeURIComponent(city)}`}><span className="city-index" aria-hidden="true">0{i + 1}</span><div><h3>{city}</h3><span>{count} {count === 1 ? 'court' : 'courts'} to discover</span></div><span className="city-arrow" aria-hidden="true">↗</span></Link>)}</div>
-      </section>
+      <PaddleCarousel paddles={paddles} error={paddlesError} onRetry={retryPaddles} />
       {featured.length > 0 && <section className="wrap discovery-section" aria-labelledby="featured-heading"><div className="section-heading"><div><p className="eyebrow">WORTH A VISIT</p><h2 id="featured-heading">Highly rated. Ready to play.</h2></div><Link className="text-link" to="/courts?sort=rating">See all courts →</Link></div><div className="grid">{featured.map(c => <CourtCard court={c} key={c.slug} />)}</div></section>}
       <section className="wrap"><div className="play-banner"><div><p className="eyebrow">LESS SCROLLING. MORE RALLIES.</p><h2>Your next favorite court is out there.</h2><p>Check the details, plan your visit, and let the good games begin.</p></div><Link className="btn btn-primary btn-lg" to="/courts">Find a court <span aria-hidden="true">↗</span></Link></div></section>
     </main>

@@ -103,6 +103,41 @@ dev server. A production build contains none of them.
   the next upload.
 - Only one scrape, upload or delete job runs at a time.
 
+## Paddle catalog
+
+`public/paddle.json` contains 101 supplied paddle records across 11 brands. Numeric prices and exchange rates are
+preserved from the source table. Each record has a stable `id`, brand, model, original price/currency, PHP exchange
+rate and price, specs, product reference label, and source URL. Reference labels are not image URLs.
+
+Open `/debug/paddle` in the Vite dev server to search, add, edit, or confirm deletion of a paddle. Changes save locally;
+use **Upload to R2** to publish the whole catalog. PHP prices change only when edited or explicitly calculated.
+
+The homepage features the first paddle from each of six distinct brands in catalog order. Its single-row carousel
+shows four cards on desktop and two on phones, with automatic scrolling, manual controls, and reduced-motion support.
+There are no rating or ranking fields in the supplied catalog.
+
+Use **Images** on a paddle to search Google Images, preview candidates, and import a selected image. Direct image URLs
+and local JPEG/PNG/WebP/AVIF uploads are also supported. Images are optimized to WebP under 200 kB in
+`public/paddles/<id>/`, with source URLs retained in the paddle's optional `image` metadata. Existing images can be removed.
+Google may require verification; the scraper reports this and never bypasses it. Use **Open Google Images**, URL import,
+or file upload when automated search is unavailable.
+
+```sh
+bun run scrape:paddle-images "Sypik Triton 5 Pro Ultimate" --max 8 --out /tmp/paddle-images.json
+bun run scrape:paddle-images --id <paddle-id> --save-first  # explicitly import the first result locally
+```
+
+```sh
+bun run r2:paddles --dry-run  # validate without changing R2
+bun run r2:paddles           # upload/verify images first, then paddle.json
+```
+
+The uploader uses the existing R2 S3 environment credentials when configured, otherwise the existing Wrangler login.
+Uploads target `R2_BUCKET` (default `events-ph-assets`), image keys `paddles/<id>/<file>.webp`, and catalog key `paddle.json`.
+Every object is downloaded to verify SHA-256 before publishing the catalog. Missing local image files prevent upload.
+The Worker serves `/paddle.json` and `/paddles/...` from R2 after deployment. Production bundles exclude the debug editor
+and local catalog/image fallbacks.
+
 ## SEO audit
 
 ```bash

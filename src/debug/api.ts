@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Court } from '../types/court.ts'
+import type { Paddle, PaddleImageCandidate, PaddleInput } from '../types/paddle.ts'
 
 export type CourtSummary = {
   slug: string
@@ -14,7 +15,7 @@ export type CourtSummary = {
   hasHours: boolean
 }
 
-export type Job = { id: string; kind: 'scrape' | 'upload' | 'delete'; status: string; lines: string[] }
+export type Job = { id: string; kind: 'scrape' | 'upload' | 'delete' | 'paddle-upload'; status: string; lines: string[] }
 
 export type Issue = { level: 'error' | 'warn' | 'info'; code: string; msg: string }
 export type PageAudit = { path: string; url: string; scope: 'home' | 'list' | 'court'; issues: Issue[] }
@@ -40,6 +41,14 @@ const imageHeaders = (file: Blob, extra: Record<string, string> = {}) => ({
 })
 
 export const api = {
+  paddles: () => call<Paddle[]>('/paddles'),
+  createPaddle: (input: PaddleInput) => call<Paddle>('/paddles', json('POST', input)),
+  updatePaddle: (id: string, input: PaddleInput) => call<Paddle>(`/paddles/${encodeURIComponent(id)}`, json('PUT', input)),
+  deletePaddle: (id: string) => call<{ deleted: string }>(`/paddles/${encodeURIComponent(id)}`, json('DELETE', {})),
+  searchPaddleImages: (id: string, query: string) => call<{ query: string; results: PaddleImageCandidate[]; provider: 'google' }>(`/paddles/${encodeURIComponent(id)}/images/search`, json('POST', { query })),
+  importPaddleImage: (id: string, imageUrl: string, pageUrl?: string) => call<Paddle>(`/paddles/${encodeURIComponent(id)}/images/import`, json('POST', { imageUrl, ...(pageUrl ? { pageUrl } : {}) })),
+  uploadPaddleImage: (id: string, file: Blob) => call<Paddle>(`/paddles/${encodeURIComponent(id)}/image`, { method: 'POST', body: file, headers: imageHeaders(file) }),
+  removePaddleImage: (id: string) => call<Paddle>(`/paddles/${encodeURIComponent(id)}/image`, json('DELETE', {})),
   courts: () => call<CourtSummary[]>('/courts'),
   court: (slug: string) => call<Court>(`/courts/${slug}`),
   patch: (slug: string, patch: Partial<Court>) => call<Court>(`/courts/${slug}`, json('PATCH', patch)),
@@ -64,6 +73,7 @@ export function useJobLog(jobId: string | null, onEnd?: (status: string) => void
     setLines([])
     setStatus('running')
     const es = new EventSource(`/__debug/jobs/${jobId}/stream`)
+    es.onopen = () => setStatus('running')
     es.onmessage = (e) => setLines((l) => [...l.slice(-1500), e.data as string])
     es.addEventListener('end', (e) => {
       const s = (e as MessageEvent).data as string
@@ -71,7 +81,8 @@ export function useJobLog(jobId: string | null, onEnd?: (status: string) => void
       onEnd?.(s)
       es.close()
     })
-    es.onerror = () => es.close()
+    // Keep EventSource alive so its automatic reconnect receives the final job status.
+    es.onerror = () => setStatus('reconnecting')
     return () => es.close()
     // onEnd is intentionally not a dependency: a new callback must not restart the stream.
     // eslint-disable-next-line react-hooks/exhaustive-deps
