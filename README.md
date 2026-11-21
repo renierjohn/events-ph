@@ -76,6 +76,34 @@ bun run deploy                                     # r2:courts pull → build (p
 with unpublished edits (`r2.complete: false`) are never overwritten. A court uploaded after the last deploy still shows
 up through the SPA, but it only gets a prebuilt SEO page on the next deploy.
 
+## Debug pages (dev only)
+
+Run `bun run dev` and open `http://localhost:5173/debug`. These pages and their `/__debug/*` API exist only in the
+dev server. A production build contains none of them.
+
+| Path | Use |
+|---|---|
+| `/debug/gmap` | Scraper UI. Enter a place ("City, Province"), an optional nearby town to search in, max courts and max images, then click "Scrape". The log streams live, and "Stop" kills the job. New courts are listed with Open, Photos and Delete actions. |
+| `/debug/images` | Photo manager. Browse the tree (Province → City → court) or search. Use "Add photos" or drop files onto the editor; each photo has "Replace", "Delete", ← → and "Cover". "Upload to R2" publishes one court, and "Batch upload to R2" publishes every pending court. |
+| `/debug/courts` | A table of local courts, with "Pending only" to filter. Click a court to edit its name, category, phone, website, address, city, province and opening hours, then click "Save". "Delete" asks for confirmation in the page. |
+| `/debug/seo` | Audit of the built HTML in `dist/`, filtered by scope (all, home, list, court). Run `bun run build` first. |
+
+- Every edit sets `r2.complete = false`. Production keeps the last published version until you upload again.
+- New and replaced photos get a new content-hash file name. A photo removed from a published court is deleted from R2 on
+  the next upload.
+- Only one scrape, upload or delete job runs at a time.
+
+## SEO audit
+
+```bash
+bun run build && bun run seo:audit    # exits 1 if any page has an error
+```
+
+- **Errors:** missing title, description, canonical, viewport or og:image; a relative og:image; noindex; an image without
+  alt; invalid JSON-LD.
+- **Warnings:** title over 65 or under 25 chars, description over 160 or under 70 chars, canonical or og:url mismatch,
+  heading skips, h1 count other than 1.
+
 ## Troubleshooting
 
 | Symptom | Check |
