@@ -13,9 +13,11 @@ import { createInterface } from 'node:readline/promises'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import type { Court, CourtIndexItem } from '../src/types/court.ts'
-import { readIndex, toIndexItem, writeIndex } from './lib/courtsIndex.ts'
+import { readIndex, writeIndex } from './lib/courtsIndex.ts'
 import { addDeleted, loadDeleted, removeDeleted, saveDeleted } from './lib/deleted.ts'
-import { deleteObjects, listKeys, putObject } from './lib/r2.ts'
+import { deleteObjects, getObject, listKeys, putObject } from './lib/r2.ts'
+import { buildRemoteIndex } from './lib/r2Plan.ts'
+import { isValidSlug } from './lib/slug.ts'
 
 const DIR = fileURLToPath(new URL('../public/courts', import.meta.url))
 
@@ -51,10 +53,20 @@ if (!slug) {
   process.exit(1)
 }
 
+if (!isValidSlug(slug)) {
+  console.error(`invalid slug: ${slug}`)
+  process.exit(1)
+}
+
 const metaPath = join(DIR, slug, 'meta.json')
 const meta: Court | null = existsSync(metaPath) ? (JSON.parse(readFileSync(metaPath, 'utf8')) as Court) : null
 const remote = !values['local-only']
 const keys = remote ? await listKeys(`courts/${slug}/`) : []
+
+if (!existsSync(join(DIR, slug)) && !keys.length) {
+  console.error(`no court "${slug}" locally${remote ? ' or on R2' : ''}`)
+  process.exit(1)
+}
 
 console.log(`delete ${slug}${meta ? ` (${meta.name})` : ''}: ${keys.length} R2 object(s), local folder ${existsSync(join(DIR, slug)) ? 'yes' : 'no'}`)
 if (values['dry-run']) process.exit(0)
@@ -74,12 +86,8 @@ addDeleted(deleted, slug, meta?.placeId ?? null)
 saveDeleted(deleted)
 
 if (remote) {
-  const published = index
-    .map((x) => join(DIR, x.slug, 'meta.json'))
-    .filter(existsSync)
-    .map((p) => JSON.parse(readFileSync(p, 'utf8')) as Court)
-    .filter((c) => c.r2.complete)
-    .map(toIndexItem)
-  await putObject('courts/index.json', JSON.stringify(published), 'application/json')
+  const buf = await getObject('courts/index.json')
+  const live = buf ? (JSON.parse(buf.toString()) as CourtIndexItem[]) : []
+  await putObject('courts/index.json', JSON.stringify(buildRemoteIndex(live, [], [slug])), 'application/json')
 }
-console.log(`deleted ${slug}`)
+console.log(`deleted ${slug}. Run \`bun run deploy\` to replace its prebuilt page with a redirect.`)

@@ -1,6 +1,7 @@
 import { courtDescription, courtFaq, hoursSummary } from './src/data/courtFaq.ts'
 import { LIST_TITLE, SITE_NAME, SITE_URL, courtTitle } from './src/data/seo.ts'
 import type { Court, CourtIndexItem } from './src/types/court.ts'
+import { safeUrl } from './scripts/lib/maps.ts'
 
 export const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -51,7 +52,7 @@ export function courtJsonLd(c: Court): object {
       addressCountry: 'PH',
     }
   if (c.phone) ld.telephone = c.phone
-  if (c.website) ld.sameAs = [c.website]
+  if (safeUrl(c.website)) ld.sameAs = [c.website]
   if (c.rating != null && c.reviews != null && c.reviews > 0)
     ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: c.rating, reviewCount: c.reviews, bestRating: 5 }
   if (c.hours) {
@@ -78,7 +79,7 @@ export function courtBodyHtml(c: Court): string {
   const facts = [
     c.address && `<p>Address: ${esc(c.address)}</p>`,
     c.phone && `<p>Phone: ${esc(c.phone)}</p>`,
-    c.website && `<p>Website: <a href="${esc(c.website)}" rel="nofollow">${esc(c.website)}</a></p>`,
+    safeUrl(c.website) && `<p>Website: <a href="${esc(c.website!)}" rel="nofollow">${esc(c.website!)}</a></p>`,
     c.rating != null && `<p>Rating: ${c.rating.toFixed(1)} / 5${c.reviews != null ? ` (${c.reviews} reviews)` : ''}</p>`,
     hoursSummary(c.hours) && `<p>Hours: ${esc(hoursSummary(c.hours)!)}</p>`,
   ]
@@ -140,10 +141,11 @@ export function renderPage(template: string, head: HeadInput, body: string): str
     .filter(Boolean)
     .join('\n    ')
   return template
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(head.title)}</title>`)
-    .replace(/<meta name="description"[^>]*>\s*/, '')
-    .replace('</head>', `    ${tags}\n  </head>`)
-    .replace('<div id="root"></div>', `<div id="root">${body}</div>`)
+    // Function replacements: scraped text may contain $' or $& which string replacements expand.
+    .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(head.title)}</title>`)
+    .replace(/<meta name="description"[^>]*>\s*/, () => '')
+    .replace('</head>', () => `    ${tags}\n  </head>`)
+    .replace('<div id="root"></div>', () => `<div id="root">${body}</div>`)
 }
 
 export function courtPage(template: string, c: Court): string {

@@ -20,3 +20,7 @@ export function uniqueSlug(name: string, city: string, placeId: string, taken: M
     if (free(s)) return s
   }
 }
+
+export function isValidSlug(s: string): boolean {
+  return /^[a-z0-9][a-z0-9-]*$/.test(s)
+}

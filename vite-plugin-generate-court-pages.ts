@@ -5,16 +5,21 @@ import { courtPage, listPage, sitemapXml } from './seo-body.ts'
 import { SITE_URL } from './src/data/seo.ts'
 import type { Court } from './src/types/court.ts'
 import { toIndexItem } from './scripts/lib/courtsIndex.ts'
-import { loadDeleted } from './scripts/lib/deleted.ts'
+import { isDeleted, loadDeleted, type Deleted } from './scripts/lib/deleted.ts'
 
 const COURTS = resolve('public/courts')
 
+export function isPublishable(c: Court, deleted: Deleted): boolean {
+  return c.r2?.complete === true && !isDeleted(deleted, { slug: c.slug, placeId: c.placeId })
+}
+
 function publishedCourts(): Court[] {
   if (!existsSync(COURTS)) return []
+  const deleted = loadDeleted()
   return readdirSync(COURTS, { withFileTypes: true })
     .filter((d) => d.isDirectory() && existsSync(join(COURTS, d.name, 'meta.json')))
     .map((d) => JSON.parse(readFileSync(join(COURTS, d.name, 'meta.json'), 'utf8')) as Court)
-    .filter((c) => c.r2?.complete === true)
+    .filter((c) => isPublishable(c, deleted))
     .sort((a, b) => a.name.localeCompare(b.name))
 }
 

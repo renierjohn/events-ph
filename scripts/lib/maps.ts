@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import type { Coordinates } from '../../src/types/court.ts'
 
 export function parseCoords(url: string): Coordinates | null {
@@ -34,4 +35,13 @@ export function splitPlace(place: string): { city: string; province: string } {
     .filter(Boolean)
   if (parts.length > 1 && /^philippines$/i.test(parts[parts.length - 1])) parts.pop()
   return { city: parts[0] ?? '', province: parts[1] ?? '' }
+}
+
+export function safeUrl(url: string | null | undefined): string | null {
+  return url && /^https?:\/\//i.test(url) ? url : null
+}
+
+/** Content-addressed photo name: R2 caches photos as immutable, so a name must never be reused. */
+export function photoFileName(webp: Buffer): string {
+  return `${createHash('sha1').update(webp).digest('hex').slice(0, 10)}.webp`
 }

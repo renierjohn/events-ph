@@ -18,7 +18,7 @@ import { chromium, type Page } from 'playwright'
 import type { Court, CourtImage } from '../src/types/court.ts'
 import { mergeIndex, readIndex, toIndexItem, writeIndex } from './lib/courtsIndex.ts'
 import { isDeleted, loadDeleted } from './lib/deleted.ts'
-import { isPickleball, parseCoords, parseHours, parsePlaceId, splitPlace } from './lib/maps.ts'
+import { isPickleball, parseCoords, parseHours, parsePlaceId, photoFileName, safeUrl, splitPlace } from './lib/maps.ts'
 import { uniqueSlug } from './lib/slug.ts'
 import { toWebpUnder } from './lib/webp.ts'
 
@@ -80,21 +80,21 @@ async function collectResultLinks(page: Page, limit: number): Promise<string[]> 
   )
   if (!hasFeed) return page.url().includes('/maps/place/') ? [page.url()] : []
 
+  let uniq: string[] = []
   let last = -1
   for (let i = 0; i < 40; i++) {
     const links = await page.locator('div[role="feed"] a[href*="/maps/place/"]').evaluateAll((as) =>
       as.map((a) => (a as HTMLAnchorElement).href),
     )
-    const uniq = [...new Set(links)]
+    uniq = [...new Set(links)]
     const ended = await page.getByText(/you've reached the end of the list/i).count()
-    if (uniq.length >= limit || ended || uniq.length === last) {
-      if (uniq.length >= limit || ended || i > 3) return uniq.slice(0, limit)
-    }
+    if (uniq.length >= limit || ended || (uniq.length === last && i > 3)) break
     last = uniq.length
     await feed.evaluate((el) => el.scrollBy(0, el.scrollHeight))
     await sleep(1200)
   }
-  return []
+  // Keep whatever was collected, even if the scroll budget ran out.
+  return uniq.slice(0, limit)
 }
 
 type Scraped = Omit<Court, 'slug' | 'city' | 'province' | 'thumbnail' | 'images' | 'scrapedAt' | 'r2'> & {
@@ -162,7 +162,7 @@ async function scrapePlace(page: Page, href: string): Promise<Scraped | null> {
     reviews: d.reviews ? Number(d.reviews) : null,
     address: d.address,
     phone: d.phone,
-    website: d.website,
+    website: safeUrl(d.website),
     plusCode: d.plusCode,
     hours: parseHours(d.hours),
     coordinates,
@@ -217,7 +217,8 @@ async function downloadPhotos(urls: string[], dir: string, slug: string): Promis
       const res = await fetch(source)
       if (!res.ok) continue
       const webp = await toWebpUnder(Buffer.from(await res.arrayBuffer()))
-      const file = `${images.length + 1}.webp`
+      const file = photoFileName(webp)
+      if (images.some((i) => i.file === file)) continue
       writeFileSync(join(dir, file), webp)
       images.push({ file, src: `/courts/${slug}/${file}`, source })
     } catch (e) {

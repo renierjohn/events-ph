@@ -12,7 +12,7 @@ import { parseArgs } from 'node:util'
 import type { Court, CourtIndexItem } from '../src/types/court.ts'
 import { mergeIndex, readIndex, toIndexItem, writeIndex } from './lib/courtsIndex.ts'
 import { deleteObjects, getObject, listKeys, putObject } from './lib/r2.ts'
-import { planUpload, shouldPullOverwrite } from './lib/r2Plan.ts'
+import { buildRemoteIndex, planUpload, shouldPullOverwrite, staleLocalSlugs } from './lib/r2Plan.ts'
 
 const DIR = fileURLToPath(new URL('../public/courts', import.meta.url))
 
@@ -57,8 +57,14 @@ function publishedIndex(): CourtIndexItem[] {
     .sort((a, b) => a.name.localeCompare(b.name))
 }
 
+async function remoteIndex(): Promise<CourtIndexItem[]> {
+  const buf = await getObject('courts/index.json')
+  return buf ? (JSON.parse(buf.toString()) as CourtIndexItem[]) : []
+}
+
+/** Starts from the live R2 index so courts published from another machine are kept. */
 export async function uploadIndex(): Promise<number> {
-  const items = publishedIndex()
+  const items = buildRemoteIndex(await remoteIndex(), publishedIndex(), [])
   await putObject('courts/index.json', JSON.stringify(items), 'application/json')
   return items.length
 }
@@ -123,9 +129,16 @@ async function main() {
     }
     case 'pull': {
       mkdirSync(DIR, { recursive: true })
-      const remoteIdxBuf = await getObject('courts/index.json')
-      const remoteIdx = remoteIdxBuf ? (JSON.parse(remoteIdxBuf.toString()) as CourtIndexItem[]) : []
+      const remoteIdx = await remoteIndex()
       const metaKeys = (await listKeys('courts/')).filter((k) => /^courts\/[^/]+\/meta\.json$/.test(k))
+      // Courts deleted on R2 from another machine: unpublish locally so the build skips them.
+      const remoteSlugs = new Set(metaKeys.map((k) => k.split('/')[1]))
+      const local = localSlugs().map(readMeta).filter((c): c is Court => !!c)
+      for (const s of staleLocalSlugs(local, remoteSlugs)) {
+        const c = readMeta(s)!
+        writeMeta({ ...c, r2: { ...c.r2, complete: false, files: {} } })
+        console.log(`! ${s}: not on R2 any more, marked unpublished`)
+      }
       let wrote = 0
       let kept = 0
       await pool(metaKeys, 8, async (key) => {
@@ -138,7 +151,8 @@ async function main() {
         writeMeta(remote)
         wrote++
       })
-      writeIndex(DIR, mergeIndex(remoteIdx, readIndex(DIR)))
+      const gone = new Set(staleLocalSlugs(local, remoteSlugs))
+      writeIndex(DIR, mergeIndex(remoteIdx, readIndex(DIR)).filter((x) => remoteSlugs.has(x.slug) || !gone.has(x.slug)))
       console.log(`pulled ${wrote} meta.json, kept ${kept} with unpublished edits, index ${remoteIdx.length} remote`)
       break
     }
