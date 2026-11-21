@@ -162,4 +162,7 @@ async function main() {
   }
 }
 
-await main()
+await main().catch((e: unknown) => {
+  console.error(`✗ ${(e as Error).message}`)
+  process.exit(1)
+})

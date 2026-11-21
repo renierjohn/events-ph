@@ -1,0 +1,293 @@
+/**
+ * Dev-only API for the /debug/* pages. `apply: 'serve'` keeps it out of production builds.
+ *
+ *   GET    /__debug/courts                         summary list
+ *   GET    /__debug/courts/:slug                   meta.json
+ *   PATCH  /__debug/courts/:slug                   CourtPatch
+ *   POST   /__debug/courts/:slug/images            raw image body (x-source header optional)
+ *   PUT    /__debug/courts/:slug/images/:file      raw image body, replaces in place
+ *   DELETE /__debug/courts/:slug/images/:file
+ *   POST   /__debug/courts/:slug/images/order      { files: string[] }
+ *   POST   /__debug/jobs                           { kind: scrape|upload|delete, ... }
+ *   GET    /__debug/jobs/:id/stream                SSE log
+ *   POST   /__debug/jobs/:id/stop
+ *   GET    /__debug/seo                            audit of dist/
+ */
+import { existsSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import { join, resolve } from 'node:path'
+import type { Plugin } from 'vite'
+import type { Court } from './src/types/court.ts'
+import { mergeIndex, readIndex, toIndexItem, writeIndex } from './scripts/lib/courtsIndex.ts'
+import {
+  addImage,
+  applyPatch,
+  isPhotoFile,
+  removeImage,
+  reorderImages,
+  replaceImage,
+  type CourtPatch,
+} from './scripts/lib/devCourts.ts'
+import { JobBusyError, getJob, jobEvents, startJob, stopJob, type JobKind } from './scripts/lib/devJobs.ts'
+import { photoFileName } from './scripts/lib/maps.ts'
+import { auditDist } from './scripts/lib/seo-audit.ts'
+import { isValidSlug } from './scripts/lib/slug.ts'
+import { toWebpUnder } from './scripts/lib/webp.ts'
+
+const COURTS = resolve('public/courts')
+const MAX_UPLOAD = 25 * 1024 * 1024
+
+class HttpError extends Error {
+  status: number
+  constructor(status: number, msg: string) {
+    super(msg)
+    this.status = status
+  }
+}
+
+const metaPath = (slug: string) => join(COURTS, slug, 'meta.json')
+
+function readCourt(slug: string): Court {
+  if (!isValidSlug(slug)) throw new HttpError(400, 'invalid slug')
+  if (!existsSync(metaPath(slug))) throw new HttpError(404, 'no such court')
+  return JSON.parse(readFileSync(metaPath(slug), 'utf8')) as Court
+}
+
+/** Atomic write, keep index.json in sync, and delete photo files nothing refers to any more. */
+function saveCourt(c: Court, before?: Court) {
+  const p = metaPath(c.slug)
+  writeFileSync(p + '.tmp', JSON.stringify(c, null, 2) + '\n')
+  renameSync(p + '.tmp', p)
+  writeIndex(COURTS, mergeIndex(readIndex(COURTS), [toIndexItem(c)]))
+  if (before) {
+    const keep = new Set(c.images.map((i) => i.file))
+    for (const i of before.images) if (!keep.has(i.file)) rmSync(join(COURTS, c.slug, i.file), { force: true })
+  }
+}
+
+function send(res: ServerResponse, status: number, body: unknown) {
+  res.statusCode = status
+  res.setHeader('content-type', 'application/json')
+  res.end(JSON.stringify(body))
+}
+
+async function readBody(req: IncomingMessage): Promise<Buffer> {
+  const chunks: Buffer[] = []
+  let size = 0
+  for await (const c of req) {
+    size += (c as Buffer).length
+    if (size > MAX_UPLOAD) throw new HttpError(413, 'file too large')
+    chunks.push(c as Buffer)
+  }
+  return Buffer.concat(chunks)
+}
+
+async function readJson<T>(req: IncomingMessage): Promise<T> {
+  try {
+    return JSON.parse((await readBody(req)).toString() || '{}') as T
+  } catch {
+    throw new HttpError(400, 'invalid JSON')
+  }
+}
+
+async function storePhoto(slug: string, req: IncomingMessage): Promise<string> {
+  const raw = await readBody(req)
+  if (!raw.length) throw new HttpError(400, 'empty body')
+  let webp: Buffer
+  try {
+    webp = await toWebpUnder(raw)
+  } catch {
+    throw new HttpError(400, 'not an image')
+  }
+  const file = photoFileName(webp)
+  writeFileSync(join(COURTS, slug, file), webp)
+  return file
+}
+
+function courtSummaries() {
+  if (!existsSync(COURTS)) return []
+  return readdirSync(COURTS, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(metaPath(d.name)))
+    .map((d) => JSON.parse(readFileSync(metaPath(d.name), 'utf8')) as Court)
+    .map((c) => ({
+      slug: c.slug,
+      name: c.name,
+      city: c.city,
+      province: c.province,
+      thumbnail: c.thumbnail,
+      images: c.images.length,
+      complete: c.r2.complete,
+      hasPhone: !!c.phone,
+      hasWebsite: !!c.website,
+      hasHours: !!c.hours,
+    }))
+    .sort((a, b) => a.province.localeCompare(b.province) || a.city.localeCompare(b.city) || a.name.localeCompare(b.name))
+}
+
+type JobRequest = {
+  kind: JobKind
+  place?: string
+  in?: string
+  max?: number
+  images?: number
+  keepAll?: boolean
+  slugs?: string[]
+  slug?: string
+  localOnly?: boolean
+}
+
+function jobArgs(r: JobRequest): string[] {
+  const num = (v: unknown, name: string) => {
+    const n = Number(v)
+    if (!Number.isInteger(n) || n < 0 || n > 200) throw new HttpError(400, `invalid ${name}`)
+    return String(n)
+  }
+  switch (r.kind) {
+    case 'scrape': {
+      if (!r.place?.trim()) throw new HttpError(400, 'place is required')
+      const a = [r.place.trim()]
+      if (r.in?.trim()) a.push('--in', r.in.trim())
+      if (r.max != null) a.push('--max', num(r.max, 'max'))
+      if (r.images != null) a.push('--images', num(r.images, 'images'))
+      if (r.keepAll) a.push('--keep-all')
+      return a
+    }
+    case 'upload': {
+      const slugs = r.slugs ?? []
+      if (!slugs.every(isValidSlug)) throw new HttpError(400, 'invalid slug')
+      return ['upload', ...slugs]
+    }
+    case 'delete': {
+      if (!r.slug || !isValidSlug(r.slug)) throw new HttpError(400, 'invalid slug')
+      return [r.slug, '--yes', ...(r.localOnly ? ['--local-only'] : [])]
+    }
+    default:
+      throw new HttpError(400, 'unknown job kind')
+  }
+}
+
+function streamJob(id: string, res: ServerResponse) {
+  const job = getJob(id)
+  if (!job) throw new HttpError(404, 'no such job')
+  res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' })
+  const line = (l: string) => res.write(`data: ${l.replace(/\n/g, ' ')}\n\n`)
+  const end = (status: string) => {
+    res.write(`event: end\ndata: ${status}\n\n`)
+    res.end()
+  }
+  for (const l of job.lines) line(l)
+  if (job.status !== 'running') return end(job.status)
+  const onLine = (l: string) => line(l)
+  const onEnd = (s: string) => {
+    cleanup()
+    end(s)
+  }
+  const cleanup = () => {
+    jobEvents.off(`line:${id}`, onLine)
+    jobEvents.off(`end:${id}`, onEnd)
+  }
+  jobEvents.on(`line:${id}`, onLine)
+  jobEvents.on(`end:${id}`, onEnd)
+  res.on('close', cleanup)
+}
+
+async function handle(req: IncomingMessage, res: ServerResponse) {
+  const url = new URL(req.url ?? '/', 'http://local')
+  const parts = url.pathname.replace(/^\/__debug\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
+  const m = req.method ?? 'GET'
+
+  if (parts[0] === 'courts') {
+    if (parts.length === 1 && m === 'GET') return send(res, 200, courtSummaries())
+    const slug = parts[1]
+    if (!isValidSlug(slug)) throw new HttpError(400, 'invalid slug')
+    if (parts.length === 2) {
+      if (m === 'GET') return send(res, 200, readCourt(slug))
+      if (m === 'PATCH') {
+        const before = readCourt(slug)
+        let next: Court
+        try {
+          next = applyPatch(before, await readJson<CourtPatch>(req))
+        } catch (e) {
+          throw e instanceof HttpError ? e : new HttpError(400, (e as Error).message)
+        }
+        saveCourt(next)
+        return send(res, 200, next)
+      }
+    }
+    if (parts[2] === 'images') {
+      const before = readCourt(slug)
+      const guard = (fn: () => Court) => {
+        try {
+          return fn()
+        } catch (e) {
+          throw new HttpError(400, (e as Error).message)
+        }
+      }
+      if (parts.length === 3 && m === 'POST') {
+        const file = await storePhoto(slug, req)
+        const src = String(req.headers['x-source'] ?? 'upload').slice(0, 500)
+        const next = addImage(before, file, src)
+        saveCourt(next, before)
+        return send(res, 200, next)
+      }
+      if (parts.length === 4 && parts[3] === 'order' && m === 'POST') {
+        const { files } = await readJson<{ files: string[] }>(req)
+        const next = guard(() => reorderImages(before, files ?? []))
+        saveCourt(next, before)
+        return send(res, 200, next)
+      }
+      const file = parts[3]
+      if (parts.length === 4 && !isPhotoFile(file)) throw new HttpError(400, 'invalid file name')
+      if (parts.length === 4 && m === 'PUT') {
+        if (!before.images.some((i) => i.file === file)) throw new HttpError(404, 'no such image')
+        const newFile = await storePhoto(slug, req)
+        const next = guard(() => replaceImage(before, file, newFile))
+        saveCourt(next, before)
+        return send(res, 200, next)
+      }
+      if (parts.length === 4 && m === 'DELETE') {
+        const next = guard(() => removeImage(before, file))
+        saveCourt(next, before)
+        return send(res, 200, next)
+      }
+    }
+  }
+
+  if (parts[0] === 'jobs') {
+    if (parts.length === 1 && m === 'POST') {
+      const r = await readJson<JobRequest>(req)
+      try {
+        return send(res, 200, startJob(r.kind, jobArgs(r)))
+      } catch (e) {
+        if (e instanceof JobBusyError) throw new HttpError(409, e.message)
+        throw e
+      }
+    }
+    if (parts.length === 3 && parts[2] === 'stream' && m === 'GET') return streamJob(parts[1], res)
+    if (parts.length === 3 && parts[2] === 'stop' && m === 'POST') return send(res, 200, { stopped: stopJob(parts[1]) })
+  }
+
+  if (parts[0] === 'seo' && m === 'GET') {
+    if (!existsSync(resolve('dist/index.html'))) return send(res, 200, { error: 'Run `bun run build` first.' })
+    return send(res, 200, auditDist(resolve('dist')))
+  }
+
+  throw new HttpError(404, 'not found')
+}
+
+export function devDebug(): Plugin {
+  return {
+    name: 'dev-debug',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__debug', (req, res) => {
+        req.url = '/__debug' + (req.url ?? '')
+        handle(req, res).catch((e: unknown) => {
+          if (res.headersSent) return res.end()
+          const status = e instanceof HttpError ? e.status : 500
+          send(res, status, { error: (e as Error).message })
+        })
+      })
+    },
+  }
+}
