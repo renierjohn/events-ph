@@ -8,11 +8,11 @@
  *   bun run scrape:courts --refresh [slug ...]    # re-scrape courts you already have (all when no slug)
  *   flags: --max N (20) --images N (6) --query "pickleball court" --headful --keep-all
  *
- * Signed out, Google Maps shows a "limited view" (1 photo, no review count, today's hours only).
- * The browser profile in .playwright-profile/ keeps the Google sign-in between runs. Installed Google Chrome is used
- * when present (SCRAPE_BROWSER=chromium forces Playwright's bundled Chromium).
+ * No Google sign-in is needed. The browser sends a normal desktop Chrome user agent: Playwright's default one
+ * ("HeadlessChrome") gets Google's reduced "limited view" (1 photo, no review count, today's hours only).
+ * --login is optional. Installed Google Chrome is used when present (SCRAPE_BROWSER=chromium forces the bundled one).
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -20,7 +20,17 @@ import { chromium, type Page } from 'playwright'
 import type { Court, CourtImage } from '../src/types/court.ts'
 import { mergeIndex, readIndex, toIndexItem, writeIndex } from './lib/courtsIndex.ts'
 import { isDeleted, loadDeleted } from './lib/deleted.ts'
-import { isPickleball, parseCoords, parseHours, parsePlaceId, photoFileName, safeUrl, splitPlace } from './lib/maps.ts'
+import {
+  bigPhoto,
+  isPickleball,
+  isThinScrape,
+  parseCoords,
+  parseHours,
+  parsePlaceId,
+  photoFileName,
+  safeUrl,
+  splitPlace,
+} from './lib/maps.ts'
 import { browserChannel, refreshCourt } from './lib/refresh.ts'
 import { isValidSlug, uniqueSlug } from './lib/slug.ts'
 import { toWebpUnder } from './lib/webp.ts'
@@ -44,10 +54,33 @@ const { values, positionals } = parseArgs({
 const PROFILE_DIR = fileURLToPath(new URL('../.playwright-profile', import.meta.url))
 
 const CHANNEL = browserChannel()
+// Headless Chromium announces itself as "HeadlessChrome", which gets Google's limited view.
+const DESKTOP_UA =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
 const CHANNEL_FILE = join(PROFILE_DIR, '.browser')
 
 /** Opens the persistent profile in the same browser that signed in (see browserChannel). */
+/** Chrome leaves SingletonLock (-> "<host>-<pid>") behind when killed. Drop it if that process is gone. */
+function clearStaleLock() {
+  const lock = join(PROFILE_DIR, 'SingletonLock')
+  let target: string
+  try {
+    target = readlinkSync(lock)
+  } catch {
+    return
+  }
+  const pid = Number(target.split('-').pop())
+  try {
+    if (pid) process.kill(pid, 0)
+    console.error(`✗ another browser (pid ${pid}) is using ${PROFILE_DIR}. Close it and try again.`)
+    process.exit(1)
+  } catch {
+    rmSync(lock, { force: true })
+  }
+}
+
 async function openBrowser(headless: boolean) {
+  clearStaleLock()
   const used = existsSync(CHANNEL_FILE) ? readFileSync(CHANNEL_FILE, 'utf8').trim() : null
   const now = CHANNEL ?? 'chromium'
   if (used && used !== now)
@@ -55,6 +88,7 @@ async function openBrowser(headless: boolean) {
   return chromium.launchPersistentContext(PROFILE_DIR, {
     channel: CHANNEL,
     headless,
+    userAgent: DESKTOP_UA,
     locale: 'en-US',
     viewport: { width: 1280, height: 900 },
   })
@@ -164,6 +198,7 @@ async function scrapePlace(
     const rating = ratingLabel.match(/(\d+(?:\.\d+)?)/)?.[1] ?? null
     const ratingBox = main.querySelector('.F7nice')?.textContent ?? ''
     const reviewsLabel =
+      main.querySelector('div.F7nice span[role="img"][aria-label*="review" i]')?.getAttribute('aria-label') ??
       ratingBox.match(/\(([\d,.]+)\)/)?.[1] ??
       main.querySelector('[aria-label$="reviews" i]:not([role="img"])')?.getAttribute('aria-label') ??
       ''
@@ -173,7 +208,8 @@ async function scrapePlace(
     const website = (document.querySelector('a[data-item-id="authority"]') as HTMLAnchorElement | null)?.href ?? null
     const plusCode = label('button[data-item-id="oloc"]')
     const hours: Array<[string, string]> = []
-    document.querySelectorAll('table tr').forEach((tr) => {
+    const rows = document.querySelectorAll('table.eK4R0e tr, table.WgFkxc tr')
+    ;(rows.length ? rows : document.querySelectorAll('table tr')).forEach((tr) => {
       const cells = tr.querySelectorAll('td')
       if (cells.length >= 2) {
         const day = text(cells[0]) ?? ''
@@ -207,16 +243,13 @@ async function scrapePlace(
 
 const PHOTO_RE = /https:\/\/lh\d\.googleusercontent\.com\/(?:p|gps-cs-s|gps-proxy|grass-cs)\/[^"')\s]+/g
 
-function bigPhoto(u: string) {
-  return u.replace(/=[^/=]*$/, '') + '=w1600'
-}
-
 async function collectPhotos(page: Page): Promise<string[]> {
   if (maxImages <= 0) return []
   const grab = () =>
     page.evaluate(() => {
       const out: string[] = []
-      document.querySelectorAll('img[src], [style*="background-image"]').forEach((el) => {
+      // Gallery tiles are background images; the rest are <img>. Avatars (/a/, /a-/) never match PHOTO_RE.
+      document.querySelectorAll('a[data-photo-index] div[style*="background-image"], div.U39Pmb[style*="background-image"], img[src], [style*="background-image"]').forEach((el) => {
         const src = (el as HTMLImageElement).src || (el as HTMLElement).style.backgroundImage || ''
         out.push(src)
       })
@@ -228,14 +261,14 @@ async function collectPhotos(page: Page): Promise<string[]> {
   }
   add(await grab())
   // Open the photo viewer to reach more than the hero image.
-  const hero = page.locator('button[aria-label^="Photo of" i], button[jsaction*="heroHeaderImage"]').first()
+  const hero = page.locator('button[aria-label^="Photo of" i], button.aoRNLd, button[jsaction*="heroHeaderImage"]').first()
   if (found.size < maxImages && (await hero.count())) {
     await hero.click().catch(() => {})
     await sleep(2000)
     for (let i = 0; i < 6 && found.size < maxImages + 2; i++) {
       add(await grab())
       await page.mouse.wheel(0, 2000)
-      await sleep(800)
+      await sleep(1000)
     }
     await page.keyboard.press('Escape').catch(() => {})
   }
@@ -260,13 +293,15 @@ async function downloadPhotos(urls: string[], dir: string, slug: string): Promis
   return images
 }
 
-function warnIfLimited(page: Page) {
-  return page
-    .getByText(/limited view of google maps/i)
-    .count()
-    .then((n) => {
-      if (n) console.warn('! signed out: limited view (1 photo, no review counts). Run `bun run scrape:courts --login` once.')
-    })
+let warnedThin = false
+/** Google's banner text shows even when the data is complete, so judge by the data itself. */
+function warnIfThin(s: { reviews: number | null; hours: Record<string, string> | null; photoUrls: string[] }) {
+  const thin = isThinScrape({ reviews: s.reviews, hours: s.hours, photos: s.photoUrls.length })
+  if (thin && !warnedThin) {
+    warnedThin = true
+    console.warn('! Google returned its reduced page (1 photo, no reviews). Try --headful, or wait and run again.')
+  }
+  return thin
 }
 
 /** --refresh: visit each existing court's Maps page again and update it in place (same slug). */
@@ -283,7 +318,7 @@ async function refresh(slugs: string[]) {
   const page = ctx.pages()[0] ?? (await ctx.newPage())
   let ok = 0
   try {
-    for (const [n, slug] of targets.entries()) {
+    for (const slug of targets) {
       const dir = join(COURTS_DIR, slug)
       const old = JSON.parse(readFileSync(join(dir, 'meta.json'), 'utf8')) as Court
       let s: Scraped | null = null
@@ -293,12 +328,11 @@ async function refresh(slugs: string[]) {
         console.log(`- ${slug}: ${(e as Error).message.split('\n')[0]} (kept as is)`)
         continue
       }
-      const limited = (await page.getByText(/limited view of google maps/i).count()) > 0
-      if (n === 0) await warnIfLimited(page)
       if (!s) {
         console.log(`- ${slug}: page did not load (kept as is)`)
         continue
       }
+      const limited = warnIfThin(s)
       const images = await downloadPhotos(s.photoUrls, dir, slug)
       const { photoUrls: _drop, ...fields } = s
       void _drop
@@ -347,7 +381,6 @@ async function main() {
   try {
     // Over-fetch: the pickleball filter and skips drop some results.
     const links = await collectResultLinks(page, values['keep-all'] ? max : max * 2)
-    await warnIfLimited(page)
     console.log(`found ${links.length} results for "${values.query} in ${searchPlace}"`)
     for (const href of links) {
       if (added >= max) break
@@ -375,6 +408,7 @@ async function main() {
         console.log(`- skip ${s.name}: already scraped (use --refresh to update)`)
         continue
       }
+      warnIfThin(s)
       if (!values['keep-all'] && !isPickleball(s.name, s.category)) {
         console.log(`- skip ${s.name}: not pickleball (${s.category ?? 'no category'})`)
         continue

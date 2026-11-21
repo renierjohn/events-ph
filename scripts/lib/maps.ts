@@ -45,3 +45,13 @@ export function safeUrl(url: string | null | undefined): string | null {
 export function photoFileName(webp: Buffer): string {
   return `${createHash('sha1').update(webp).digest('hex').slice(0, 10)}.webp`
 }
+
+/** Full-size variant of a googleusercontent photo URL. */
+export function bigPhoto(u: string): string {
+  return u.replace(/=[^/=]*$/, '') + '=w1600-h1066-k-no'
+}
+
+/** Google's reduced "limited view" page: no review count, at most today's hours, at most one photo. */
+export function isThinScrape(s: { reviews: number | null; hours: Record<string, string> | null; photos: number }): boolean {
+  return s.reviews == null && Object.keys(s.hours ?? {}).length <= 1 && s.photos <= 1
+}

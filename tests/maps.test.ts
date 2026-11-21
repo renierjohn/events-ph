@@ -35,3 +35,18 @@ describe('splitPlace', () => {
     expect(splitPlace('Taguig, Metro Manila')).toEqual({ city: 'Taguig', province: 'Metro Manila' }))
   test('single part', () => expect(splitPlace('Bacolod')).toEqual({ city: 'Bacolod', province: '' }))
 })
+
+import { bigPhoto, isThinScrape } from '../scripts/lib/maps.ts'
+
+describe('photos and thin pages', () => {
+  test('bigPhoto upsizes googleusercontent URLs', () => {
+    expect(bigPhoto('https://lh3.googleusercontent.com/p/AF1Qip=w408-h272-k-no')).toBe(
+      'https://lh3.googleusercontent.com/p/AF1Qip=w1600-h1066-k-no',
+    )
+  })
+  test('isThinScrape: no reviews, ≤1 hours row and ≤1 photo', () => {
+    expect(isThinScrape({ reviews: null, hours: { Saturday: 'x' }, photos: 1 })).toBe(true)
+    expect(isThinScrape({ reviews: 115, hours: { Saturday: 'x' }, photos: 1 })).toBe(false)
+    expect(isThinScrape({ reviews: null, hours: null, photos: 6 })).toBe(false)
+  })
+})

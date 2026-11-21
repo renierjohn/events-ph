@@ -41,21 +41,22 @@ bun run test
 ## Scrape courts
 
 ```bash
-bun run scrape:courts --login                                  # once: sign in to Google (see below)
 bun run scrape:courts "Taguig, Metro Manila" --max 20 --images 6
 bun run scrape:courts "Cebu City, Cebu" --in "Mandaue, Cebu" --max 10   # search a nearby town, filed under Cebu City
 #   flags: --max N (20) --images N (6) --query "pickleball court" --headful --keep-all
 ```
 
-- Signed out, Google Maps shows a "limited view": 1 photo, no review count, and today's hours only.
-  `--login` opens your installed Google Chrome so you can sign in. Google often blocks sign-in in Playwright's bundled
-  Chromium. The session is kept in `.playwright-profile/` (git-ignored), and scraping uses the same Chrome so the
-  session carries over. `SCRAPE_BROWSER=chromium` forces the bundled browser.
+- No Google sign-in is needed. The scraper sends a normal desktop Chrome user agent, because Playwright's default
+  ("HeadlessChrome") gets Google's reduced page (1 photo, no review count, today's hours only). It warns when a page
+  still comes back reduced.
+- Installed Google Chrome is used when present. `SCRAPE_BROWSER=chromium` forces Playwright's bundled browser.
+  `--login` (optional) opens it to sign in to Google.
 - `bun run scrape:courts --refresh [slug ...]` re-scrapes courts you already have, or every court when you give no slug.
   - The slug and the city and province you filed it under stay the same.
   - Everything else is refreshed from Google. New photos replace the old ones, and old photos on R2 are deleted on the
     next upload.
-  - Signed out, a refresh never makes a court poorer: missing values, shorter hours and fewer photos keep what was there.
+  - If Google returns its reduced page, a refresh never makes a court poorer: missing values, shorter hours and fewer
+    photos keep what was there.
   - The court is marked pending, so upload it again afterwards.
 - The first argument sets the court's city and province (`"City, Province"`).
 - Only places whose name or category mentions "pickleball" are kept, unless you pass `--keep-all`.
