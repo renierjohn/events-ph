@@ -9,17 +9,16 @@ import { isDeleted, loadDeleted, type Deleted } from './scripts/lib/deleted.ts'
 
 const COURTS = resolve('public/courts')
 
-export function isPublishable(c: Court, deleted: Deleted): boolean {
-  return c.r2?.complete === true && !isDeleted(deleted, { slug: c.slug, placeId: c.placeId })
+/** Production builds only include courts uploaded to R2. `includePending` is for local previews. */
+export function isPublishable(c: Court, deleted: Deleted, includePending = false): boolean {
+  return (includePending || c.r2?.complete === true) && !isDeleted(deleted, { slug: c.slug, placeId: c.placeId })
 }
 
-function publishedCourts(): Court[] {
+function localCourts(): Court[] {
   if (!existsSync(COURTS)) return []
-  const deleted = loadDeleted()
   return readdirSync(COURTS, { withFileTypes: true })
     .filter((d) => d.isDirectory() && existsSync(join(COURTS, d.name, 'meta.json')))
     .map((d) => JSON.parse(readFileSync(join(COURTS, d.name, 'meta.json'), 'utf8')) as Court)
-    .filter((c) => isPublishable(c, deleted))
     .sort((a, b) => a.name.localeCompare(b.name))
 }
 
@@ -34,7 +33,11 @@ export function generateCourtPages(): Plugin {
     },
     closeBundle() {
       const template = readFileSync(join(outDir, 'index.html'), 'utf8')
-      const courts = publishedCourts()
+      const includePending = process.env.INCLUDE_PENDING === '1'
+      const deleted = loadDeleted()
+      const all = localCourts()
+      const courts = all.filter((c) => isPublishable(c, deleted, includePending))
+      const pending = all.filter((c) => !c.r2?.complete && !isDeleted(deleted, { slug: c.slug, placeId: c.placeId }))
       mkdirSync(join(outDir, 'courts'), { recursive: true })
       for (const c of courts) writeFileSync(join(outDir, 'courts', `${c.slug}.html`), courtPage(template, c))
       writeFileSync(join(outDir, 'courts', 'index.html'), listPage(template, courts.map(toIndexItem)))
@@ -44,7 +47,12 @@ export function generateCourtPages(): Plugin {
       writeFileSync(join(outDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`)
       const redirects = Object.fromEntries(loadDeleted().items.map((x) => [x.slug, '/courts']))
       writeFileSync(join(outDir, 'redirects.json'), JSON.stringify(redirects))
-      console.log(`generate-court-pages: ${courts.length} court page(s)`)
+      console.log(`generate-court-pages: ${courts.length} court page(s)${includePending ? ' (INCLUDE_PENDING=1: not for deploy)' : ''}`)
+      if (!includePending && pending.length)
+        console.log(
+          `generate-court-pages: skipped ${pending.length} court(s) not uploaded to R2 ` +
+            `(run \`bun run r2:courts upload\`, or preview locally with INCLUDE_PENDING=1)`,
+        )
     },
   }
 }

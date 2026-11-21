@@ -33,7 +33,8 @@ cp .env.example .env     # fill in the R2 API token (Object Read & Write on even
 
 ```bash
 bun run dev           # Vite at http://localhost:5173; shows every local court, published or not
-bun run worker:dev    # production view through the Worker at http://localhost:8100 (local R2)
+bun run build:preview # build pages for ALL local courts, including ones not uploaded yet (never deploy this)
+bun run worker:dev    # build:preview + the Worker at http://localhost:8100
 bun run test
 ```
 
@@ -110,6 +111,7 @@ bun run build && bun run seo:audit    # exits 1 if any page has an error
 |---|---|
 | A court page shows a 404 in production | `bun run r2:courts status`. If it's ✗, run `bun run r2:courts upload <slug>`. |
 | A court shows, but has no SEO HTML | It was published after the last deploy. Run `bun run deploy`. |
+| `bun run build` says "skipped N court(s) not uploaded to R2" | Expected: production builds only include uploaded courts. Run `bun run r2:courts upload`, or use `bun run build:preview` to preview locally. |
 | A court redirects to `/courts` | It's in `scripts/deleted.json` (`bun run delete:court --list`). |
 | The scraper finds no results or no photos | Run with `--headful`, check whether you're signed out (limited view), and update the selectors in `scripts/gmap.ts`. |
 | R2 commands fail with "missing R2_…" | Fill in `.env` (see `.env.example`). |

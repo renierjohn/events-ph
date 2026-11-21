@@ -61,3 +61,10 @@ test('photoFileName is content-addressed', () => {
   expect(photoFileName(Buffer.from('a'))).toBe(a)
   expect(photoFileName(Buffer.from('b'))).not.toBe(a)
 })
+
+test('isPublishable includes pending courts only when asked', () => {
+  const pending = makeCourt()
+  expect(isPublishable(pending, { items: [] })).toBe(false)
+  expect(isPublishable(pending, { items: [] }, true)).toBe(true)
+  expect(isPublishable(pending, { items: [{ slug: 'bgc-hub', placeId: null }] }, true)).toBe(false)
+})
