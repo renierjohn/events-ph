@@ -1,0 +1,44 @@
+{
+  "name": "events-ph",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "scrape:courts": "bun scripts/gmap.ts",
+    "r2:courts": "bun scripts/r2-courts.ts",
+    "delete:court": "bun scripts/delete-court.ts",
+    "worker:dev": "KEEP_COURTS=1 bun run build && wrangler dev --port 8100",
+    "deploy": "bun run r2:courts pull && bun run build && wrangler deploy"
+  },
+  "dependencies": {
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-router": "^8.5.2"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-s3": "^3.1175.0",
+    "@babel/core": "^7.29.7",
+    "@cloudflare/workers-types": "^5.20261121.1",
+    "@rolldown/plugin-babel": "^0.2.3",
+    "@testing-library/react": "^16.3.3",
+    "@types/babel__core": "^7.20.5",
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.4",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "jsdom": "^31.0.1",
+    "oxlint": "^1.75.0",
+    "playwright": "^1.65.1",
+    "sharp": "^0.35.5",
+    "typescript": "~6.0.2",
+    "vite": "^8.2.0",
+    "vitest": "^5.1.1",
+    "wrangler": "^4.166.0"
+  }
+}
