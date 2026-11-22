@@ -26,6 +26,8 @@ export default function CourtList() {
   const filterKey = params.toString()
   const [pagination, setPagination] = useState({ key: filterKey, limit: PAGE_SIZE })
   const [nearby, setNearby] = useState<Nearby>(null)
+  // Mobile only: filters start collapsed behind a toggle (CSS shows them on wider screens regardless).
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const nearbyRequest = useRef(0)
   useEffect(() => () => { nearbyRequest.current++ }, [])
   const origin = nearby?.status === 'ready' ? nearby.coordinates : null
@@ -56,6 +58,7 @@ export default function CourtList() {
     const count = filterCourts(courts, suggestion, city).length
     return count > shown.length ? { text: suggestion, count } : null
   }, [courts, q, city, misspellings, shown.length, origin])
+  const activeFilters = [q, city, sort !== DEFAULT_SORT, origin].filter(Boolean).length
   const update = (key: string, value: string) => {
     const next = new URLSearchParams(params)
     if (value && !(key === 'sort' && value === DEFAULT_SORT)) next.set(key, value); else next.delete(key)
@@ -88,11 +91,16 @@ export default function CourtList() {
       <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">Court directory</span></nav>
       <div className="directory-heading"><div><p className="eyebrow">FIND YOUR PLACE TO PLAY</p><h1>Pickleball Courts in the Philippines</h1><p className="lead">Your next great game is closer than you think. Explore courts by name or city.</p></div><span className="directory-badge" aria-hidden="true">LET’S<br />PLAY ↗</span></div>
       <div className="filters">
+        <button type="button" className="btn btn-outline filters-toggle" aria-expanded={filtersOpen} aria-controls="court-filters" onClick={() => setFiltersOpen(o => !o)}>
+          <span>Filters{activeFilters > 0 && <span className="filters-count"> ({activeFilters})</span>}</span><span className="filters-chevron" aria-hidden="true">▾</span>
+        </button>
+        <div className="filters-fields" id="court-filters" data-open={filtersOpen || undefined}>
+          <label className="filter-field filter-search"><span>Search courts</span><input type="search" placeholder="Court name, city, or province" value={q} onChange={e => update('q', e.target.value)} /></label>
+          <label className="filter-field"><span id="city-filter-label">City</span><select aria-labelledby="city-filter-label" value={city} onChange={e => update('city', e.target.value)}><option value="">All cities</option>{city && !cities.includes(city) && <option value={city}>{city}</option>}{cities.map(c => <option key={c}>{c}</option>)}</select></label>
+          <label className="filter-field"><span id="sort-filter-label">Sort by</span><select aria-labelledby="sort-filter-label" value={sort} onChange={e => update('sort', e.target.value)}><option value="popular">Most reviewed</option><option value="rating">Highest rated</option><option value="name">Name: A–Z</option><option value="name-desc">Name: Z–A</option></select></label>
+          {(q || city || sort !== DEFAULT_SORT || origin) && shown.length > 0 && <button type="button" className="btn btn-outline filter-clear" onClick={clear}>Clear filters</button>}
+        </div>
         <button type="button" className={`btn ${origin ? 'btn-primary' : 'btn-outline'} filter-nearby`} aria-pressed={!!nearby && nearby.status !== 'error'} onClick={toggleNearby} disabled={nearby?.status === 'locating'}><Icon name="pin" />{nearby?.status === 'locating' ? 'Locating…' : 'Nearby Place'}</button>
-        <label className="filter-field filter-search"><span>Search courts</span><input type="search" placeholder="Court name, city, or province" value={q} onChange={e => update('q', e.target.value)} /></label>
-        <label className="filter-field"><span id="city-filter-label">City</span><select aria-labelledby="city-filter-label" value={city} onChange={e => update('city', e.target.value)}><option value="">All cities</option>{city && !cities.includes(city) && <option value={city}>{city}</option>}{cities.map(c => <option key={c}>{c}</option>)}</select></label>
-        <label className="filter-field"><span id="sort-filter-label">Sort by</span><select aria-labelledby="sort-filter-label" value={sort} onChange={e => update('sort', e.target.value)}><option value="popular">Most reviewed</option><option value="rating">Highest rated</option><option value="name">Name: A–Z</option><option value="name-desc">Name: Z–A</option></select></label>
-        {(q || city || sort !== DEFAULT_SORT || origin) && shown.length > 0 && <button type="button" className="btn btn-outline filter-clear" onClick={clear}>Clear filters</button>}
       </div>
       {nearby?.status === 'error' && <p className="nearby-error" role="alert">{nearby.message}</p>}
       {error && <div className="empty-state" role="alert"><h2>We couldn’t load the courts</h2><p>Please check your connection and try again.</p><button className="btn" onClick={() => window.location.reload()}>Try again</button></div>}

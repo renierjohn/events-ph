@@ -114,3 +114,17 @@ test('"Nearby Place" filters to courts within 5 km, nearest first, with distance
   expect(cards()).toBe(3)
   expect(document.querySelector('.card-dist')).toBeNull()
 })
+
+test('mobile filter toggle starts collapsed, expands, and counts active filters', async () => {
+  renderList()
+  await screen.findByText('Showing 40 of 95 courts')
+  const toggle = screen.getByRole('button', { name: /^Filters/ })
+  const panel = document.getElementById('court-filters')!
+  expect(toggle.getAttribute('aria-expanded')).toBe('false')
+  expect(panel.hasAttribute('data-open')).toBe(false)
+  fireEvent.click(toggle)
+  expect(toggle.getAttribute('aria-expanded')).toBe('true')
+  expect(panel.hasAttribute('data-open')).toBe(true)
+  fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Taguig' } })
+  expect(toggle.textContent).toContain('Filters (1)')
+})
