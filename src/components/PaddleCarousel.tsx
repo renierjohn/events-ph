@@ -124,7 +124,7 @@ export default function PaddleCarousel({ paddles, error, onRetry }: { paddles: P
             onScroll={() => { const dimensions = trackGeometry(track.current, count); if (dimensions) position.current = Math.max(0, Math.min(dimensions.last, Math.round(dimensions.element.scrollLeft / dimensions.step))) }}>
             {featured.map((paddle, index) => {
               const source = paddleSourceUrl(paddle.sourceUrl)
-              return <article key={paddle.id} className="paddle-card" role="listitem" style={{ '--paddle-tint': palette[index][0], '--paddle-ink': palette[index][1] } as CSSProperties}>
+              return <div key={paddle.id} className="paddle-card" role="listitem" style={{ '--paddle-tint': palette[index][0], '--paddle-ink': palette[index][1] } as CSSProperties}>
                 <div className="paddle-visual"><span className="paddle-brand">{paddle.brand}</span><span className="paddle-number" aria-hidden="true">0{index + 1}</span><PaddleVisual paddle={paddle} index={index} /></div>
                 <div className="paddle-card-body"><h3>{paddle.model}</h3><p className="paddle-price">{new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 2 }).format(paddle.pricePhp)} <span>est.</span></p>
                   <p className="paddle-specs">{paddle.specs || paddle.productReference || 'Explore the brand for paddle details.'}</p>
@@ -132,7 +132,7 @@ export default function PaddleCarousel({ paddles, error, onRetry }: { paddles: P
                   {paddle.image && paddleSourceUrl(paddle.image.pageUrl || paddle.image.sourceUrl) && <a className="paddle-image-source" href={paddleSourceUrl(paddle.image.pageUrl || paddle.image.sourceUrl)!} target="_blank" rel="noopener noreferrer">Image source ↗</a>}
                   {source ? <a className="paddle-source" href={source} target="_blank" rel="noopener noreferrer" aria-label={`Explore ${paddle.brand} source (opens in a new tab)`}>Explore {paddle.brand} <span aria-hidden="true">↗</span></a> : <span className="paddle-source-unavailable">Source unavailable</span>}
                 </div>
-              </article>
+              </div>
             })}
           </div>
           <div className="paddle-footer"><p>Swipe or use the arrows to explore.</p><p>Estimated PHP prices · Check brand sources for current details.</p><Link className="paddle-all" to="/paddles">Compare all paddles →</Link></div>

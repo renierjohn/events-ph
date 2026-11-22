@@ -140,3 +140,26 @@ describe('paddle editor', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('Cannot read paddle data')
   })
 })
+
+describe('image editor navigation', () => {
+  it('moves to the previous and next paddle in the filtered table order', async () => {
+    records = [{ ...paddle }, { ...paddle, id: 'two', model: 'Power' }, { ...paddle, id: 'three', brand: 'Zen', model: 'Spin' }]
+    render(<PaddlePage />)
+    await screen.findByText('Power')
+    fireEvent.click(screen.getByRole('button', { name: 'Images for Acme Control' }))
+    expect(screen.getByRole('heading', { name: 'Images for Acme Control' })).toBeTruthy()
+    expect(screen.getByText('1 of 3')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Previous paddle' })).toHaveProperty('disabled', true)
+    fireEvent.click(screen.getByRole('button', { name: 'Next paddle' }))
+    expect(screen.getByRole('heading', { name: 'Images for Acme Power' })).toBeTruthy()
+    fireEvent.keyDown(window, { key: 'ArrowRight', altKey: true })
+    expect(screen.getByRole('heading', { name: 'Images for Zen Spin' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Next paddle' })).toHaveProperty('disabled', true)
+    fireEvent.click(screen.getByRole('button', { name: 'Previous paddle' }))
+    expect(screen.getByText('2 of 3')).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('Search paddles'), { target: { value: 'acme' } })
+    expect(screen.getByText('2 of 2')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Previous paddle' }))
+    expect(screen.getByRole('heading', { name: 'Images for Acme Control' })).toBeTruthy()
+  })
+})

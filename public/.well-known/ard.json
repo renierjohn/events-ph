@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:events-ph.com:directory:find-pickleball-courts",
+      "displayName": "Find pickleball courts in the Philippines",
+      "type": "text/markdown; profile=\"urn:air:agent-skills\"",
+      "url": "https://events-ph.com/.well-known/skills/find-pickleball-courts.md",
+      "description": "Look up pickleball courts in the Philippines by name, city or location, with opening hours, phone numbers, ratings, photos and directions, and compare pickleball paddles with estimated PHP prices.",
+      "representativeQueries": [
+        "pickleball courts near Makati",
+        "where can I play pickleball in Cebu tonight",
+        "highest rated pickleball court in Dumaguete",
+        "best pickleball paddle under 10000 pesos"
+      ],
+      "capabilities": ["CourtSearch", "CourtDetails", "PaddleComparison"],
+      "tags": ["pickleball", "sports", "philippines", "courts", "paddles"]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+# Events PH
+
+> Events PH is a free directory of pickleball courts in the Philippines, with photos, opening hours, phone numbers, ratings and directions, plus a comparison of pickleball paddles with estimated PHP prices.
+
+Court data comes from Google Maps; confirm hours with the venue before visiting. Pages are server-rendered HTML with schema.org JSON-LD (SportsActivityLocation, FAQPage, ItemList).
+
+## Pages
+
+- [Home](https://events-ph.com/): search courts, find courts near you, popular paddles
+- [All courts](https://events-ph.com/courts): every listed court; filter with `?q=<name or city>`, `?city=<city>`, sort with `?sort=rating|name|name-desc`
+- [Court detail](https://events-ph.com/courts/4angels-pickleball-courts): example court page at `/courts/<slug>` with address, hours, phone, map link, photos and nearby courts
+- [Paddles](https://events-ph.com/paddles): compare paddles by brand, core thickness, shape, weight, feel, face, core, level and price; search with `?q=<text>`
+
+## Data
+
+- [Court index (JSON)](https://events-ph.com/courts/index.json): slug, name, rating, reviews, city, province, coordinates, thumbnail and address for every court
+- [Court detail (JSON)](https://events-ph.com/courts/4angels-pickleball-courts/meta.json): full record at `/courts/<slug>/meta.json`
+- [Paddle catalog (JSON)](https://events-ph.com/paddle.json): paddle models, specs and estimated PHP prices
+- [Sitemap](https://events-ph.com/sitemap.xml)
+
+## Optional
+
+- [Privacy Policy](https://events-ph.com/privacy)
+- [Terms and Conditions](https://events-ph.com/terms)

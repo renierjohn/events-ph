@@ -56,6 +56,14 @@ export default function PaddlePage() {
   const imagePaddle = paddles?.find(paddle => paddle.id === imageEditing)
   const needle = query.trim().toLowerCase()
   const shown = (paddles ?? []).filter((paddle) => Object.values(paddle).join(' ').toLowerCase().includes(needle))
+  // Prev / next follow the table as currently filtered.
+  const imageIndex = shown.findIndex(paddle => paddle.id === imageEditing)
+  const openImages = (id: string) => { setForm(null); setEditing(null); setImageEditing(id); setImageOpenRequest(request => request + 1); setConfirmDelete(null) }
+  const imageNav = imageIndex < 0 ? undefined : {
+    position: imageIndex + 1, total: shown.length,
+    onPrevious: imageIndex > 0 ? () => openImages(shown[imageIndex - 1].id) : undefined,
+    onNext: imageIndex < shown.length - 1 ? () => openImages(shown[imageIndex + 1].id) : undefined,
+  }
   const open = (paddle?: Paddle) => {
     setImageEditing(null)
     setEditing(paddle?.id ?? null)
@@ -150,7 +158,7 @@ export default function PaddlePage() {
       )}
       {paddles && paddles.length > 0 && <PaddleBrandImages paddles={paddles} disabled={busy || uploading} onBusyChange={setImageBusy}
         onSaved={(next, text) => { setPaddles(next); setError(null); setMessage(text) }} onError={(text) => { setError(text); setMessage('') }} />}
-      {imagePaddle && <PaddleImageEditor key={`${imagePaddle.id}-${imageOpenRequest}`} paddle={imagePaddle} disabled={busy || uploading} onBusyChange={setImageBusy} onClose={() => setImageEditing(null)} onSaved={(saved) => setPaddles(current => (current ?? []).map(paddle => paddle.id === saved.id ? saved : paddle))} />}
+      {imagePaddle && <PaddleImageEditor key={`${imagePaddle.id}-${imageOpenRequest}`} paddle={imagePaddle} disabled={busy || uploading} onBusyChange={setImageBusy} nav={imageNav} onClose={() => setImageEditing(null)} onSaved={(saved) => setPaddles(current => (current ?? []).map(paddle => paddle.id === saved.id ? saved : paddle))} />}
       <div className="dbg-table-wrap">
         <table className="dbg-table">
           <caption className="dbg-paddle-caption">{shown.length} matching paddles</caption>
@@ -163,7 +171,7 @@ export default function PaddlePage() {
               <td>{paddle.productReference || '—'}{paddle.sourceUrl && <div className="dbg-paddle-source">{paddle.sourceUrl}</div>}</td>
               <td><div className="dbg-row">
                 <button className="dbg-link" disabled={locked} aria-label={`Edit ${paddle.brand} ${paddle.model}`} onClick={() => open(paddle)}>Edit</button>
-                <button className="dbg-link" disabled={locked} aria-label={`Images for ${paddle.brand} ${paddle.model}`} onClick={() => { setForm(null); setEditing(null); setImageEditing(paddle.id); setImageOpenRequest(request => request + 1); setConfirmDelete(null) }}>Images</button>
+                <button className="dbg-link" disabled={locked} aria-label={`Images for ${paddle.brand} ${paddle.model}`} onClick={() => openImages(paddle.id)}>Images</button>
                 {confirmDelete === paddle.id ? <><span>Delete {paddle.brand} {paddle.model}?</span><button className="dbg-link dbg-danger" disabled={locked} onClick={() => void remove(paddle.id)}>Confirm delete</button><button className="dbg-link" disabled={locked} onClick={() => setConfirmDelete(null)}>Cancel delete</button></> : <button className="dbg-link dbg-danger" disabled={locked} aria-label={`Delete ${paddle.brand} ${paddle.model}`} onClick={() => setConfirmDelete(paddle.id)}>Delete</button>}
               </div></td>
             </tr>

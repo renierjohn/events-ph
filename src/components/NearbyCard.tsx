@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { directionsUrl, distanceLabel } from '../data/courts.ts'
 import type { CourtIndexItem } from '../types/court.ts'
 import { Stars } from './Stars.tsx'
+import { CourtThumb } from './CourtThumb.tsx'
 
 export function NearbyCard({
   court,
@@ -19,11 +20,7 @@ export function NearbyCard({
       <Link to={`/courts/${court.slug}`} className="ncard-img-link" tabIndex={-1} aria-hidden="true">
         {index != null && <span className="ncard-num">{index}</span>}
         {km != null && <span className="ncard-dist">{distanceLabel(km)}</span>}
-        {court.thumbnail ? (
-          <img className="ncard-img" src={court.thumbnail} alt="" width={400} height={240} loading="lazy" />
-        ) : (
-          <div className="ncard-img card-img-empty">🏓</div>
-        )}
+        <CourtThumb className="ncard-img" src={court.thumbnail} width={400} height={240} />
       </Link>
       <div className="ncard-body">
         <h3 className="ncard-title">{court.name}</h3>

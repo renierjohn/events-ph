@@ -1,17 +1,12 @@
 import { Link } from 'react-router'
 import type { CourtIndexItem } from '../types/court.ts'
 import { Stars } from './Stars.tsx'
+import { CourtThumb } from './CourtThumb.tsx'
 
 export function CourtCard({ court }: { court: CourtIndexItem }) {
   return (
     <Link to={`/courts/${court.slug}`} className="card">
-      {court.thumbnail ? (
-        <img className="card-img" src={court.thumbnail} alt="" loading="lazy" width={400} height={250} />
-      ) : (
-        <div className="card-img card-img-empty" aria-hidden="true">
-          🏓
-        </div>
-      )}
+      <CourtThumb className="card-img" src={court.thumbnail} width={400} height={250} />
       <div className="card-body">
         <h3 className="card-title">{court.name}</h3>
         <Stars rating={court.rating} reviews={court.reviews} />

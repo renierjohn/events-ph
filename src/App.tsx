@@ -1,11 +1,13 @@
 import { Suspense, lazy, useEffect, useRef } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router'
-import CourtDetail from './pages/CourtDetail.tsx'
-import CourtList from './pages/CourtList.tsx'
 import Home from './pages/Home.tsx'
 import NotFound from './pages/NotFound.tsx'
-import LegalPage from './pages/LegalPage.tsx'
-import PaddleList from './pages/PaddleList.tsx'
+
+// Route-level code splitting: the landing page ships alone; other pages load on navigation.
+const CourtDetail = lazy(() => import('./pages/CourtDetail.tsx'))
+const CourtList = lazy(() => import('./pages/CourtList.tsx'))
+const LegalPage = lazy(() => import('./pages/LegalPage.tsx'))
+const PaddleList = lazy(() => import('./pages/PaddleList.tsx'))
 import { HeaderSearch } from './components/HeaderSearch.tsx'
 
 // Dev-only debug pages: `import.meta.env.DEV` is false in production builds, so this import is dropped.
@@ -53,6 +55,7 @@ export default function App() {
         </div>
       </header>
       <div id="main-content" tabIndex={-1} ref={content}>
+      <Suspense fallback={<main className="wrap center muted"><p role="status">Loading…</p></main>}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/courts" element={<CourtList />} />
@@ -72,6 +75,7 @@ export default function App() {
         )}
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
       </div>
       <footer className="footer">
         <div className="wrap footer-inner">

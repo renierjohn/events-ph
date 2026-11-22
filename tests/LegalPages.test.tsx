@@ -9,9 +9,10 @@ afterEach(cleanup)
 test.each([
   ['/privacy', 'Privacy Policy', 'Information We Collect'],
   ['/terms', 'Terms and Conditions', 'Use License'],
-])('%s displays the policy, section navigation, and footer links', (path, title, section) => {
+])('%s displays the policy, section navigation, and footer links', async (path, title, section) => {
   render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
-  expect(screen.getByRole('heading', { level: 1, name: title })).toBeTruthy()
+  // The legal page is a lazy route chunk.
+  expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy()
   expect(document.title).toBe(`${title} | Events PH`)
   const nav = screen.getByRole('navigation', { name: 'On this page' })
   const jump = within(nav).getByRole('link', { name: section })

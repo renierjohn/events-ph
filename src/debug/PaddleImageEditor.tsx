@@ -3,7 +3,8 @@ import type { Paddle, PaddleImageCandidate } from '../types/paddle.ts'
 import { paddleSourceUrl } from '../data/paddles.ts'
 import { api } from './api.ts'
 
-type Props = { paddle: Paddle; disabled: boolean; onSaved: (paddle: Paddle) => void; onClose: () => void; onBusyChange?: (busy: boolean) => void }
+type Nav = { position: number; total: number; onPrevious?: () => void; onNext?: () => void }
+type Props = { paddle: Paddle; disabled: boolean; onSaved: (paddle: Paddle) => void; onClose: () => void; onBusyChange?: (busy: boolean) => void; nav?: Nav }
 
 function defaultQuery(paddle: Paddle) {
   const brand = paddle.brand.trim()
@@ -12,7 +13,7 @@ function defaultQuery(paddle: Paddle) {
   return /pickleball paddle/i.test(product) ? product : `${product} pickleball paddle`
 }
 
-export default function PaddleImageEditor({ paddle, disabled, onSaved, onClose, onBusyChange }: Props) {
+export default function PaddleImageEditor({ paddle, disabled, onSaved, onClose, onBusyChange, nav }: Props) {
   const heading = useRef<HTMLHeadingElement>(null)
   const [query, setQuery] = useState(() => defaultQuery(paddle))
   const [imageUrl, setImageUrl] = useState('')
@@ -26,6 +27,16 @@ export default function PaddleImageEditor({ paddle, disabled, onSaved, onClose, 
     heading.current?.focus()
     heading.current?.scrollIntoView({ block: 'start' })
   }, [])
+  // Alt+← / Alt+→ switch paddles without leaving the keyboard (ignored while typing a plain arrow).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.altKey || locked) return
+      if (e.key === 'ArrowLeft' && nav?.onPrevious) { e.preventDefault(); nav.onPrevious() }
+      if (e.key === 'ArrowRight' && nav?.onNext) { e.preventDefault(); nav.onNext() }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [locked, nav])
   const perform = async (label: string, action: () => Promise<void>) => {
     if (locked) return
     setBusy(true)
@@ -48,7 +59,14 @@ export default function PaddleImageEditor({ paddle, disabled, onSaved, onClose, 
   const currentSource = paddle.image && paddleSourceUrl(paddle.image.pageUrl || paddle.image.sourceUrl)
   return (
     <section className="dbg-panel dbg-paddle-images" aria-labelledby={`paddle-images-${paddle.id}`}>
-      <div className="dbg-head"><h2 id={`paddle-images-${paddle.id}`} ref={heading} tabIndex={-1}>Images for {paddle.brand} {paddle.model}</h2><button className="dbg-link" disabled={locked} onClick={onClose}>Close images</button></div>
+      <div className="dbg-head"><h2 id={`paddle-images-${paddle.id}`} ref={heading} tabIndex={-1}>Images for {paddle.brand} {paddle.model}</h2><div className="dbg-row dbg-paddle-nav">
+        {nav && <>
+          <button type="button" className="btn" disabled={locked || !nav.onPrevious} onClick={nav.onPrevious} aria-label="Previous paddle" title="Previous paddle (Alt+←)">← Previous</button>
+          <span className="muted small" aria-live="polite">{nav.position} of {nav.total}</span>
+          <button type="button" className="btn" disabled={locked || !nav.onNext} onClick={nav.onNext} aria-label="Next paddle" title="Next paddle (Alt+→)">Next →</button>
+        </>}
+        <button className="dbg-link" disabled={locked} onClick={onClose}>Close images</button>
+      </div></div>
       <p className="muted small">Choose an image that matches this paddle. Source details are saved with imported images.</p>
       {paddle.image ? <div className="dbg-paddle-current"><img src={paddle.image.src} alt={`Current image for ${paddle.brand} ${paddle.model}`} /><div>
         {currentSource && <a href={currentSource} target="_blank" rel="noopener noreferrer">Current image source ↗</a>}

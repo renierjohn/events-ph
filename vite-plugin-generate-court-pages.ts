@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { Plugin } from 'vite'
-import { courtPage, homePage, legalPage, listPage, sitemapXml } from './seo-body.ts'
+import { courtPage, homePage, legalPage, listPage, llmsTxt, sitemapXml } from './seo-body.ts'
 import { SITE_URL } from './src/data/seo.ts'
 import type { Court } from './src/types/court.ts'
 import { toIndexItem } from './scripts/lib/courtsIndex.ts'
@@ -23,7 +23,7 @@ function localCourts(): Court[] {
     .sort((a, b) => a.name.localeCompare(b.name))
 }
 
-/** Writes dist/courts/<slug>.html, dist/courts/index.html, sitemap.xml, robots.txt and redirects.json. */
+/** Writes dist/courts/<slug>.html, dist/courts/index.html, sitemap.xml, robots.txt, llms.txt and redirects.json. */
 export function generateCourtPages(): Plugin {
   let outDir = 'dist'
   return {
@@ -49,6 +49,7 @@ export function generateCourtPages(): Plugin {
       writeFileSync(join(outDir, 'terms.html'), legalPage(template, 'terms'))
       writeFileSync(join(outDir, 'sitemap.xml'), sitemapXml(courts.map((c) => c.slug)))
       writeFileSync(join(outDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`)
+      writeFileSync(join(outDir, 'llms.txt'), llmsTxt(readFileSync(resolve('public/llms.txt'), 'utf8'), items))
       const redirects = Object.fromEntries(loadDeleted().items.map((x) => [x.slug, '/courts']))
       writeFileSync(join(outDir, 'redirects.json'), JSON.stringify(redirects))
       console.log(`generate-court-pages: ${courts.length} court page(s)${includePending ? ' (INCLUDE_PENDING=1: not for deploy)' : ''}`)

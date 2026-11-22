@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
-import { courtJsonLd, homePage, jsonLdScript, legalPage, sitemapXml } from '../seo-body.ts'
+import { courtJsonLd, homePage, jsonLdScript, legalPage, llmsTxt, sitemapXml } from '../seo-body.ts'
 import type { Paddle } from '../src/types/paddle.ts'
+import type { CourtIndexItem } from '../src/types/court.ts'
 import { makeCourt } from './fixtures/court.ts'
 
 describe('courtJsonLd', () => {
@@ -26,6 +27,7 @@ test('sitemapXml', () => {
   expect(sitemapXml(['a'])).toContain('<loc>https://events-ph.com/courts/a</loc>')
   expect(sitemapXml([])).toContain('<loc>https://events-ph.com/privacy</loc>')
   expect(sitemapXml([])).toContain('<loc>https://events-ph.com/terms</loc>')
+  expect(sitemapXml([])).toContain('<loc>https://events-ph.com/paddles</loc>')
 })
 test('prebuilt homepage replaces the city section with six distinct paddle brands', () => {
   const paddles: Paddle[] = ['A', 'A', 'B', 'C', 'D', 'E', 'F', 'G'].map((brand, i) => ({ id: `p${i}`, brand, model: `Model ${i}`, originalPrice: 1, currency: 'USD', exchangeRateToPhp: 1, pricePhp: 25, specs: '', productReference: 'Catalog', sourceUrl: 'https://example.com' }))
@@ -56,4 +58,13 @@ test('prebuilt page lists courts within 5 km', () => {
   expect(html).toContain('<h2>Around Here</h2>')
   expect(html).toContain('<a href="/courts/near">Near Court</a> — 1.1 km away')
   expect(html).not.toContain('Far Court')
+})
+
+test('llmsTxt lists courts before the Optional section', () => {
+  const base = '# Site\n\n## Pages\n\n- [Home](https://events-ph.com/)\n\n## Optional\n\n- [Terms](https://events-ph.com/terms)\n'
+  const court = { slug: 'a-court', name: 'A [Court]', city: 'Cebu' } as CourtIndexItem
+  const out = llmsTxt(base, [court])
+  expect(out).toContain('- [A \\[Court\\]](https://events-ph.com/courts/a-court): Cebu')
+  expect(out.indexOf('## Courts')).toBeLessThan(out.indexOf('## Optional'))
+  expect(llmsTxt(base, [])).toBe(base)
 })

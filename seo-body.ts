@@ -124,12 +124,20 @@ export function listBodyHtml(items: CourtIndexItem[]): string {
 }
 
 export function sitemapXml(slugs: string[]): string {
-  const urls = [`${SITE_URL}/`, `${SITE_URL}/courts`, `${SITE_URL}/privacy`, `${SITE_URL}/terms`, ...slugs.map(courtUrl)]
+  const urls = [`${SITE_URL}/`, `${SITE_URL}/courts`, `${SITE_URL}/paddles`, `${SITE_URL}/privacy`, `${SITE_URL}/terms`, ...slugs.map(courtUrl)]
   return (
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
     urls.map((u) => `  <url><loc>${esc(u)}</loc></url>`).join('\n') +
     `\n</urlset>\n`
   )
+}
+
+/** public/llms.txt plus a link to every published court, inserted before the "Optional" section. */
+export function llmsTxt(base: string, items: CourtIndexItem[]): string {
+  if (!items.length) return base
+  const courts = `## Courts\n\n${items.map((c) => `- [${c.name.replace(/[[\]]/g, '\\$&')}](${courtUrl(c.slug)}): ${c.city}`).join('\n')}\n\n`
+  const i = base.indexOf('## Optional')
+  return i < 0 ? `${base.trimEnd()}\n\n${courts}` : base.slice(0, i) + courts + base.slice(i)
 }
 
 export type HeadInput = { title: string; description: string; canonical: string; image?: string | null; jsonLd: object[] }

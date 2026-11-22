@@ -113,3 +113,5 @@
 .dbg-misspell-preview { margin: .6rem 0 0; }
 .dbg-misspell-warn { color: #b45309; font-size: .8rem; }
 .dbg-misspell .filters label { display: grid; gap: .3rem; }
+.dbg-paddles .dbg-paddle-nav { align-items: center; gap: .5rem; flex-wrap: wrap; justify-content: flex-end; }
+.dbg .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }

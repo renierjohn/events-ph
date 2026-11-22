@@ -26,7 +26,7 @@ Browser ── GET /courts/<slug> ──▶ worker.ts ──▶ dist/courts/<slu
 ```bash
 bun install
 bunx playwright install chromium
-cp .env.example .env     # fill in the R2 API token (Object Read & Write on events-ph-assets)
+bunx wrangler login      # all R2 commands (and deploy) use this login; no .env keys
 ```
 
 ## Run locally
@@ -134,7 +134,7 @@ bun run paddles:import       # convert a raw catalog (brand_images + paddles) an
 bun run r2:misspell          # publish public/misspell.json ("Did you mean" on /courts)
 ```
 
-`r2:paddles` and `r2:misspell` upload through your Wrangler login (`bunx wrangler login`); no `.env` keys are needed. Edit both in `/debug/paddle` and `/debug/misspell`.
+`r2:paddles` and `r2:misspell` upload through your Wrangler login (`bunx wrangler login`). Edit both in `/debug/paddle` and `/debug/misspell`.
 Uploads target `R2_BUCKET` (default `events-ph-assets`), image keys `paddles/<id>/<file>.webp`, and catalog key `paddle.json`.
 Every object is downloaded to verify SHA-256 before publishing the catalog. Missing local image files prevent upload.
 The Worker serves `/paddle.json` and `/paddles/...` from R2 after deployment. Production bundles exclude the debug editor
@@ -160,4 +160,4 @@ bun run build && bun run seo:audit    # exits 1 if any page has an error
 | `bun run build` says "skipped N court(s) not uploaded to R2" | Expected: production builds only include uploaded courts. Run `bun run r2:courts upload`, or use `bun run build:preview` to preview locally. |
 | A court redirects to `/courts` | It's in `scripts/deleted.json` (`bun run delete:court --list`). |
 | The scraper finds no results or no photos | Run with `--headful`, check whether you're signed out (limited view), and update the selectors in `scripts/gmap.ts`. |
-| R2 commands fail with "missing R2_…" | Fill in `.env` (see `.env.example`). |
+| R2 commands fail with "Not logged in to Cloudflare" | Run `bunx wrangler login`. With several accounts, set `CLOUDFLARE_ACCOUNT_ID`. |
