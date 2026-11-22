@@ -14,7 +14,8 @@ describe('pinPopupHtml', () => {
   test('placeholder without photo; "You are here" without distance or link', () => {
     const html = pinPopupHtml({ slug: 'x', name: 'X', thumbnail: null, rating: null, reviews: null, city: 'Taguig' })
     expect(html).toContain('pop-img-empty')
-    expect(html).not.toContain('<img')
+    expect(html).not.toContain('<img class="pop-img"')
+    expect(html).toContain('src="/logo.png"')
     expect(html).not.toContain('★')
     expect(html).toContain('You are here')
     expect(html).not.toContain('href=')
