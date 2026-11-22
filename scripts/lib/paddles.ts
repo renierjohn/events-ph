@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
-import type { Paddle, PaddleImage, PaddleInput } from '../../src/types/paddle.ts'
+import { paddleBrandImageDir, type Paddle, type PaddleImage, type PaddleInput } from '../../src/types/paddle.ts'
 
 export class PaddleError extends Error {
   status: number
@@ -43,12 +43,12 @@ export function validatePaddleInput(value: unknown): PaddleInput {
   }
 }
 
-function validatePaddleImage(value: unknown, id: string): PaddleImage {
+function validatePaddleImage(value: unknown, id: string, brand: string): PaddleImage {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return fail('Invalid paddle image')
   const image = value as Record<string, unknown>
   for (const key of Object.keys(image)) if (!['file', 'src', 'sourceUrl', 'pageUrl'].includes(key)) fail('Unknown paddle image field')
   if (typeof image.file !== 'string' || !/^[a-f0-9]{10}\.webp$/.test(image.file)) return fail('Invalid paddle image file')
-  if (image.src !== `/paddles/${id}/${image.file}`) return fail('Invalid paddle image path')
+  if (![id, paddleBrandImageDir(brand)].some(dir => image.src === `/paddles/${dir}/${image.file}`)) return fail('Invalid paddle image path')
   const link = (value: unknown, required: boolean): string | undefined => {
     if (value === undefined && !required) return undefined
     if (typeof value !== 'string' || value.length > 2000) return fail('Invalid paddle image source URL')
@@ -68,6 +68,7 @@ export function readPaddles(path: string): Paddle[] {
   if (!existsSync(path)) return []
   try {
     const value: unknown = JSON.parse(readFileSync(path, 'utf8'))
+    if (isRawPaddleCatalog(value)) throw new Error('public/paddle.json is a raw catalog (brand_images + paddles). Run `bun run paddles:import` or click "Convert catalog" in /debug/paddle')
     if (!Array.isArray(value)) throw new Error('Expected an array')
     const ids = new Set<string>()
     return value.map((entry: unknown) => {
@@ -75,14 +76,24 @@ export function readPaddles(path: string): Paddle[] {
       const { id, image, ...fields } = entry as Record<string, unknown>
       if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,199}$/.test(id) || ids.has(id)) throw new Error('Invalid or duplicate ID')
       ids.add(id)
-      return { id, ...validatePaddleInput(fields), ...(image === undefined ? {} : { image: validatePaddleImage(image, id) }) }
+      const input = validatePaddleInput(fields)
+      return { id, ...input, ...(image === undefined ? {} : { image: validatePaddleImage(image, id, input.brand) }) }
     })
   } catch (error) {
     throw new PaddleError(500, `Invalid paddle catalog: ${(error as Error).message}`)
   }
 }
 
-function writePaddles(path: string, paddles: Paddle[]) {
+export function isRawPaddleCatalog(value: unknown): value is { brand_images: Record<string, unknown>; paddles: unknown[] } {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const v = value as Record<string, unknown>
+  return Array.isArray(v.paddles) && !!v.brand_images && typeof v.brand_images === 'object'
+}
+
+export const isBrandImage = (paddle: Paddle) => !!paddle.image && paddle.image.src.startsWith(`/paddles/${paddleBrandImageDir(paddle.brand)}/`)
+const sameBrand = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+
+export function writePaddles(path: string, paddles: Paddle[]) {
   const temp = path + '.tmp'
   writeFileSync(temp, JSON.stringify(paddles, null, 2) + '\n')
   renameSync(temp, path)
@@ -110,6 +121,8 @@ export function editPaddle(path: string, id: string, value: unknown): Paddle {
   if (index < 0) throw new PaddleError(404, 'Paddle not found')
   rejectDuplicate(paddles, input, id)
   const paddle: Paddle = { ...paddles[index], id, ...input }
+  // A brand image lives under the old brand's folder; it no longer applies once the brand changes.
+  if (paddle.image && isBrandImage(paddles[index]) && !sameBrand(paddles[index].brand, input.brand)) delete paddle.image
   paddles[index] = paddle
   writePaddles(path, paddles)
   return paddle
@@ -127,7 +140,28 @@ export function setPaddleImage(path: string, id: string, image: PaddleImage | nu
   const index = paddles.findIndex(p => p.id === id)
   if (index < 0) throw new PaddleError(404, 'Paddle not found')
   if (image === null) { delete paddles[index].image }
-  else { paddles[index].image = validatePaddleImage(image, id) }
+  else { paddles[index].image = validatePaddleImage(image, id, paddles[index].brand) }
   writePaddles(path, paddles)
   return paddles[index]
+}
+
+/** Apply (or remove, with null) a shared brand image. Paddles with their own image keep it unless replaceCustom. */
+export function setBrandImage(path: string, brand: string, image: PaddleImage | null, replaceCustom = false): Paddle[] {
+  const paddles = readPaddles(path)
+  const matches = paddles.filter(p => sameBrand(p.brand, brand))
+  if (!matches.length) throw new PaddleError(404, 'Brand not found')
+  for (const paddle of matches) {
+    if (image === null) { if (isBrandImage(paddle)) delete paddle.image; continue }
+    if (paddle.image && !isBrandImage(paddle) && !replaceCustom) continue
+    paddle.image = validatePaddleImage(image, paddle.id, paddle.brand)
+  }
+  writePaddles(path, paddles)
+  return paddles
+}
+
+/** Re-apply a brand's existing shared image to its paddles (e.g. new paddles added after the image was set). */
+export function applyBrandImage(path: string, brand: string, replaceCustom = false): Paddle[] {
+  const image = readPaddles(path).find(p => sameBrand(p.brand, brand) && isBrandImage(p))?.image
+  if (!image) throw new PaddleError(404, 'This brand has no image yet')
+  return setBrandImage(path, brand, image, replaceCustom)
 }

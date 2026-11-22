@@ -6,6 +6,7 @@ test.each([
   ['/courts/bgc/meta.json', { kind: 'r2', key: 'courts/bgc/meta.json' }],
   ['/courts/index.json', { kind: 'r2', key: 'courts/index.json' }],
   ['/paddle.json', { kind: 'r2', key: 'paddle.json' }],
+  ['/misspell.json', { kind: 'r2', key: 'misspell.json' }],
   ['/paddles/example/aabbccddee.webp', { kind: 'r2', key: 'paddles/example/aabbccddee.webp' }],
   ['/paddles/example/../../private.webp', { kind: 'static' }],
   ['/courts/bgc', { kind: 'court', slug: 'bgc' }],

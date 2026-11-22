@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Court } from '../types/court.ts'
 import type { Paddle, PaddleImageCandidate, PaddleInput } from '../types/paddle.ts'
+import type { Misspelling } from '../types/misspell.ts'
 
 export type CourtSummary = {
   slug: string
@@ -15,7 +16,7 @@ export type CourtSummary = {
   hasHours: boolean
 }
 
-export type Job = { id: string; kind: 'scrape' | 'upload' | 'delete' | 'paddle-upload'; status: string; lines: string[] }
+export type Job = { id: string; kind: 'scrape' | 'upload' | 'delete' | 'paddle-upload' | 'paddle-import' | 'misspell-upload'; status: string; lines: string[] }
 
 export type Issue = { level: 'error' | 'warn' | 'info'; code: string; msg: string }
 export type PageAudit = { path: string; url: string; scope: 'home' | 'list' | 'court'; issues: Issue[] }
@@ -49,6 +50,14 @@ export const api = {
   importPaddleImage: (id: string, imageUrl: string, pageUrl?: string) => call<Paddle>(`/paddles/${encodeURIComponent(id)}/images/import`, json('POST', { imageUrl, ...(pageUrl ? { pageUrl } : {}) })),
   uploadPaddleImage: (id: string, file: Blob) => call<Paddle>(`/paddles/${encodeURIComponent(id)}/image`, { method: 'POST', body: file, headers: imageHeaders(file) }),
   removePaddleImage: (id: string) => call<Paddle>(`/paddles/${encodeURIComponent(id)}/image`, json('DELETE', {})),
+  importBrandImage: (brand: string, imageUrl: string, pageUrl?: string, replaceCustom = false) => call<Paddle[]>(`/paddle-brands/${encodeURIComponent(brand)}/image/import${replaceCustom ? '?replaceCustom=1' : ''}`, json('POST', { imageUrl, ...(pageUrl ? { pageUrl } : {}) })),
+  uploadBrandImage: (brand: string, file: Blob, replaceCustom = false) => call<Paddle[]>(`/paddle-brands/${encodeURIComponent(brand)}/image${replaceCustom ? '?replaceCustom=1' : ''}`, { method: 'POST', body: file, headers: imageHeaders(file) }),
+  applyBrandImage: (brand: string, replaceCustom = false) => call<Paddle[]>(`/paddle-brands/${encodeURIComponent(brand)}/image${replaceCustom ? '?replaceCustom=1' : ''}`, json('PUT', {})),
+  removeBrandImage: (brand: string) => call<Paddle[]>(`/paddle-brands/${encodeURIComponent(brand)}/image`, json('DELETE', {})),
+  misspellings: () => call<Misspelling[]>('/misspell'),
+  createMisspelling: (entry: Misspelling) => call<Misspelling>('/misspell', json('POST', entry)),
+  updateMisspelling: (original: string, entry: Misspelling) => call<Misspelling>(`/misspell/${encodeURIComponent(original)}`, json('PUT', entry)),
+  deleteMisspelling: (misspelling: string) => call<{ deleted: string }>(`/misspell/${encodeURIComponent(misspelling)}`, json('DELETE', {})),
   courts: () => call<CourtSummary[]>('/courts'),
   court: (slug: string) => call<Court>(`/courts/${slug}`),
   patch: (slug: string, patch: Partial<Court>) => call<Court>(`/courts/${slug}`, json('PATCH', patch)),

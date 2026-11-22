@@ -5,6 +5,7 @@ import { afterEach, describe, expect, test } from 'vitest'
 import { CourtSearch } from '../src/components/CourtSearch.tsx'
 import { suggestCourts } from '../src/data/courts.ts'
 import type { CourtIndexItem } from '../src/types/court.ts'
+import type { Paddle } from '../src/types/paddle.ts'
 
 const item = (slug: string, name: string, city: string, thumbnail: string | null = `/courts/${slug}/a.webp`): CourtIndexItem => ({
   slug, name, city, province: 'Metro Manila', rating: 4, reviews: 10, coordinates: { lat: 14, lng: 121 }, thumbnail, address: null,
@@ -75,5 +76,40 @@ describe('CourtSearch', () => {
     renderSearch()
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'cebu' } })
     expect(screen.getByRole('option').querySelector('img')).toBeNull()
+  })
+})
+
+const paddles: Paddle[] = [
+  { id: 'omni', brand: 'Selkirk', model: 'OMNI Pickleball Paddle', originalPrice: 1, currency: 'PHP', exchangeRateToPhp: 1, pricePhp: 1, specs: '', productReference: '', sourceUrl: '', image: { file: 'aabbccddee.webp', src: '/paddles/brand-selkirk/aabbccddee.webp', sourceUrl: '' } },
+]
+const renderWithPaddles = () =>
+  render(
+    <MemoryRouter initialEntries={['/']}>
+      <Routes>
+        <Route path="*" element={<><CourtSearch courts={courts} paddles={paddles} /><Where /></>} />
+      </Routes>
+    </MemoryRouter>,
+  )
+
+describe('CourtSearch with paddles', () => {
+  test('lists courts then paddles under group labels', () => {
+    renderWithPaddles()
+    fireEvent.change(screen.getByRole('combobox', { name: 'Search pickleball courts and paddles' }), { target: { value: 'pickle' } })
+    const opts = screen.getAllByRole('option')
+    expect(opts.map((o) => o.getAttribute('data-group'))).toEqual(['Courts', null, 'Paddles'])
+    expect(opts[2].textContent).toContain('Selkirk')
+    expect(opts[2].querySelector('img')?.getAttribute('src')).toBe('/paddles/brand-selkirk/aabbccddee.webp')
+    fireEvent.click(opts[2])
+    expect(screen.getByTestId('where').textContent).toBe('/paddles?q=OMNI%20Pickleball%20Paddle')
+  })
+  test('Enter searches paddles when only paddles match, courts otherwise', () => {
+    renderWithPaddles()
+    const box = screen.getByRole('combobox')
+    fireEvent.change(box, { target: { value: 'selkirk' } })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    expect(screen.getByTestId('where').textContent).toBe('/paddles?q=selkirk')
+    fireEvent.change(box, { target: { value: 'cebu' } })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    expect(screen.getByTestId('where').textContent).toBe('/courts?q=cebu')
   })
 })

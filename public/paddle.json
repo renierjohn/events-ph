@@ -11,9 +11,10 @@
     "productReference": "Sypik Paddles Catalog",
     "sourceUrl": "https://sypik.com",
     "image": {
-      "file": "ec17e46dcb.webp",
-      "src": "/paddles/sypik-triton-5-pro-ultimate-sparkline-risepink-emberline-dreamviolet-chillmint-multiverse-gold/ec17e46dcb.webp",
-      "sourceUrl": ""
+      "file": "98f2781fd7.webp",
+      "src": "/paddles/brand-sypik/98f2781fd7.webp",
+      "sourceUrl": "https://dvshopcebu.com/cdn/shop/files/sypik-triton-5-pro-rise-pink-front.png?v=1778457007&width=1024",
+      "pageUrl": "https://dvshopcebu.com/products/sypik-triton-5-pro-16mm-hybrid-pickleball-paddle"
     }
   },
   {
@@ -26,7 +27,12 @@
     "pricePhp": 14141.7,
     "specs": "Face: Carbon T700; Core: PP Honeycomb; Weight: Pro range; Warranty: 6-month NFC; ITPF Compliant",
     "productReference": "Sypik Paddles Catalog",
-    "sourceUrl": "https://sypik.com"
+    "sourceUrl": "https://sypik.com",
+    "image": {
+      "file": "eeb389e171.webp",
+      "src": "/paddles/sypik-avatar-ultimate-pro-tour-nyro-naya-rava-green/eeb389e171.webp",
+      "sourceUrl": ""
+    }
   },
   {
     "id": "selkirk-omni-pickleball-paddle",
@@ -38,10 +44,16 @@
     "pricePhp": 18989.06,
     "specs": "Core: 16mm PureFoam ReactCore; Surface: InfiniGrit Multistrata T700 Carbon; Weight: 7.9-8.2 oz; Shapes: Widebody (15.95\"x8\") / Elongated (16.5\"x7.45\"); Adjustable MOI Weights",
     "productReference": "Selkirk OMNI Product Page",
-    "sourceUrl": "https://asia.selkirk.com"
+    "sourceUrl": "https://asia.selkirk.com",
+    "image": {
+      "file": "f3b1415744.webp",
+      "src": "/paddles/brand-selkirk/f3b1415744.webp",
+      "sourceUrl": "http://www.strideandstroke.com/cdn/shop/files/2_b63e6ced-63e7-4553-b081-2d7cdebca1ed.png?v=1786517389",
+      "pageUrl": "https://www.strideandstroke.com/products/selkirk-omni-pickleball-paddle-elongated"
+    }
   },
   {
-    "id": "selkirk-labs-project-boomstik-infinigrit",
+    "id": "labs-project-boomstik-infinigrit",
     "brand": "Selkirk",
     "model": "LABS Project Boomstik InfiniGrit",
     "originalPrice": 1052.8,
@@ -50,10 +62,16 @@
     "pricePhp": 16386.62,
     "specs": "Regular: RM1,316; Surface: InfiniGrit; Core: Boomstik EVA Power Ring; Shapes: Elongated / Widebody",
     "productReference": "Selkirk Asia Paddles",
-    "sourceUrl": "https://asia.selkirk.com"
+    "sourceUrl": "https://asia.selkirk.com",
+    "image": {
+      "file": "f3b1415744.webp",
+      "src": "/paddles/brand-selkirk/f3b1415744.webp",
+      "sourceUrl": "http://www.strideandstroke.com/cdn/shop/files/2_b63e6ced-63e7-4553-b081-2d7cdebca1ed.png?v=1786517389",
+      "pageUrl": "https://www.strideandstroke.com/products/selkirk-omni-pickleball-paddle-elongated"
+    }
   },
   {
-    "id": "selkirk-labs-project-boomstik-raw-carbon",
+    "id": "labs-project-boomstik-raw-carbon",
     "brand": "Selkirk",
     "model": "LABS Project Boomstik Raw Carbon",
     "originalPrice": 784,
@@ -62,10 +80,16 @@
     "pricePhp": 12202.8,
     "specs": "Regular: RM1,120; Surface: Raw Carbon; Thickness: 15mm; Shapes: Widebody / Elongated",
     "productReference": "Selkirk Asia Paddles",
-    "sourceUrl": "https://asia.selkirk.com"
+    "sourceUrl": "https://asia.selkirk.com",
+    "image": {
+      "file": "f3b1415744.webp",
+      "src": "/paddles/brand-selkirk/f3b1415744.webp",
+      "sourceUrl": "http://www.strideandstroke.com/cdn/shop/files/2_b63e6ced-63e7-4553-b081-2d7cdebca1ed.png?v=1786517389",
+      "pageUrl": "https://www.strideandstroke.com/products/selkirk-omni-pickleball-paddle-elongated"
+    }
   },
   {
-    "id": "selkirk-labs-project-008",
+    "id": "labs-project-008",
     "brand": "Selkirk",
     "model": "LABS Project 008",
     "originalPrice": 285,
@@ -74,10 +98,16 @@
     "pricePhp": 4435.97,
     "specs": "Regular: RM750; Shape: Invikta; Series: Selkirk LABS",
     "productReference": "Selkirk Asia Paddles",
-    "sourceUrl": "https://asia.selkirk.com"
+    "sourceUrl": "https://asia.selkirk.com",
+    "image": {
+      "file": "f3b1415744.webp",
+      "src": "/paddles/brand-selkirk/f3b1415744.webp",
+      "sourceUrl": "http://www.strideandstroke.com/cdn/shop/files/2_b63e6ced-63e7-4553-b081-2d7cdebca1ed.png?v=1786517389",
+      "pageUrl": "https://www.strideandstroke.com/products/selkirk-omni-pickleball-paddle-elongated"
+    }
   },
   {
-    "id": "selkirk-amped-pro-air",
+    "id": "amped-pro-air",
     "brand": "Selkirk",
     "model": "AMPED Pro Air",
     "originalPrice": 279,
@@ -86,10 +116,16 @@
     "pricePhp": 4342.58,
     "specs": "Regular: RM798; Series: AMPED Pro Air",
     "productReference": "Selkirk Asia Paddles",
-    "sourceUrl": "https://asia.selkirk.com"
+    "sourceUrl": "https://asia.selkirk.com",
+    "image": {
+      "file": "f3b1415744.webp",
+      "src": "/paddles/brand-selkirk/f3b1415744.webp",
+      "sourceUrl": "http://www.strideandstroke.com/cdn/shop/files/2_b63e6ced-63e7-4553-b081-2d7cdebca1ed.png?v=1786517389",
+      "pageUrl": "https://www.strideandstroke.com/products/selkirk-omni-pickleball-paddle-elongated"
+    }
   },
   {
-    "id": "selkirk-slk-era-power",
+    "id": "slk-era-power",
     "brand": "Selkirk",
     "model": "SLK ERA Power",
     "originalPrice": 523.9,
@@ -98,10 +134,16 @@
     "pricePhp": 8154.4,
     "specs": "Regular: RM806; Shapes: Widebody / Elongated; UPA-approved",
     "productReference": "Selkirk Asia Paddles",
-    "sourceUrl": "https://asia.selkirk.com"
+    "sourceUrl": "https://asia.selkirk.com",
+    "image": {
+      "file": "f3b1415744.webp",
+      "src": "/paddles/brand-selkirk/f3b1415744.webp",
+      "sourceUrl": "http://www.strideandstroke.com/cdn/shop/files/2_b63e6ced-63e7-4553-b081-2d7cdebca1ed.png?v=1786517389",
+      "pageUrl": "https://www.strideandstroke.com/products/selkirk-omni-pickleball-paddle-elongated"
+    }
   },
   {
-    "id": "selkirk-boomstik-st-with-sharktooth-groove-technology",
+    "id": "boomstik-st-with-sharktooth-groove-technology",
     "brand": "Selkirk",
     "model": "Boomstik ST with Sharktooth Groove Technology",
     "originalPrice": 1415,
@@ -110,10 +152,16 @@
     "pricePhp": 22024.19,
     "specs": "Technology: Sharktooth Groove; Series: Boomstik ST",
     "productReference": "Selkirk Asia Paddles",
-    "sourceUrl": "https://asia.selkirk.com"
+    "sourceUrl": "https://asia.selkirk.com",
+    "image": {
+      "file": "f3b1415744.webp",
+      "src": "/paddles/brand-selkirk/f3b1415744.webp",
+      "sourceUrl": "http://www.strideandstroke.com/cdn/shop/files/2_b63e6ced-63e7-4553-b081-2d7cdebca1ed.png?v=1786517389",
+      "pageUrl": "https://www.strideandstroke.com/products/selkirk-omni-pickleball-paddle-elongated"
+    }
   },
   {
-    "id": "selkirk-slk-valkyrie",
+    "id": "slk-valkyrie",
     "brand": "Selkirk",
     "model": "SLK Valkyrie",
     "originalPrice": 314,
@@ -122,10 +170,16 @@
     "pricePhp": 4887.35,
     "specs": "Shape: Widebody; Series: SLK",
     "productReference": "Selkirk Asia Paddles",
-    "sourceUrl": "https://asia.selkirk.com"
+    "sourceUrl": "https://asia.selkirk.com",
+    "image": {
+      "file": "f3b1415744.webp",
+      "src": "/paddles/brand-selkirk/f3b1415744.webp",
+      "sourceUrl": "http://www.strideandstroke.com/cdn/shop/files/2_b63e6ced-63e7-4553-b081-2d7cdebca1ed.png?v=1786517389",
+      "pageUrl": "https://www.strideandstroke.com/products/selkirk-omni-pickleball-paddle-elongated"
+    }
   },
   {
-    "id": "selkirk-labs-project-007",
+    "id": "labs-project-007",
     "brand": "Selkirk",
     "model": "LABS Project 007",
     "originalPrice": 520,
@@ -134,10 +188,16 @@
     "pricePhp": 8093.7,
     "specs": "Regular: RM1,332; Series: Selkirk LABS",
     "productReference": "Selkirk Asia Paddles",
-    "sourceUrl": "https://asia.selkirk.com"
+    "sourceUrl": "https://asia.selkirk.com",
+    "image": {
+      "file": "f3b1415744.webp",
+      "src": "/paddles/brand-selkirk/f3b1415744.webp",
+      "sourceUrl": "http://www.strideandstroke.com/cdn/shop/files/2_b63e6ced-63e7-4553-b081-2d7cdebca1ed.png?v=1786517389",
+      "pageUrl": "https://www.strideandstroke.com/products/selkirk-omni-pickleball-paddle-elongated"
+    }
   },
   {
-    "id": "selkirk-luxx-control-air-with-infinigrit",
+    "id": "luxx-control-air-with-infinigrit",
     "brand": "Selkirk",
     "model": "LUXX Control Air with InfiniGrit",
     "originalPrice": 1120,
@@ -146,10 +206,16 @@
     "pricePhp": 17432.58,
     "specs": "Surface: InfiniGrit; Style: Control; Series: LUXX Control Air",
     "productReference": "Selkirk Asia Paddles",
-    "sourceUrl": "https://asia.selkirk.com"
+    "sourceUrl": "https://asia.selkirk.com",
+    "image": {
+      "file": "f3b1415744.webp",
+      "src": "/paddles/brand-selkirk/f3b1415744.webp",
+      "sourceUrl": "http://www.strideandstroke.com/cdn/shop/files/2_b63e6ced-63e7-4553-b081-2d7cdebca1ed.png?v=1786517389",
+      "pageUrl": "https://www.strideandstroke.com/products/selkirk-omni-pickleball-paddle-elongated"
+    }
   },
   {
-    "id": "selkirk-slk-geo",
+    "id": "slk-geo",
     "brand": "Selkirk",
     "model": "SLK GEO",
     "originalPrice": 392,
@@ -158,10 +224,16 @@
     "pricePhp": 6101.4,
     "specs": "Series: SLK GEO",
     "productReference": "Selkirk Asia Paddles",
-    "sourceUrl": "https://asia.selkirk.com"
+    "sourceUrl": "https://asia.selkirk.com",
+    "image": {
+      "file": "f3b1415744.webp",
+      "src": "/paddles/brand-selkirk/f3b1415744.webp",
+      "sourceUrl": "http://www.strideandstroke.com/cdn/shop/files/2_b63e6ced-63e7-4553-b081-2d7cdebca1ed.png?v=1786517389",
+      "pageUrl": "https://www.strideandstroke.com/products/selkirk-omni-pickleball-paddle-elongated"
+    }
   },
   {
-    "id": "selkirk-slk-halo-control",
+    "id": "slk-halo-control",
     "brand": "Selkirk",
     "model": "SLK HALO Control",
     "originalPrice": 600,
@@ -170,10 +242,16 @@
     "pricePhp": 9338.88,
     "specs": "Style: Control; Series: SLK HALO",
     "productReference": "Selkirk Asia Paddles",
-    "sourceUrl": "https://asia.selkirk.com"
+    "sourceUrl": "https://asia.selkirk.com",
+    "image": {
+      "file": "f3b1415744.webp",
+      "src": "/paddles/brand-selkirk/f3b1415744.webp",
+      "sourceUrl": "http://www.strideandstroke.com/cdn/shop/files/2_b63e6ced-63e7-4553-b081-2d7cdebca1ed.png?v=1786517389",
+      "pageUrl": "https://www.strideandstroke.com/products/selkirk-omni-pickleball-paddle-elongated"
+    }
   },
   {
-    "id": "selkirk-slk-halo-power",
+    "id": "slk-halo-power",
     "brand": "Selkirk",
     "model": "SLK HALO Power",
     "originalPrice": 600,
@@ -182,10 +260,16 @@
     "pricePhp": 9338.88,
     "specs": "Style: Power; Series: SLK HALO",
     "productReference": "Selkirk Asia Paddles",
-    "sourceUrl": "https://asia.selkirk.com"
+    "sourceUrl": "https://asia.selkirk.com",
+    "image": {
+      "file": "f3b1415744.webp",
+      "src": "/paddles/brand-selkirk/f3b1415744.webp",
+      "sourceUrl": "http://www.strideandstroke.com/cdn/shop/files/2_b63e6ced-63e7-4553-b081-2d7cdebca1ed.png?v=1786517389",
+      "pageUrl": "https://www.strideandstroke.com/products/selkirk-omni-pickleball-paddle-elongated"
+    }
   },
   {
-    "id": "selkirk-slk-neo-fiberglass-14mm-widebody-bundle",
+    "id": "slk-neo-fiberglass-14mm-widebody-bundle",
     "brand": "Selkirk",
     "model": "SLK Neo Fiberglass 14mm Widebody Bundle",
     "originalPrice": 324,
@@ -194,10 +278,16 @@
     "pricePhp": 5043,
     "specs": "Surface: Fiberglass; Thickness: 14mm; Shape: Widebody",
     "productReference": "Selkirk Asia Paddles",
-    "sourceUrl": "https://asia.selkirk.com"
+    "sourceUrl": "https://asia.selkirk.com",
+    "image": {
+      "file": "f3b1415744.webp",
+      "src": "/paddles/brand-selkirk/f3b1415744.webp",
+      "sourceUrl": "http://www.strideandstroke.com/cdn/shop/files/2_b63e6ced-63e7-4553-b081-2d7cdebca1ed.png?v=1786517389",
+      "pageUrl": "https://www.strideandstroke.com/products/selkirk-omni-pickleball-paddle-elongated"
+    }
   },
   {
-    "id": "selkirk-slk-dauntless",
+    "id": "slk-dauntless",
     "brand": "Selkirk",
     "model": "SLK DAUNTLESS",
     "originalPrice": 706,
@@ -206,10 +296,16 @@
     "pricePhp": 10988.75,
     "specs": "Series: SLK Dauntless",
     "productReference": "Selkirk Asia Paddles",
-    "sourceUrl": "https://asia.selkirk.com"
+    "sourceUrl": "https://asia.selkirk.com",
+    "image": {
+      "file": "f3b1415744.webp",
+      "src": "/paddles/brand-selkirk/f3b1415744.webp",
+      "sourceUrl": "http://www.strideandstroke.com/cdn/shop/files/2_b63e6ced-63e7-4553-b081-2d7cdebca1ed.png?v=1786517389",
+      "pageUrl": "https://www.strideandstroke.com/products/selkirk-omni-pickleball-paddle-elongated"
+    }
   },
   {
-    "id": "selkirk-slk-neo-raw-carbon-16mm-widebody-bundle",
+    "id": "slk-neo-raw-carbon-16mm-widebody-bundle",
     "brand": "Selkirk",
     "model": "SLK Neo Raw Carbon 16mm Widebody Bundle",
     "originalPrice": 485,
@@ -218,10 +314,16 @@
     "pricePhp": 7548.93,
     "specs": "Surface: Raw Carbon; Thickness: 16mm; Shape: Widebody",
     "productReference": "Selkirk Asia Paddles",
-    "sourceUrl": "https://asia.selkirk.com"
+    "sourceUrl": "https://asia.selkirk.com",
+    "image": {
+      "file": "f3b1415744.webp",
+      "src": "/paddles/brand-selkirk/f3b1415744.webp",
+      "sourceUrl": "http://www.strideandstroke.com/cdn/shop/files/2_b63e6ced-63e7-4553-b081-2d7cdebca1ed.png?v=1786517389",
+      "pageUrl": "https://www.strideandstroke.com/products/selkirk-omni-pickleball-paddle-elongated"
+    }
   },
   {
-    "id": "selkirk-slk-fury-max",
+    "id": "slk-fury-max",
     "brand": "Selkirk",
     "model": "SLK Fury Max",
     "originalPrice": 242.4,
@@ -230,7 +332,13 @@
     "pricePhp": 3772.91,
     "specs": "Regular: RM404; Shape: Max; Series: SLK Fury",
     "productReference": "Selkirk Asia Paddles",
-    "sourceUrl": "https://asia.selkirk.com"
+    "sourceUrl": "https://asia.selkirk.com",
+    "image": {
+      "file": "f3b1415744.webp",
+      "src": "/paddles/brand-selkirk/f3b1415744.webp",
+      "sourceUrl": "http://www.strideandstroke.com/cdn/shop/files/2_b63e6ced-63e7-4553-b081-2d7cdebca1ed.png?v=1786517389",
+      "pageUrl": "https://www.strideandstroke.com/products/selkirk-omni-pickleball-paddle-elongated"
+    }
   },
   {
     "id": "slamopus-16mm-athena2-ath-xc-el2",
@@ -242,7 +350,12 @@
     "pricePhp": 6401.16,
     "specs": "Regular: $109.99; Thickness: 16mm",
     "productReference": "SlamOpus Catalog",
-    "sourceUrl": "https://slamopus.com"
+    "sourceUrl": "https://slamopus.com",
+    "image": {
+      "file": "600e5ee3ef.webp",
+      "src": "/paddles/brand-slamopus/600e5ee3ef.webp",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0919/2131/8171/files/6e6773ff0b88ce0e7070452331393d3e.png"
+    }
   },
   {
     "id": "slamopus-16mm-shadow-hlx-e93-edgeless",
@@ -254,7 +367,12 @@
     "pricePhp": 5120.8,
     "specs": "Regular: $109.00; Thickness: 16mm; Edgeless",
     "productReference": "SlamOpus Catalog",
-    "sourceUrl": "https://slamopus.com"
+    "sourceUrl": "https://slamopus.com",
+    "image": {
+      "file": "600e5ee3ef.webp",
+      "src": "/paddles/brand-slamopus/600e5ee3ef.webp",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0919/2131/8171/files/6e6773ff0b88ce0e7070452331393d3e.png"
+    }
   },
   {
     "id": "slamopus-apollon-1",
@@ -266,7 +384,12 @@
     "pricePhp": 3777.06,
     "specs": "Material: T700 carbon fabric face; Core: 16mm honeycomb; One-piece thermoformed; USAP Approved",
     "productReference": "SlamOpus Catalog",
-    "sourceUrl": "https://slamopus.com"
+    "sourceUrl": "https://slamopus.com",
+    "image": {
+      "file": "600e5ee3ef.webp",
+      "src": "/paddles/brand-slamopus/600e5ee3ef.webp",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0919/2131/8171/files/6e6773ff0b88ce0e7070452331393d3e.png"
+    }
   },
   {
     "id": "slamopus-core-3-16mm",
@@ -278,7 +401,12 @@
     "pricePhp": 6337.78,
     "specs": "Material: Carbon-grit textured face; Core: 16mm honeycomb; One-piece thermoformed",
     "productReference": "SlamOpus Catalog",
-    "sourceUrl": "https://slamopus.com"
+    "sourceUrl": "https://slamopus.com",
+    "image": {
+      "file": "600e5ee3ef.webp",
+      "src": "/paddles/brand-slamopus/600e5ee3ef.webp",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0919/2131/8171/files/6e6773ff0b88ce0e7070452331393d3e.png"
+    }
   },
   {
     "id": "slamopus-core-x-elongated-16mm",
@@ -290,7 +418,12 @@
     "pricePhp": 10819.04,
     "specs": "Material: T700 carbon fiber textured face; Core: 16mm modified core; One-piece thermoformed; USAP Approved",
     "productReference": "SlamOpus Catalog",
-    "sourceUrl": "https://slamopus.com"
+    "sourceUrl": "https://slamopus.com",
+    "image": {
+      "file": "600e5ee3ef.webp",
+      "src": "/paddles/brand-slamopus/600e5ee3ef.webp",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0919/2131/8171/files/6e6773ff0b88ce0e7070452331393d3e.png"
+    }
   },
   {
     "id": "vole-pronto-x-white-red-pink-orange-green-blue",
@@ -302,7 +435,13 @@
     "pricePhp": 7810.2,
     "specs": "Surface: 3-layer raw textured carbon fiber (CarbonX); Core: EVA + foam hybrid (CoreFlex); Sizes: 14mm / 16mm; Unibody Therafoam",
     "productReference": "Vole Pronto X Product Page",
-    "sourceUrl": "https://playvole.com"
+    "sourceUrl": "https://playvole.com",
+    "image": {
+      "file": "f167eb6e8d.webp",
+      "src": "/paddles/brand-vole/f167eb6e8d.webp",
+      "sourceUrl": "https://down-ph.img.susercontent.com/file/ph-11134207-820l5-mpu8vdjgzegyff",
+      "pageUrl": "https://shopee.ph/VOLE-PRONTO-X-PICKLEBALL-PADDLE-BLACK-16MM-i.1836505910.52012693887"
+    }
   },
   {
     "id": "vole-no-mas-x-bolt-galactic-sol-petrol-lunar",
@@ -314,7 +453,13 @@
     "pricePhp": 10498.95,
     "specs": "Surface: 4-Layer T700 Carbon Fiber (EnduraGrit); Core: EPP Foam Core; TPE Edge Ring; Honeycomb Handle",
     "productReference": "Vole No Mas X Product Page",
-    "sourceUrl": "https://playvole.com"
+    "sourceUrl": "https://playvole.com",
+    "image": {
+      "file": "f167eb6e8d.webp",
+      "src": "/paddles/brand-vole/f167eb6e8d.webp",
+      "sourceUrl": "https://down-ph.img.susercontent.com/file/ph-11134207-820l5-mpu8vdjgzegyff",
+      "pageUrl": "https://shopee.ph/VOLE-PRONTO-X-PICKLEBALL-PADDLE-BLACK-16MM-i.1836505910.52012693887"
+    }
   },
   {
     "id": "vole-flora-x-sunflower-sakura-rose-hydrangea-daisy",
@@ -326,7 +471,13 @@
     "pricePhp": 10883.06,
     "specs": "Pro Foam Paddle series",
     "productReference": "Vole Paddles Collection",
-    "sourceUrl": "https://playvole.com"
+    "sourceUrl": "https://playvole.com",
+    "image": {
+      "file": "f167eb6e8d.webp",
+      "src": "/paddles/brand-vole/f167eb6e8d.webp",
+      "sourceUrl": "https://down-ph.img.susercontent.com/file/ph-11134207-820l5-mpu8vdjgzegyff",
+      "pageUrl": "https://shopee.ph/VOLE-PRONTO-X-PICKLEBALL-PADDLE-BLACK-16MM-i.1836505910.52012693887"
+    }
   },
   {
     "id": "joola-perseus-pro-v-blaze-red-breeze-blue",
@@ -338,7 +489,13 @@
     "pricePhp": 12800.4,
     "specs": "Regular: $299.95; Thickness: 14mm / 16mm; Signature: Ben Johns / Simone Jardim; Elongated",
     "productReference": "JOOLA Pickleball Paddles",
-    "sourceUrl": "https://joola.com"
+    "sourceUrl": "https://joola.com",
+    "image": {
+      "file": "ec175e97f5.webp",
+      "src": "/paddles/brand-joola/ec175e97f5.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_600556_joo_perseus_pro_v_ben_johns_blaze_red_14mm_01.png?v=1775008623&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/joola-perseus-pro-v-ben-johns-pickleball-paddle"
+    }
   },
   {
     "id": "joola-kosmos-pro-v-surge-green",
@@ -350,7 +507,13 @@
     "pricePhp": 12800.4,
     "specs": "Regular: $299.95; Thickness: 14mm / 16mm; Signature: Federico Staksrud / Tyson McGuffin",
     "productReference": "JOOLA Pickleball Paddles",
-    "sourceUrl": "https://joola.com"
+    "sourceUrl": "https://joola.com",
+    "image": {
+      "file": "ec175e97f5.webp",
+      "src": "/paddles/brand-joola/ec175e97f5.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_600556_joo_perseus_pro_v_ben_johns_blaze_red_14mm_01.png?v=1775008623&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/joola-perseus-pro-v-ben-johns-pickleball-paddle"
+    }
   },
   {
     "id": "joola-scorpeus-pro-v-joola-yellow-club-green",
@@ -362,7 +525,13 @@
     "pricePhp": 12800.4,
     "specs": "Regular: $299.95; Thickness: 14mm / 16mm; Signature: Anna Bright / Collin Johns",
     "productReference": "JOOLA Pickleball Paddles",
-    "sourceUrl": "https://joola.com"
+    "sourceUrl": "https://joola.com",
+    "image": {
+      "file": "ec175e97f5.webp",
+      "src": "/paddles/brand-joola/ec175e97f5.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_600556_joo_perseus_pro_v_ben_johns_blaze_red_14mm_01.png?v=1775008623&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/joola-perseus-pro-v-ben-johns-pickleball-paddle"
+    }
   },
   {
     "id": "joola-hyperion-pro-v-bolt-blue",
@@ -374,7 +543,13 @@
     "pricePhp": 12800.4,
     "specs": "Regular: $299.95; Thickness: 14mm / 16mm",
     "productReference": "JOOLA Pickleball Paddles",
-    "sourceUrl": "https://joola.com"
+    "sourceUrl": "https://joola.com",
+    "image": {
+      "file": "ec175e97f5.webp",
+      "src": "/paddles/brand-joola/ec175e97f5.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_600556_joo_perseus_pro_v_ben_johns_blaze_red_14mm_01.png?v=1775008623&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/joola-perseus-pro-v-ben-johns-pickleball-paddle"
+    }
   },
   {
     "id": "joola-perseus-power-fx-daydream-mischief",
@@ -386,7 +561,13 @@
     "pricePhp": 11520.04,
     "specs": "Thickness: 16mm; Foam Paddle technology",
     "productReference": "JOOLA Pickleball Paddles",
-    "sourceUrl": "https://joola.com"
+    "sourceUrl": "https://joola.com",
+    "image": {
+      "file": "ec175e97f5.webp",
+      "src": "/paddles/brand-joola/ec175e97f5.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_600556_joo_perseus_pro_v_ben_johns_blaze_red_14mm_01.png?v=1775008623&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/joola-perseus-pro-v-ben-johns-pickleball-paddle"
+    }
   },
   {
     "id": "joola-perseus-pro-iv-16mm-tropical-red-pink-red-green",
@@ -398,7 +579,13 @@
     "pricePhp": 6398.6,
     "specs": "Regular: $249.95; Surface: Textured Carbon Fiber; Core: 16mm; Weight: 8.1 oz; Length: 16.5\"; Width: 7.5\"; UPA-A & USAP Certified",
     "productReference": "JOOLA Perseus Pro IV Product Page",
-    "sourceUrl": "https://joola.com"
+    "sourceUrl": "https://joola.com",
+    "image": {
+      "file": "ec175e97f5.webp",
+      "src": "/paddles/brand-joola/ec175e97f5.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_600556_joo_perseus_pro_v_ben_johns_blaze_red_14mm_01.png?v=1775008623&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/joola-perseus-pro-v-ben-johns-pickleball-paddle"
+    }
   },
   {
     "id": "joola-hyperion-pro-iv-16mm-tropical-blue-pink-blue-green-blue-yellow",
@@ -410,7 +597,13 @@
     "pricePhp": 6398.6,
     "specs": "Regular: $229.95; Core: 16mm; Pro IV Series",
     "productReference": "JOOLA Pickleball Paddles",
-    "sourceUrl": "https://joola.com"
+    "sourceUrl": "https://joola.com",
+    "image": {
+      "file": "ec175e97f5.webp",
+      "src": "/paddles/brand-joola/ec175e97f5.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_600556_joo_perseus_pro_v_ben_johns_blaze_red_14mm_01.png?v=1775008623&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/joola-perseus-pro-v-ben-johns-pickleball-paddle"
+    }
   },
   {
     "id": "joola-magnus-pro-iv-14mm-guava-rush",
@@ -422,7 +615,13 @@
     "pricePhp": 17921.84,
     "specs": "Core: 14mm; Signature: Tyson McGuffin; Pro IV Series",
     "productReference": "JOOLA Pickleball Paddles",
-    "sourceUrl": "https://joola.com"
+    "sourceUrl": "https://joola.com",
+    "image": {
+      "file": "ec175e97f5.webp",
+      "src": "/paddles/brand-joola/ec175e97f5.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_600556_joo_perseus_pro_v_ben_johns_blaze_red_14mm_01.png?v=1775008623&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/joola-perseus-pro-v-ben-johns-pickleball-paddle"
+    }
   },
   {
     "id": "joola-ben-johns-hyperion-pro-iv-14mm-guava-rush",
@@ -434,7 +633,13 @@
     "pricePhp": 17921.84,
     "specs": "Core: 14mm; Signature: Ben Johns; Pro IV Series",
     "productReference": "JOOLA Pickleball Paddles",
-    "sourceUrl": "https://joola.com"
+    "sourceUrl": "https://joola.com",
+    "image": {
+      "file": "ec175e97f5.webp",
+      "src": "/paddles/brand-joola/ec175e97f5.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_600556_joo_perseus_pro_v_ben_johns_blaze_red_14mm_01.png?v=1775008623&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/joola-perseus-pro-v-ben-johns-pickleball-paddle"
+    }
   },
   {
     "id": "joola-ben-johns-perseus-pro-iv-14mm-mellow-mango",
@@ -446,7 +651,13 @@
     "pricePhp": 17921.84,
     "specs": "Core: 14mm; Signature: Ben Johns; Pro IV Series",
     "productReference": "JOOLA Pickleball Paddles",
-    "sourceUrl": "https://joola.com"
+    "sourceUrl": "https://joola.com",
+    "image": {
+      "file": "ec175e97f5.webp",
+      "src": "/paddles/brand-joola/ec175e97f5.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_600556_joo_perseus_pro_v_ben_johns_blaze_red_14mm_01.png?v=1775008623&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/joola-perseus-pro-v-ben-johns-pickleball-paddle"
+    }
   },
   {
     "id": "arronax-thunder-10-gen-2",
@@ -458,7 +669,13 @@
     "pricePhp": 12162.78,
     "specs": "Level: Pro; Series: Thunder 10 Gen 2",
     "productReference": "Arronax Pro Collection",
-    "sourceUrl": "https://arronaxsport.com"
+    "sourceUrl": "https://arronaxsport.com",
+    "image": {
+      "file": "4183bffeed.webp",
+      "src": "/paddles/brand-arronax/4183bffeed.webp",
+      "sourceUrl": "https://www.arronaxsport.com/cdn/shop/files/1_74f1f201-9b4e-4ca2-96da-3e2c2e36eefc.jpg?v=1789719081&width=1080",
+      "pageUrl": "https://www.arronaxsport.com/products/arronax-thunder-10"
+    }
   },
   {
     "id": "arronax-kvl005-starry-series",
@@ -470,7 +687,13 @@
     "pricePhp": 17156.18,
     "specs": "Level: Pro; Starry Series",
     "productReference": "Arronax Pro Collection",
-    "sourceUrl": "https://arronaxsport.com"
+    "sourceUrl": "https://arronaxsport.com",
+    "image": {
+      "file": "4183bffeed.webp",
+      "src": "/paddles/brand-arronax/4183bffeed.webp",
+      "sourceUrl": "https://www.arronaxsport.com/cdn/shop/files/1_74f1f201-9b4e-4ca2-96da-3e2c2e36eefc.jpg?v=1789719081&width=1080",
+      "pageUrl": "https://www.arronaxsport.com/products/arronax-thunder-10"
+    }
   },
   {
     "id": "arronax-thunder-10",
@@ -482,7 +705,13 @@
     "pricePhp": 10626.35,
     "specs": "Level: Pro; Starting at $165.99",
     "productReference": "Arronax Pro Collection",
-    "sourceUrl": "https://arronaxsport.com"
+    "sourceUrl": "https://arronaxsport.com",
+    "image": {
+      "file": "4183bffeed.webp",
+      "src": "/paddles/brand-arronax/4183bffeed.webp",
+      "sourceUrl": "https://www.arronaxsport.com/cdn/shop/files/1_74f1f201-9b4e-4ca2-96da-3e2c2e36eefc.jpg?v=1789719081&width=1080",
+      "pageUrl": "https://www.arronaxsport.com/products/arronax-thunder-10"
+    }
   },
   {
     "id": "arronax-kvl005",
@@ -494,7 +723,13 @@
     "pricePhp": 16003.86,
     "specs": "Level: Pro; Kevlar series",
     "productReference": "Arronax Pro Collection",
-    "sourceUrl": "https://arronaxsport.com"
+    "sourceUrl": "https://arronaxsport.com",
+    "image": {
+      "file": "4183bffeed.webp",
+      "src": "/paddles/brand-arronax/4183bffeed.webp",
+      "sourceUrl": "https://www.arronaxsport.com/cdn/shop/files/1_74f1f201-9b4e-4ca2-96da-3e2c2e36eefc.jpg?v=1789719081&width=1080",
+      "pageUrl": "https://www.arronaxsport.com/products/arronax-thunder-10"
+    }
   },
   {
     "id": "arronax-kvl004-upgraded",
@@ -506,7 +741,13 @@
     "pricePhp": 15811.81,
     "specs": "Level: Pro; Kevlar series",
     "productReference": "Arronax Pro Collection",
-    "sourceUrl": "https://arronaxsport.com"
+    "sourceUrl": "https://arronaxsport.com",
+    "image": {
+      "file": "4183bffeed.webp",
+      "src": "/paddles/brand-arronax/4183bffeed.webp",
+      "sourceUrl": "https://www.arronaxsport.com/cdn/shop/files/1_74f1f201-9b4e-4ca2-96da-3e2c2e36eefc.jpg?v=1789719081&width=1080",
+      "pageUrl": "https://www.arronaxsport.com/products/arronax-thunder-10"
+    }
   },
   {
     "id": "arronax-boost-1-luminous-series",
@@ -518,7 +759,13 @@
     "pricePhp": 10434.29,
     "specs": "Level: Pro; Luminous Series",
     "productReference": "Arronax Pro Collection",
-    "sourceUrl": "https://arronaxsport.com"
+    "sourceUrl": "https://arronaxsport.com",
+    "image": {
+      "file": "4183bffeed.webp",
+      "src": "/paddles/brand-arronax/4183bffeed.webp",
+      "sourceUrl": "https://www.arronaxsport.com/cdn/shop/files/1_74f1f201-9b4e-4ca2-96da-3e2c2e36eefc.jpg?v=1789719081&width=1080",
+      "pageUrl": "https://www.arronaxsport.com/products/arronax-thunder-10"
+    }
   },
   {
     "id": "arronax-dettforec-f1",
@@ -530,7 +777,13 @@
     "pricePhp": 25606.56,
     "specs": "Level: Pro; Flagship model",
     "productReference": "Arronax Pro Collection",
-    "sourceUrl": "https://arronaxsport.com"
+    "sourceUrl": "https://arronaxsport.com",
+    "image": {
+      "file": "4183bffeed.webp",
+      "src": "/paddles/brand-arronax/4183bffeed.webp",
+      "sourceUrl": "https://www.arronaxsport.com/cdn/shop/files/1_74f1f201-9b4e-4ca2-96da-3e2c2e36eefc.jpg?v=1789719081&width=1080",
+      "pageUrl": "https://www.arronaxsport.com/products/arronax-thunder-10"
+    }
   },
   {
     "id": "arronax-kvl004",
@@ -542,7 +795,13 @@
     "pricePhp": 15107.61,
     "specs": "Level: Pro; Kevlar series",
     "productReference": "Arronax Pro Collection",
-    "sourceUrl": "https://arronaxsport.com"
+    "sourceUrl": "https://arronaxsport.com",
+    "image": {
+      "file": "4183bffeed.webp",
+      "src": "/paddles/brand-arronax/4183bffeed.webp",
+      "sourceUrl": "https://www.arronaxsport.com/cdn/shop/files/1_74f1f201-9b4e-4ca2-96da-3e2c2e36eefc.jpg?v=1789719081&width=1080",
+      "pageUrl": "https://www.arronaxsport.com/products/arronax-thunder-10"
+    }
   },
   {
     "id": "arronax-lightning-l1",
@@ -554,7 +813,13 @@
     "pricePhp": 16964.13,
     "specs": "Level: Pro; Standard & Gradient editions",
     "productReference": "Arronax Pro Collection",
-    "sourceUrl": "https://arronaxsport.com"
+    "sourceUrl": "https://arronaxsport.com",
+    "image": {
+      "file": "4183bffeed.webp",
+      "src": "/paddles/brand-arronax/4183bffeed.webp",
+      "sourceUrl": "https://www.arronaxsport.com/cdn/shop/files/1_74f1f201-9b4e-4ca2-96da-3e2c2e36eefc.jpg?v=1789719081&width=1080",
+      "pageUrl": "https://www.arronaxsport.com/products/arronax-thunder-10"
+    }
   },
   {
     "id": "arronax-kvl003",
@@ -566,10 +831,16 @@
     "pricePhp": 12162.78,
     "specs": "Level: Pro; Kevlar series",
     "productReference": "Arronax Pro Collection",
-    "sourceUrl": "https://arronaxsport.com"
+    "sourceUrl": "https://arronaxsport.com",
+    "image": {
+      "file": "4183bffeed.webp",
+      "src": "/paddles/brand-arronax/4183bffeed.webp",
+      "sourceUrl": "https://www.arronaxsport.com/cdn/shop/files/1_74f1f201-9b4e-4ca2-96da-3e2c2e36eefc.jpg?v=1789719081&width=1080",
+      "pageUrl": "https://www.arronaxsport.com/products/arronax-thunder-10"
+    }
   },
   {
-    "id": "kamito-vot-pickleball-kamito-alpha-x-her-power",
+    "id": "vot-pickleball-kamito-alpha-x-her-power",
     "brand": "Kamito",
     "model": "Vợt Pickleball Kamito Alpha-X Her Power",
     "originalPrice": 5200000,
@@ -578,10 +849,16 @@
     "pricePhp": 12901.2,
     "specs": "Colors: Hồng / Tím / Xanh; Series: Alpha-X Her Power",
     "productReference": "Kamito Pickleball Collection",
-    "sourceUrl": "https://kamito.vn"
+    "sourceUrl": "https://kamito.vn",
+    "image": {
+      "file": "5b8fdd065f.webp",
+      "src": "/paddles/brand-kamito/5b8fdd065f.webp",
+      "sourceUrl": "https://down-ph.img.susercontent.com/file/ph-11134207-820l5-mqnb3kzhqknj84",
+      "pageUrl": "https://shopee.ph/The-Kamito-Alpha-X-pickleball-paddle-racket-is-certified-by-USAPA-with-edge-electroplating-and-made-i.1801251727.58113597992"
+    }
   },
   {
-    "id": "kamito-vot-pickleball-kamito-alpha-x-3-sao-16mm",
+    "id": "vot-pickleball-kamito-alpha-x-3-sao-16mm",
     "brand": "Kamito",
     "model": "Vợt Pickleball Kamito Alpha-X (3 sao 16mm)",
     "originalPrice": 5200000,
@@ -590,10 +867,16 @@
     "pricePhp": 12901.2,
     "specs": "Thickness: 16mm; 3-star Pro Edition",
     "productReference": "Kamito Pickleball Collection",
-    "sourceUrl": "https://kamito.vn"
+    "sourceUrl": "https://kamito.vn",
+    "image": {
+      "file": "5b8fdd065f.webp",
+      "src": "/paddles/brand-kamito/5b8fdd065f.webp",
+      "sourceUrl": "https://down-ph.img.susercontent.com/file/ph-11134207-820l5-mqnb3kzhqknj84",
+      "pageUrl": "https://shopee.ph/The-Kamito-Alpha-X-pickleball-paddle-racket-is-certified-by-USAPA-with-edge-electroplating-and-made-i.1801251727.58113597992"
+    }
   },
   {
-    "id": "kamito-vot-pickleball-kamito-dominus-14mm",
+    "id": "vot-pickleball-kamito-dominus-14mm",
     "brand": "Kamito",
     "model": "Vợt Pickleball Kamito Dominus (14mm)",
     "originalPrice": 5200000,
@@ -602,10 +885,16 @@
     "pricePhp": 12901.2,
     "specs": "Thickness: 14mm; Series: Dominus",
     "productReference": "Kamito Pickleball Collection",
-    "sourceUrl": "https://kamito.vn"
+    "sourceUrl": "https://kamito.vn",
+    "image": {
+      "file": "5b8fdd065f.webp",
+      "src": "/paddles/brand-kamito/5b8fdd065f.webp",
+      "sourceUrl": "https://down-ph.img.susercontent.com/file/ph-11134207-820l5-mqnb3kzhqknj84",
+      "pageUrl": "https://shopee.ph/The-Kamito-Alpha-X-pickleball-paddle-racket-is-certified-by-USAPA-with-edge-electroplating-and-made-i.1801251727.58113597992"
+    }
   },
   {
-    "id": "kamito-vot-pickleball-kamito-dominus-16mm",
+    "id": "vot-pickleball-kamito-dominus-16mm",
     "brand": "Kamito",
     "model": "Vợt Pickleball Kamito Dominus (16mm)",
     "originalPrice": 5200000,
@@ -614,10 +903,16 @@
     "pricePhp": 12901.2,
     "specs": "Thickness: 16mm; Series: Dominus",
     "productReference": "Kamito Pickleball Collection",
-    "sourceUrl": "https://kamito.vn"
+    "sourceUrl": "https://kamito.vn",
+    "image": {
+      "file": "5b8fdd065f.webp",
+      "src": "/paddles/brand-kamito/5b8fdd065f.webp",
+      "sourceUrl": "https://down-ph.img.susercontent.com/file/ph-11134207-820l5-mqnb3kzhqknj84",
+      "pageUrl": "https://shopee.ph/The-Kamito-Alpha-X-pickleball-paddle-racket-is-certified-by-USAPA-with-edge-electroplating-and-made-i.1801251727.58113597992"
+    }
   },
   {
-    "id": "kamito-vot-pickleball-kamito-alpha-x-14mm",
+    "id": "vot-pickleball-kamito-alpha-x-14mm",
     "brand": "Kamito",
     "model": "Vợt Pickleball Kamito Alpha-X (14mm)",
     "originalPrice": 5200000,
@@ -626,10 +921,16 @@
     "pricePhp": 12901.2,
     "specs": "Thickness: 14mm; Series: Alpha-X",
     "productReference": "Kamito Pickleball Collection",
-    "sourceUrl": "https://kamito.vn"
+    "sourceUrl": "https://kamito.vn",
+    "image": {
+      "file": "5b8fdd065f.webp",
+      "src": "/paddles/brand-kamito/5b8fdd065f.webp",
+      "sourceUrl": "https://down-ph.img.susercontent.com/file/ph-11134207-820l5-mqnb3kzhqknj84",
+      "pageUrl": "https://shopee.ph/The-Kamito-Alpha-X-pickleball-paddle-racket-is-certified-by-USAPA-with-edge-electroplating-and-made-i.1801251727.58113597992"
+    }
   },
   {
-    "id": "kamito-vot-pickleball-kamito-genesis-wide-body-16mm",
+    "id": "vot-pickleball-kamito-genesis-wide-body-16mm",
     "brand": "Kamito",
     "model": "Vợt Pickleball Kamito Genesis Wide Body (16mm)",
     "originalPrice": 2550000,
@@ -638,10 +939,16 @@
     "pricePhp": 6326.55,
     "specs": "Regular: 4,800,000 VND; Thickness: 16mm; Shape: Wide Body",
     "productReference": "Kamito Pickleball Collection",
-    "sourceUrl": "https://kamito.vn"
+    "sourceUrl": "https://kamito.vn",
+    "image": {
+      "file": "5b8fdd065f.webp",
+      "src": "/paddles/brand-kamito/5b8fdd065f.webp",
+      "sourceUrl": "https://down-ph.img.susercontent.com/file/ph-11134207-820l5-mqnb3kzhqknj84",
+      "pageUrl": "https://shopee.ph/The-Kamito-Alpha-X-pickleball-paddle-racket-is-certified-by-USAPA-with-edge-electroplating-and-made-i.1801251727.58113597992"
+    }
   },
   {
-    "id": "kamito-vot-pickleball-kamito-genesis-16mm",
+    "id": "vot-pickleball-kamito-genesis-16mm",
     "brand": "Kamito",
     "model": "Vợt Pickleball Kamito Genesis (16mm)",
     "originalPrice": 2399000,
@@ -650,10 +957,16 @@
     "pricePhp": 5951.92,
     "specs": "Regular: 4,800,000 VND; Thickness: 16mm",
     "productReference": "Kamito Pickleball Collection",
-    "sourceUrl": "https://kamito.vn"
+    "sourceUrl": "https://kamito.vn",
+    "image": {
+      "file": "5b8fdd065f.webp",
+      "src": "/paddles/brand-kamito/5b8fdd065f.webp",
+      "sourceUrl": "https://down-ph.img.susercontent.com/file/ph-11134207-820l5-mqnb3kzhqknj84",
+      "pageUrl": "https://shopee.ph/The-Kamito-Alpha-X-pickleball-paddle-racket-is-certified-by-USAPA-with-edge-electroplating-and-made-i.1801251727.58113597992"
+    }
   },
   {
-    "id": "kamito-vot-pickleball-kamito-genesis-14mm",
+    "id": "vot-pickleball-kamito-genesis-14mm",
     "brand": "Kamito",
     "model": "Vợt Pickleball Kamito Genesis (14mm)",
     "originalPrice": 1699000,
@@ -662,10 +975,16 @@
     "pricePhp": 4215.22,
     "specs": "Regular: 4,800,000 VND; Thickness: 14mm",
     "productReference": "Kamito Pickleball Collection",
-    "sourceUrl": "https://kamito.vn"
+    "sourceUrl": "https://kamito.vn",
+    "image": {
+      "file": "5b8fdd065f.webp",
+      "src": "/paddles/brand-kamito/5b8fdd065f.webp",
+      "sourceUrl": "https://down-ph.img.susercontent.com/file/ph-11134207-820l5-mqnb3kzhqknj84",
+      "pageUrl": "https://shopee.ph/The-Kamito-Alpha-X-pickleball-paddle-racket-is-certified-by-USAPA-with-edge-electroplating-and-made-i.1801251727.58113597992"
+    }
   },
   {
-    "id": "kamito-vot-pickleball-kamito-gamma-14mm",
+    "id": "vot-pickleball-kamito-gamma-14mm",
     "brand": "Kamito",
     "model": "Vợt Pickleball Kamito Gamma (14mm)",
     "originalPrice": 1399000,
@@ -674,10 +993,16 @@
     "pricePhp": 3470.92,
     "specs": "Regular: 4,500,000 VND; Thickness: 14mm",
     "productReference": "Kamito Pickleball Collection",
-    "sourceUrl": "https://kamito.vn"
+    "sourceUrl": "https://kamito.vn",
+    "image": {
+      "file": "5b8fdd065f.webp",
+      "src": "/paddles/brand-kamito/5b8fdd065f.webp",
+      "sourceUrl": "https://down-ph.img.susercontent.com/file/ph-11134207-820l5-mqnb3kzhqknj84",
+      "pageUrl": "https://shopee.ph/The-Kamito-Alpha-X-pickleball-paddle-racket-is-certified-by-USAPA-with-edge-electroplating-and-made-i.1801251727.58113597992"
+    }
   },
   {
-    "id": "kamito-vot-pickleball-kamito-gamma-ii-16mm",
+    "id": "vot-pickleball-kamito-gamma-ii-16mm",
     "brand": "Kamito",
     "model": "Vợt Pickleball Kamito Gamma II (16mm)",
     "originalPrice": 2199000,
@@ -686,10 +1011,16 @@
     "pricePhp": 5455.72,
     "specs": "Regular: 4,500,000 VND; Thickness: 16mm",
     "productReference": "Kamito Pickleball Collection",
-    "sourceUrl": "https://kamito.vn"
+    "sourceUrl": "https://kamito.vn",
+    "image": {
+      "file": "5b8fdd065f.webp",
+      "src": "/paddles/brand-kamito/5b8fdd065f.webp",
+      "sourceUrl": "https://down-ph.img.susercontent.com/file/ph-11134207-820l5-mqnb3kzhqknj84",
+      "pageUrl": "https://shopee.ph/The-Kamito-Alpha-X-pickleball-paddle-racket-is-certified-by-USAPA-with-edge-electroplating-and-made-i.1801251727.58113597992"
+    }
   },
   {
-    "id": "kamito-vot-pickleball-kamito-alpha-16mm",
+    "id": "vot-pickleball-kamito-alpha-16mm",
     "brand": "Kamito",
     "model": "Vợt Pickleball Kamito Alpha (16mm)",
     "originalPrice": 2300000,
@@ -698,10 +1029,16 @@
     "pricePhp": 5706.3,
     "specs": "Regular: 4,200,000 VND; Thickness: 16mm",
     "productReference": "Kamito Alpha Product Page",
-    "sourceUrl": "https://kamito.vn"
+    "sourceUrl": "https://kamito.vn",
+    "image": {
+      "file": "5b8fdd065f.webp",
+      "src": "/paddles/brand-kamito/5b8fdd065f.webp",
+      "sourceUrl": "https://down-ph.img.susercontent.com/file/ph-11134207-820l5-mqnb3kzhqknj84",
+      "pageUrl": "https://shopee.ph/The-Kamito-Alpha-X-pickleball-paddle-racket-is-certified-by-USAPA-with-edge-electroplating-and-made-i.1801251727.58113597992"
+    }
   },
   {
-    "id": "kamito-vot-pickleball-kamito-alpha-2-14mm",
+    "id": "vot-pickleball-kamito-alpha-2-14mm",
     "brand": "Kamito",
     "model": "Vợt Pickleball Kamito Alpha 2 (14mm)",
     "originalPrice": 1699000,
@@ -710,10 +1047,16 @@
     "pricePhp": 4215.22,
     "specs": "Regular: 4,200,000 VND; Thickness: 14mm",
     "productReference": "Kamito Pickleball Collection",
-    "sourceUrl": "https://kamito.vn"
+    "sourceUrl": "https://kamito.vn",
+    "image": {
+      "file": "5b8fdd065f.webp",
+      "src": "/paddles/brand-kamito/5b8fdd065f.webp",
+      "sourceUrl": "https://down-ph.img.susercontent.com/file/ph-11134207-820l5-mqnb3kzhqknj84",
+      "pageUrl": "https://shopee.ph/The-Kamito-Alpha-X-pickleball-paddle-racket-is-certified-by-USAPA-with-edge-electroplating-and-made-i.1801251727.58113597992"
+    }
   },
   {
-    "id": "kamito-vot-pickleball-kamito-alpha-2-16mm",
+    "id": "vot-pickleball-kamito-alpha-2-16mm",
     "brand": "Kamito",
     "model": "Vợt Pickleball Kamito Alpha 2 (16mm)",
     "originalPrice": 2700000,
@@ -722,10 +1065,16 @@
     "pricePhp": 6698.7,
     "specs": "Regular: 4,200,000 VND; Thickness: 16mm",
     "productReference": "Kamito Pickleball Collection",
-    "sourceUrl": "https://kamito.vn"
+    "sourceUrl": "https://kamito.vn",
+    "image": {
+      "file": "5b8fdd065f.webp",
+      "src": "/paddles/brand-kamito/5b8fdd065f.webp",
+      "sourceUrl": "https://down-ph.img.susercontent.com/file/ph-11134207-820l5-mqnb3kzhqknj84",
+      "pageUrl": "https://shopee.ph/The-Kamito-Alpha-X-pickleball-paddle-racket-is-certified-by-USAPA-with-edge-electroplating-and-made-i.1801251727.58113597992"
+    }
   },
   {
-    "id": "kamito-vot-pickleball-kamito-rx1",
+    "id": "vot-pickleball-kamito-rx1",
     "brand": "Kamito",
     "model": "Vợt Pickleball Kamito RX1",
     "originalPrice": 2800000,
@@ -734,10 +1083,16 @@
     "pricePhp": 6946.8,
     "specs": "Series: Kamito RX1",
     "productReference": "Kamito Pickleball Collection",
-    "sourceUrl": "https://kamito.vn"
+    "sourceUrl": "https://kamito.vn",
+    "image": {
+      "file": "5b8fdd065f.webp",
+      "src": "/paddles/brand-kamito/5b8fdd065f.webp",
+      "sourceUrl": "https://down-ph.img.susercontent.com/file/ph-11134207-820l5-mqnb3kzhqknj84",
+      "pageUrl": "https://shopee.ph/The-Kamito-Alpha-X-pickleball-paddle-racket-is-certified-by-USAPA-with-edge-electroplating-and-made-i.1801251727.58113597992"
+    }
   },
   {
-    "id": "kamito-vot-pickleball-kamito-tiamo",
+    "id": "vot-pickleball-kamito-tiamo",
     "brand": "Kamito",
     "model": "Vợt Pickleball Kamito Tiamo",
     "originalPrice": 999000,
@@ -746,10 +1101,16 @@
     "pricePhp": 2478.52,
     "specs": "Regular: 2,400,000 VND; Entry/Recreational series",
     "productReference": "Kamito Pickleball Collection",
-    "sourceUrl": "https://kamito.vn"
+    "sourceUrl": "https://kamito.vn",
+    "image": {
+      "file": "5b8fdd065f.webp",
+      "src": "/paddles/brand-kamito/5b8fdd065f.webp",
+      "sourceUrl": "https://down-ph.img.susercontent.com/file/ph-11134207-820l5-mqnb3kzhqknj84",
+      "pageUrl": "https://shopee.ph/The-Kamito-Alpha-X-pickleball-paddle-racket-is-certified-by-USAPA-with-edge-electroplating-and-made-i.1801251727.58113597992"
+    }
   },
   {
-    "id": "kamito-vot-pickleball-kamito-radiant",
+    "id": "vot-pickleball-kamito-radiant",
     "brand": "Kamito",
     "model": "Vợt Pickleball Kamito Radiant",
     "originalPrice": 459000,
@@ -758,10 +1119,16 @@
     "pricePhp": 1138.78,
     "specs": "Regular: 990,000 VND; Length: 16.5\"; Width: 7.5\"; Handle: 5.5\"; Grip: 4\"",
     "productReference": "Kamito Radiant Product Page",
-    "sourceUrl": "https://kamito.vn"
+    "sourceUrl": "https://kamito.vn",
+    "image": {
+      "file": "5b8fdd065f.webp",
+      "src": "/paddles/brand-kamito/5b8fdd065f.webp",
+      "sourceUrl": "https://down-ph.img.susercontent.com/file/ph-11134207-820l5-mqnb3kzhqknj84",
+      "pageUrl": "https://shopee.ph/The-Kamito-Alpha-X-pickleball-paddle-racket-is-certified-by-USAPA-with-edge-electroplating-and-made-i.1801251727.58113597992"
+    }
   },
   {
-    "id": "franklin-sports-c45-megan-fudge-paddle-series",
+    "id": "c45-megan-fudge-paddle-series",
     "brand": "Franklin Sports",
     "model": "C45 Megan Fudge Paddle Series",
     "originalPrice": 229.99,
@@ -770,10 +1137,16 @@
     "pricePhp": 14723.5,
     "specs": "45-degree T700 Carbon Fiber; PowerFlex Core; Double Thermoformed; USAP/UPA Approved",
     "productReference": "Franklin Sports Paddles",
-    "sourceUrl": "https://franklinsports.com"
+    "sourceUrl": "https://franklinsports.com",
+    "image": {
+      "file": "9d56230cdd.webp",
+      "src": "/paddles/brand-franklin-sports/9d56230cdd.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_59220_fkn_c45_hybrid_paddle_blue_14mm_07.png?v=1774926588&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/franklin-c45-carbon-fiber-hybrid-pickleball-paddle"
+    }
   },
   {
-    "id": "franklin-sports-red-white-blue-c45-paddle-16mm-dynasty",
+    "id": "red-white-blue-c45-paddle-16mm-dynasty",
     "brand": "Franklin Sports",
     "model": "Red White & Blue C45 Paddle - 16mm - Dynasty",
     "originalPrice": 229.99,
@@ -782,10 +1155,16 @@
     "pricePhp": 14723.5,
     "specs": "Core: 16mm PowerFlex; Shape: Dynasty (Elongated); 45-degree T700 Carbon",
     "productReference": "Franklin Sports Paddles",
-    "sourceUrl": "https://franklinsports.com"
+    "sourceUrl": "https://franklinsports.com",
+    "image": {
+      "file": "9d56230cdd.webp",
+      "src": "/paddles/brand-franklin-sports/9d56230cdd.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_59220_fkn_c45_hybrid_paddle_blue_14mm_07.png?v=1774926588&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/franklin-c45-carbon-fiber-hybrid-pickleball-paddle"
+    }
   },
   {
-    "id": "franklin-sports-anna-leigh-waters-signature-c45-paddle-series",
+    "id": "anna-leigh-waters-signature-c45-paddle-series",
     "brand": "Franklin Sports",
     "model": "Anna Leigh Waters Signature C45 Paddle Series",
     "originalPrice": 229.99,
@@ -794,10 +1173,16 @@
     "pricePhp": 14723.5,
     "specs": "45-degree T700 Carbon Fiber; PowerFlex Core (12.7mm / 14mm / 16mm); USAP/UPA Approved",
     "productReference": "Franklin Sports Paddles",
-    "sourceUrl": "https://franklinsports.com"
+    "sourceUrl": "https://franklinsports.com",
+    "image": {
+      "file": "9d56230cdd.webp",
+      "src": "/paddles/brand-franklin-sports/9d56230cdd.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_59220_fkn_c45_hybrid_paddle_blue_14mm_07.png?v=1774926588&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/franklin-c45-carbon-fiber-hybrid-pickleball-paddle"
+    }
   },
   {
-    "id": "franklin-sports-c45-hayden-paddle-series",
+    "id": "c45-hayden-paddle-series",
     "brand": "Franklin Sports",
     "model": "C45 Hayden Paddle Series",
     "originalPrice": 229.99,
@@ -806,10 +1191,16 @@
     "pricePhp": 14723.5,
     "specs": "45-degree T700 Carbon Fiber; Double Thermoformed; PowerFlex Core",
     "productReference": "Franklin Sports Paddles",
-    "sourceUrl": "https://franklinsports.com"
+    "sourceUrl": "https://franklinsports.com",
+    "image": {
+      "file": "9d56230cdd.webp",
+      "src": "/paddles/brand-franklin-sports/9d56230cdd.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_59220_fkn_c45_hybrid_paddle_blue_14mm_07.png?v=1774926588&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/franklin-c45-carbon-fiber-hybrid-pickleball-paddle"
+    }
   },
   {
-    "id": "franklin-sports-parris-todd-c45-series-13-25mm",
+    "id": "parris-todd-c45-series-13-25mm",
     "brand": "Franklin Sports",
     "model": "Parris Todd C45 Series - 13.25MM",
     "originalPrice": 229.99,
@@ -818,10 +1209,16 @@
     "pricePhp": 14723.5,
     "specs": "Core: 13.25mm PowerFlex; 45-degree T700 Carbon Fiber",
     "productReference": "Franklin Sports Paddles",
-    "sourceUrl": "https://franklinsports.com"
+    "sourceUrl": "https://franklinsports.com",
+    "image": {
+      "file": "9d56230cdd.webp",
+      "src": "/paddles/brand-franklin-sports/9d56230cdd.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_59220_fkn_c45_hybrid_paddle_blue_14mm_07.png?v=1774926588&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/franklin-c45-carbon-fiber-hybrid-pickleball-paddle"
+    }
   },
   {
-    "id": "franklin-sports-c45-carbon-fiber-paddle-series",
+    "id": "c45-carbon-fiber-paddle-series",
     "brand": "Franklin Sports",
     "model": "C45 Carbon Fiber Paddle Series",
     "originalPrice": 229.99,
@@ -830,10 +1227,16 @@
     "pricePhp": 14723.5,
     "specs": "45-degree T700 Carbon; Core: 12.7mm / 14mm / 16mm; Weight: 7.5-8.0 oz; Shapes: Dynasty / Tempo / Hybrid",
     "productReference": "Franklin C45 Series Page",
-    "sourceUrl": "https://franklinsports.com"
+    "sourceUrl": "https://franklinsports.com",
+    "image": {
+      "file": "9d56230cdd.webp",
+      "src": "/paddles/brand-franklin-sports/9d56230cdd.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_59220_fkn_c45_hybrid_paddle_blue_14mm_07.png?v=1774926588&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/franklin-c45-carbon-fiber-hybrid-pickleball-paddle"
+    }
   },
   {
-    "id": "franklin-sports-signature-carbon-series-pickleball-paddle",
+    "id": "signature-carbon-series-pickleball-paddle",
     "brand": "Franklin Sports",
     "model": "Signature Carbon Series Pickleball Paddle",
     "originalPrice": 99.99,
@@ -842,10 +1245,16 @@
     "pricePhp": 6401.16,
     "specs": "Carbon Fiber Face; Polymer Core",
     "productReference": "Franklin Sports Paddles",
-    "sourceUrl": "https://franklinsports.com"
+    "sourceUrl": "https://franklinsports.com",
+    "image": {
+      "file": "9d56230cdd.webp",
+      "src": "/paddles/brand-franklin-sports/9d56230cdd.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_59220_fkn_c45_hybrid_paddle_blue_14mm_07.png?v=1774926588&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/franklin-c45-carbon-fiber-hybrid-pickleball-paddle"
+    }
   },
   {
-    "id": "franklin-sports-fs-tour-featherweight-series",
+    "id": "fs-tour-featherweight-series",
     "brand": "Franklin Sports",
     "model": "FS Tour Featherweight Series",
     "originalPrice": 149.99,
@@ -854,10 +1263,16 @@
     "pricePhp": 9602.06,
     "specs": "Lightweight T700 Carbon; Thermoformed",
     "productReference": "Franklin Sports Paddles",
-    "sourceUrl": "https://franklinsports.com"
+    "sourceUrl": "https://franklinsports.com",
+    "image": {
+      "file": "9d56230cdd.webp",
+      "src": "/paddles/brand-franklin-sports/9d56230cdd.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_59220_fkn_c45_hybrid_paddle_blue_14mm_07.png?v=1774926588&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/franklin-c45-carbon-fiber-hybrid-pickleball-paddle"
+    }
   },
   {
-    "id": "franklin-sports-signature-series-fiberglass-pickleball-paddle-with-maxgrit",
+    "id": "signature-series-fiberglass-pickleball-paddle-with-maxgrit",
     "brand": "Franklin Sports",
     "model": "Signature Series Fiberglass Pickleball Paddle with MaxGrit",
     "originalPrice": 69.99,
@@ -866,10 +1281,16 @@
     "pricePhp": 4480.62,
     "specs": "Fiberglass surface with MaxGrit; Polypropylene honeycomb core (13mm / 16mm)",
     "productReference": "Franklin Sports Paddles",
-    "sourceUrl": "https://franklinsports.com"
+    "sourceUrl": "https://franklinsports.com",
+    "image": {
+      "file": "9d56230cdd.webp",
+      "src": "/paddles/brand-franklin-sports/9d56230cdd.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_59220_fkn_c45_hybrid_paddle_blue_14mm_07.png?v=1774926588&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/franklin-c45-carbon-fiber-hybrid-pickleball-paddle"
+    }
   },
   {
-    "id": "franklin-sports-fs-tour-pickleball-paddle-series",
+    "id": "fs-tour-pickleball-paddle-series",
     "brand": "Franklin Sports",
     "model": "FS Tour Pickleball Paddle Series",
     "originalPrice": 149.99,
@@ -878,10 +1299,16 @@
     "pricePhp": 9602.06,
     "specs": "T700 Raw Carbon; Shapes: Dynasty (5.6\" handle) / Tempo (5\" handle); 4.3\" grip circumference",
     "productReference": "Franklin FS Tour Series Page",
-    "sourceUrl": "https://franklinsports.com"
+    "sourceUrl": "https://franklinsports.com",
+    "image": {
+      "file": "9d56230cdd.webp",
+      "src": "/paddles/brand-franklin-sports/9d56230cdd.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_59220_fkn_c45_hybrid_paddle_blue_14mm_07.png?v=1774926588&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/franklin-c45-carbon-fiber-hybrid-pickleball-paddle"
+    }
   },
   {
-    "id": "franklin-sports-sweet-spot-training-paddle-16mm",
+    "id": "sweet-spot-training-paddle-16mm",
     "brand": "Franklin Sports",
     "model": "Sweet Spot Training Paddle 16mm",
     "originalPrice": 59.99,
@@ -890,10 +1317,16 @@
     "pricePhp": 3840.44,
     "specs": "16mm core; Sweet spot training shape",
     "productReference": "Franklin Sports Paddles",
-    "sourceUrl": "https://franklinsports.com"
+    "sourceUrl": "https://franklinsports.com",
+    "image": {
+      "file": "9d56230cdd.webp",
+      "src": "/paddles/brand-franklin-sports/9d56230cdd.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_59220_fkn_c45_hybrid_paddle_blue_14mm_07.png?v=1774926588&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/franklin-c45-carbon-fiber-hybrid-pickleball-paddle"
+    }
   },
   {
-    "id": "franklin-sports-pilot-series-fiberglass-paddle-with-maxgrit",
+    "id": "pilot-series-fiberglass-paddle-with-maxgrit",
     "brand": "Franklin Sports",
     "model": "Pilot Series Fiberglass Paddle With MAXGRIT",
     "originalPrice": 69.99,
@@ -902,10 +1335,16 @@
     "pricePhp": 4480.62,
     "specs": "Fiberglass surface; MaxGrit texture",
     "productReference": "Franklin Sports Paddles",
-    "sourceUrl": "https://franklinsports.com"
+    "sourceUrl": "https://franklinsports.com",
+    "image": {
+      "file": "9d56230cdd.webp",
+      "src": "/paddles/brand-franklin-sports/9d56230cdd.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_59220_fkn_c45_hybrid_paddle_blue_14mm_07.png?v=1774926588&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/franklin-c45-carbon-fiber-hybrid-pickleball-paddle"
+    }
   },
   {
-    "id": "franklin-sports-nash-lifestyle-pickleball-paddle",
+    "id": "nash-lifestyle-pickleball-paddle",
     "brand": "Franklin Sports",
     "model": "Nash Lifestyle Pickleball Paddle",
     "originalPrice": 39.99,
@@ -914,10 +1353,16 @@
     "pricePhp": 2560.08,
     "specs": "Recreational/Lifestyle paddle",
     "productReference": "Franklin Sports Paddles",
-    "sourceUrl": "https://franklinsports.com"
+    "sourceUrl": "https://franklinsports.com",
+    "image": {
+      "file": "9d56230cdd.webp",
+      "src": "/paddles/brand-franklin-sports/9d56230cdd.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_59220_fkn_c45_hybrid_paddle_blue_14mm_07.png?v=1774926588&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/franklin-c45-carbon-fiber-hybrid-pickleball-paddle"
+    }
   },
   {
-    "id": "franklin-sports-activator-wooden-pickleball-paddle-green-blue",
+    "id": "activator-wooden-pickleball-paddle-green-blue",
     "brand": "Franklin Sports",
     "model": "Activator Wooden Pickleball Paddle (Green / Blue)",
     "originalPrice": 14.99,
@@ -926,10 +1371,16 @@
     "pricePhp": 959.63,
     "specs": "7-ply wood construction; Beginner recreational",
     "productReference": "Franklin Sports Paddles",
-    "sourceUrl": "https://franklinsports.com"
+    "sourceUrl": "https://franklinsports.com",
+    "image": {
+      "file": "9d56230cdd.webp",
+      "src": "/paddles/brand-franklin-sports/9d56230cdd.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_59220_fkn_c45_hybrid_paddle_blue_14mm_07.png?v=1774926588&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/franklin-c45-carbon-fiber-hybrid-pickleball-paddle"
+    }
   },
   {
-    "id": "franklin-sports-youth-rockstar-pickleball-paddle",
+    "id": "youth-rockstar-pickleball-paddle",
     "brand": "Franklin Sports",
     "model": "Youth Rockstar Pickleball Paddle",
     "originalPrice": 39.99,
@@ -938,10 +1389,16 @@
     "pricePhp": 2560.08,
     "specs": "Youth-sized lightweight paddle",
     "productReference": "Franklin Sports Paddles",
-    "sourceUrl": "https://franklinsports.com"
+    "sourceUrl": "https://franklinsports.com",
+    "image": {
+      "file": "9d56230cdd.webp",
+      "src": "/paddles/brand-franklin-sports/9d56230cdd.webp",
+      "sourceUrl": "https://www.strideandstroke.com/cdn/shop/files/pickleball_paddles_59220_fkn_c45_hybrid_paddle_blue_14mm_07.png?v=1774926588&width=1445",
+      "pageUrl": "https://www.strideandstroke.com/products/franklin-c45-carbon-fiber-hybrid-pickleball-paddle"
+    }
   },
   {
-    "id": "gearbox-pressure-x-8e-8m-hybrid-pickleball-paddle",
+    "id": "pressure-x-8e-8m-hybrid-pickleball-paddle",
     "brand": "Gearbox",
     "model": "Pressure X 8E / 8M Hybrid Pickleball Paddle",
     "originalPrice": 279.99,
@@ -950,10 +1407,16 @@
     "pricePhp": 17924.4,
     "specs": "Pressure X Core (8E EPP / 8M MPP foam); Carbon-fiber construction; Hybrid shape",
     "productReference": "Gearbox Pressure X Series",
-    "sourceUrl": "https://gearboxsports.com"
+    "sourceUrl": "https://gearboxsports.com",
+    "image": {
+      "file": "b1ee4ce6d1.webp",
+      "src": "/paddles/brand-gearbox/b1ee4ce6d1.webp",
+      "sourceUrl": "http://gearboxsports.com/cdn/shop/files/1PROHU1-1_Gearbox_Pro_Hyper_Ultimate-1-min.jpg?v=1776058217",
+      "pageUrl": "https://gearboxsports.com/products/pro-ultimate-hyper"
+    }
   },
   {
-    "id": "gearbox-pressure-x-8e-8m-elongated-pickleball-paddle",
+    "id": "pressure-x-8e-8m-elongated-pickleball-paddle",
     "brand": "Gearbox",
     "model": "Pressure X 8E / 8M Elongated Pickleball Paddle",
     "originalPrice": 279.99,
@@ -962,10 +1425,16 @@
     "pricePhp": 17924.4,
     "specs": "Pressure X Core (8E EPP / 8M MPP foam); Carbon-fiber construction; Elongated shape",
     "productReference": "Gearbox Pressure X Series",
-    "sourceUrl": "https://gearboxsports.com"
+    "sourceUrl": "https://gearboxsports.com",
+    "image": {
+      "file": "b1ee4ce6d1.webp",
+      "src": "/paddles/brand-gearbox/b1ee4ce6d1.webp",
+      "sourceUrl": "http://gearboxsports.com/cdn/shop/files/1PROHU1-1_Gearbox_Pro_Hyper_Ultimate-1-min.jpg?v=1776058217",
+      "pageUrl": "https://gearboxsports.com/products/pro-ultimate-hyper"
+    }
   },
   {
-    "id": "gearbox-pro-ultimate-hyper-16mm-sstcore",
+    "id": "pro-ultimate-hyper-16mm-sstcore",
     "brand": "Gearbox",
     "model": "Pro Ultimate - Hyper 16mm - SSTCORE",
     "originalPrice": 274.99,
@@ -974,10 +1443,16 @@
     "pricePhp": 17604.31,
     "specs": "Face: Toray T700 Raw Carbon; Core: Patented SST Carbon Fiber Rib Structure; Weight: 8.0 oz; Length: 16\"; Width: 8\"; Thickness: 16mm; USAP Quiet Approved",
     "productReference": "Gearbox Pro Ultimate Hyper",
-    "sourceUrl": "https://gearboxsports.com"
+    "sourceUrl": "https://gearboxsports.com",
+    "image": {
+      "file": "b1ee4ce6d1.webp",
+      "src": "/paddles/brand-gearbox/b1ee4ce6d1.webp",
+      "sourceUrl": "http://gearboxsports.com/cdn/shop/files/1PROHU1-1_Gearbox_Pro_Hyper_Ultimate-1-min.jpg?v=1776058217",
+      "pageUrl": "https://gearboxsports.com/products/pro-ultimate-hyper"
+    }
   },
   {
-    "id": "gearbox-pro-ultimate-power-elongated-14mm-sstcore",
+    "id": "pro-ultimate-power-elongated-14mm-sstcore",
     "brand": "Gearbox",
     "model": "Pro Ultimate - Power Elongated 14mm - SSTCORE",
     "originalPrice": 274.99,
@@ -986,10 +1461,16 @@
     "pricePhp": 17604.31,
     "specs": "Edgeless; Core: SST Carbon Fiber Rib Structure; Thickness: 14mm; Elongated; USAP Quiet Approved",
     "productReference": "Gearbox All Pickleball Paddles",
-    "sourceUrl": "https://gearboxsports.com"
+    "sourceUrl": "https://gearboxsports.com",
+    "image": {
+      "file": "b1ee4ce6d1.webp",
+      "src": "/paddles/brand-gearbox/b1ee4ce6d1.webp",
+      "sourceUrl": "http://gearboxsports.com/cdn/shop/files/1PROHU1-1_Gearbox_Pro_Hyper_Ultimate-1-min.jpg?v=1776058217",
+      "pageUrl": "https://gearboxsports.com/products/pro-ultimate-hyper"
+    }
   },
   {
-    "id": "gearbox-pro-ultimate-elongated-16mm-sstcore",
+    "id": "pro-ultimate-elongated-16mm-sstcore",
     "brand": "Gearbox",
     "model": "Pro Ultimate - Elongated 16mm - SSTCORE",
     "originalPrice": 274.99,
@@ -998,10 +1479,16 @@
     "pricePhp": 17604.31,
     "specs": "Core: SST Carbon Fiber Rib Structure; Thickness: 16mm; Elongated; USAP Quiet Approved",
     "productReference": "Gearbox All Pickleball Paddles",
-    "sourceUrl": "https://gearboxsports.com"
+    "sourceUrl": "https://gearboxsports.com",
+    "image": {
+      "file": "b1ee4ce6d1.webp",
+      "src": "/paddles/brand-gearbox/b1ee4ce6d1.webp",
+      "sourceUrl": "http://gearboxsports.com/cdn/shop/files/1PROHU1-1_Gearbox_Pro_Hyper_Ultimate-1-min.jpg?v=1776058217",
+      "pageUrl": "https://gearboxsports.com/products/pro-ultimate-hyper"
+    }
   },
   {
-    "id": "gearbox-gx2-hyper-all-court",
+    "id": "gx2-hyper-all-court",
     "brand": "Gearbox",
     "model": "GX2 Hyper - All Court",
     "originalPrice": 139.99,
@@ -1010,10 +1497,16 @@
     "pricePhp": 8961.88,
     "specs": "Regular: $269.99; Shape: Hyper (Widebody); All-Court performance",
     "productReference": "Gearbox All Pickleball Paddles",
-    "sourceUrl": "https://gearboxsports.com"
+    "sourceUrl": "https://gearboxsports.com",
+    "image": {
+      "file": "b1ee4ce6d1.webp",
+      "src": "/paddles/brand-gearbox/b1ee4ce6d1.webp",
+      "sourceUrl": "http://gearboxsports.com/cdn/shop/files/1PROHU1-1_Gearbox_Pro_Hyper_Ultimate-1-min.jpg?v=1776058217",
+      "pageUrl": "https://gearboxsports.com/products/pro-ultimate-hyper"
+    }
   },
   {
-    "id": "gearbox-pro-control-integra-14mm-sstcore",
+    "id": "pro-control-integra-14mm-sstcore",
     "brand": "Gearbox",
     "model": "Pro - Control Integra 14mm - SSTCORE",
     "originalPrice": 99.99,
@@ -1022,10 +1515,16 @@
     "pricePhp": 6401.16,
     "specs": "Regular: $274.99; Core: SSTCORE; Thickness: 14mm; Shape: Integra",
     "productReference": "Gearbox All Pickleball Paddles",
-    "sourceUrl": "https://gearboxsports.com"
+    "sourceUrl": "https://gearboxsports.com",
+    "image": {
+      "file": "b1ee4ce6d1.webp",
+      "src": "/paddles/brand-gearbox/b1ee4ce6d1.webp",
+      "sourceUrl": "http://gearboxsports.com/cdn/shop/files/1PROHU1-1_Gearbox_Pro_Hyper_Ultimate-1-min.jpg?v=1776058217",
+      "pageUrl": "https://gearboxsports.com/products/pro-ultimate-hyper"
+    }
   },
   {
-    "id": "gearbox-g2-elongated-14mm-pickleball-paddle",
+    "id": "g2-elongated-14mm-pickleball-paddle",
     "brand": "Gearbox",
     "model": "G2 - Elongated 14mm Pickleball Paddle",
     "originalPrice": 59.99,
@@ -1034,10 +1533,16 @@
     "pricePhp": 3840.44,
     "specs": "Regular: $119.99; Edgeless; Thickness: 14mm; Elongated",
     "productReference": "Gearbox All Pickleball Paddles",
-    "sourceUrl": "https://gearboxsports.com"
+    "sourceUrl": "https://gearboxsports.com",
+    "image": {
+      "file": "b1ee4ce6d1.webp",
+      "src": "/paddles/brand-gearbox/b1ee4ce6d1.webp",
+      "sourceUrl": "http://gearboxsports.com/cdn/shop/files/1PROHU1-1_Gearbox_Pro_Hyper_Ultimate-1-min.jpg?v=1776058217",
+      "pageUrl": "https://gearboxsports.com/products/pro-ultimate-hyper"
+    }
   },
   {
-    "id": "gearbox-gbx-elongated-16mm-pickleball-paddle",
+    "id": "gbx-elongated-16mm-pickleball-paddle",
     "brand": "Gearbox",
     "model": "GBX - Elongated 16mm Pickleball Paddle",
     "originalPrice": 49.99,
@@ -1046,10 +1551,16 @@
     "pricePhp": 3200.26,
     "specs": "Regular: $199.99; Thickness: 16mm; Elongated",
     "productReference": "Gearbox All Pickleball Paddles",
-    "sourceUrl": "https://gearboxsports.com"
+    "sourceUrl": "https://gearboxsports.com",
+    "image": {
+      "file": "b1ee4ce6d1.webp",
+      "src": "/paddles/brand-gearbox/b1ee4ce6d1.webp",
+      "sourceUrl": "http://gearboxsports.com/cdn/shop/files/1PROHU1-1_Gearbox_Pro_Hyper_Ultimate-1-min.jpg?v=1776058217",
+      "pageUrl": "https://gearboxsports.com/products/pro-ultimate-hyper"
+    }
   },
   {
-    "id": "gearbox-cp7-elongated-13mm-pickleball-paddle",
+    "id": "cp7-elongated-13mm-pickleball-paddle",
     "brand": "Gearbox",
     "model": "CP7 - Elongated 13mm Pickleball Paddle",
     "originalPrice": 39.99,
@@ -1058,10 +1569,16 @@
     "pricePhp": 2560.08,
     "specs": "Regular: $89.99; Composite build; Thickness: 13mm; Elongated",
     "productReference": "Gearbox All Pickleball Paddles",
-    "sourceUrl": "https://gearboxsports.com"
+    "sourceUrl": "https://gearboxsports.com",
+    "image": {
+      "file": "b1ee4ce6d1.webp",
+      "src": "/paddles/brand-gearbox/b1ee4ce6d1.webp",
+      "sourceUrl": "http://gearboxsports.com/cdn/shop/files/1PROHU1-1_Gearbox_Pro_Hyper_Ultimate-1-min.jpg?v=1776058217",
+      "pageUrl": "https://gearboxsports.com/products/pro-ultimate-hyper"
+    }
   },
   {
-    "id": "gearbox-g12-quad-12mm-pickleball-paddle",
+    "id": "g12-quad-12mm-pickleball-paddle",
     "brand": "Gearbox",
     "model": "G12 - Quad 12mm Pickleball Paddle",
     "originalPrice": 29.99,
@@ -1070,10 +1587,16 @@
     "pricePhp": 1919.9,
     "specs": "Regular: $59.99; 8-Ply Fiberglass; 12mm PP Honeycomb; Weight: 7.6-8.0 oz; Shape: Quad",
     "productReference": "Gearbox G12 Product Page",
-    "sourceUrl": "https://gearboxsports.com"
+    "sourceUrl": "https://gearboxsports.com",
+    "image": {
+      "file": "b1ee4ce6d1.webp",
+      "src": "/paddles/brand-gearbox/b1ee4ce6d1.webp",
+      "sourceUrl": "http://gearboxsports.com/cdn/shop/files/1PROHU1-1_Gearbox_Pro_Hyper_Ultimate-1-min.jpg?v=1776058217",
+      "pageUrl": "https://gearboxsports.com/products/pro-ultimate-hyper"
+    }
   },
   {
-    "id": "gearbox-gbx14-modquad-14mm-pickleball-paddle",
+    "id": "gbx14-modquad-14mm-pickleball-paddle",
     "brand": "Gearbox",
     "model": "GBX14 - ModQuad 14mm Pickleball Paddle",
     "originalPrice": 29.99,
@@ -1082,10 +1605,16 @@
     "pricePhp": 1919.9,
     "specs": "Regular: $59.99; Thickness: 14mm; Shape: ModQuad",
     "productReference": "Gearbox All Pickleball Paddles",
-    "sourceUrl": "https://gearboxsports.com"
+    "sourceUrl": "https://gearboxsports.com",
+    "image": {
+      "file": "b1ee4ce6d1.webp",
+      "src": "/paddles/brand-gearbox/b1ee4ce6d1.webp",
+      "sourceUrl": "http://gearboxsports.com/cdn/shop/files/1PROHU1-1_Gearbox_Pro_Hyper_Ultimate-1-min.jpg?v=1776058217",
+      "pageUrl": "https://gearboxsports.com/products/pro-ultimate-hyper"
+    }
   },
   {
-    "id": "gearbox-gbx12-quad-12mm-pickleball-paddle",
+    "id": "gbx12-quad-12mm-pickleball-paddle",
     "brand": "Gearbox",
     "model": "GBX12 - Quad 12mm Pickleball Paddle",
     "originalPrice": 19.99,
@@ -1094,10 +1623,16 @@
     "pricePhp": 1279.72,
     "specs": "Regular: $39.99; Thickness: 12mm; Shape: Quad",
     "productReference": "Gearbox All Pickleball Paddles",
-    "sourceUrl": "https://gearboxsports.com"
+    "sourceUrl": "https://gearboxsports.com",
+    "image": {
+      "file": "b1ee4ce6d1.webp",
+      "src": "/paddles/brand-gearbox/b1ee4ce6d1.webp",
+      "sourceUrl": "http://gearboxsports.com/cdn/shop/files/1PROHU1-1_Gearbox_Pro_Hyper_Ultimate-1-min.jpg?v=1776058217",
+      "pageUrl": "https://gearboxsports.com/products/pro-ultimate-hyper"
+    }
   },
   {
-    "id": "six-zero-coral-pro-16mm-lightweight",
+    "id": "coral-pro-16mm-lightweight",
     "brand": "Six Zero",
     "model": "Coral Pro 16mm Lightweight",
     "originalPrice": 262.65,
@@ -1106,10 +1641,16 @@
     "pricePhp": 11126.04,
     "specs": "Regular: $309.00 AUD; Thickness: 16mm; Shape: Hybrid; Lightweight edition",
     "productReference": "Six Zero Spec Comparison",
-    "sourceUrl": "https://sixzeropickleball.com"
+    "sourceUrl": "https://sixzeropickleball.com",
+    "image": {
+      "file": "9a93b13771.webp",
+      "src": "/paddles/brand-six-zero/9a93b13771.webp",
+      "sourceUrl": "https://www.sixzeropickleball.com/cdn/shop/files/CoralHybridPinkSide.png?v=1769724306&width=1080",
+      "pageUrl": "https://www.sixzeropickleball.com/products/coral-16mm"
+    }
   },
   {
-    "id": "six-zero-coral-pro-16mm",
+    "id": "coral-pro-16mm",
     "brand": "Six Zero",
     "model": "Coral Pro 16mm",
     "originalPrice": 240,
@@ -1118,10 +1659,16 @@
     "pricePhp": 10166.57,
     "specs": "Regular: $309.00 AUD; Thickness: 16mm; Shape: Hybrid; UPA & USAP Approved",
     "productReference": "Six Zero Coral Pro Page",
-    "sourceUrl": "https://sixzeropickleball.com"
+    "sourceUrl": "https://sixzeropickleball.com",
+    "image": {
+      "file": "9a93b13771.webp",
+      "src": "/paddles/brand-six-zero/9a93b13771.webp",
+      "sourceUrl": "https://www.sixzeropickleball.com/cdn/shop/files/CoralHybridPinkSide.png?v=1769724306&width=1080",
+      "pageUrl": "https://www.sixzeropickleball.com/products/coral-16mm"
+    }
   },
   {
-    "id": "six-zero-boulder-opal-14mm",
+    "id": "boulder-opal-14mm",
     "brand": "Six Zero",
     "model": "Boulder Opal 14mm",
     "originalPrice": 225,
@@ -1130,10 +1677,16 @@
     "pricePhp": 9531.16,
     "specs": "Regular: $300.00 AUD; Thickness: 14mm; Shape: Hybrid Rough; UPA Approved",
     "productReference": "Six Zero Spec Comparison",
-    "sourceUrl": "https://sixzeropickleball.com"
+    "sourceUrl": "https://sixzeropickleball.com",
+    "image": {
+      "file": "9a93b13771.webp",
+      "src": "/paddles/brand-six-zero/9a93b13771.webp",
+      "sourceUrl": "https://www.sixzeropickleball.com/cdn/shop/files/CoralHybridPinkSide.png?v=1769724306&width=1080",
+      "pageUrl": "https://www.sixzeropickleball.com/products/coral-16mm"
+    }
   },
   {
-    "id": "six-zero-double-black-diamond-gold-limited-edition-16mm",
+    "id": "double-black-diamond-gold-limited-edition-16mm",
     "brand": "Six Zero",
     "model": "Double Black Diamond \"Gold\" Limited Edition 16mm",
     "originalPrice": 225,
@@ -1142,10 +1695,16 @@
     "pricePhp": 9531.16,
     "specs": "Thickness: 16mm; Limited Edition",
     "productReference": "Six Zero Spec Comparison",
-    "sourceUrl": "https://sixzeropickleball.com"
+    "sourceUrl": "https://sixzeropickleball.com",
+    "image": {
+      "file": "9a93b13771.webp",
+      "src": "/paddles/brand-six-zero/9a93b13771.webp",
+      "sourceUrl": "https://www.sixzeropickleball.com/cdn/shop/files/CoralHybridPinkSide.png?v=1769724306&width=1080",
+      "pageUrl": "https://www.sixzeropickleball.com/products/coral-16mm"
+    }
   },
   {
-    "id": "six-zero-coral-australian-edition-16mm",
+    "id": "coral-australian-edition-16mm",
     "brand": "Six Zero",
     "model": "Coral 'Australian' Edition 16mm",
     "originalPrice": 206.25,
@@ -1154,10 +1713,16 @@
     "pricePhp": 8736.89,
     "specs": "Regular: $275.00 AUD; Thickness: 16mm; Australian Edition",
     "productReference": "Six Zero Spec Comparison",
-    "sourceUrl": "https://sixzeropickleball.com"
+    "sourceUrl": "https://sixzeropickleball.com",
+    "image": {
+      "file": "9a93b13771.webp",
+      "src": "/paddles/brand-six-zero/9a93b13771.webp",
+      "sourceUrl": "https://www.sixzeropickleball.com/cdn/shop/files/CoralHybridPinkSide.png?v=1769724306&width=1080",
+      "pageUrl": "https://www.sixzeropickleball.com/products/coral-16mm"
+    }
   },
   {
-    "id": "six-zero-coral-16mm",
+    "id": "coral-16mm",
     "brand": "Six Zero",
     "model": "Coral 16mm",
     "originalPrice": 150,
@@ -1166,7 +1731,13 @@
     "pricePhp": 9602.7,
     "specs": "Regular: $200.00 USD; Thickness: 16mm; Shape: Hybrid / Widebody; USA Pickleball Approved",
     "productReference": "Six Zero Coral 16mm Page",
-    "sourceUrl": "https://sixzeropickleball.com"
+    "sourceUrl": "https://sixzeropickleball.com",
+    "image": {
+      "file": "9a93b13771.webp",
+      "src": "/paddles/brand-six-zero/9a93b13771.webp",
+      "sourceUrl": "https://www.sixzeropickleball.com/cdn/shop/files/CoralHybridPinkSide.png?v=1769724306&width=1080",
+      "pageUrl": "https://www.sixzeropickleball.com/products/coral-16mm"
+    }
   },
   {
     "id": "crbn-trufoam-barrage-crbn1-crbn2-crbn3-crbn4",
@@ -1178,7 +1749,13 @@
     "pricePhp": 14723.5,
     "specs": "Regular: $279.99; 100% TruFoam Core; Power & Pop; Shapes: CRBN1 Elongated, CRBN2 Square, CRBN3 Elongated, CRBN4 Hybrid AeroCurve",
     "productReference": "CRBN Pickleball Catalog",
-    "sourceUrl": "https://crbnpickleball.com"
+    "sourceUrl": "https://crbnpickleball.com",
+    "image": {
+      "file": "e232c4ce05.webp",
+      "src": "/paddles/brand-crbn/e232c4ce05.webp",
+      "sourceUrl": "https://www.splashuwimaging.com/cdn/shop/files/pickleball_paddles_crbn1tfgncrbn_1_trufoam_genesis_10.png?v=1765530418",
+      "pageUrl": "https://www.splashuwimaging.com/products/crbn-1-trufoam-genesis"
+    }
   },
   {
     "id": "crbn-trufoam-waves-crbn1-crbn2-crbn3-crbn4",
@@ -1190,7 +1767,13 @@
     "pricePhp": 12802.96,
     "specs": "Regular: $279.99; 100% TruFoam Core; Dwell & Spin; NFC Chip Authentication; 4 Shapes",
     "productReference": "CRBN Pickleball Catalog",
-    "sourceUrl": "https://crbnpickleball.com"
+    "sourceUrl": "https://crbnpickleball.com",
+    "image": {
+      "file": "e232c4ce05.webp",
+      "src": "/paddles/brand-crbn/e232c4ce05.webp",
+      "sourceUrl": "https://www.splashuwimaging.com/cdn/shop/files/pickleball_paddles_crbn1tfgncrbn_1_trufoam_genesis_10.png?v=1765530418",
+      "pageUrl": "https://www.splashuwimaging.com/products/crbn-1-trufoam-genesis"
+    }
   },
   {
     "id": "crbn-trufoam-genesis-crbn1-crbn2-crbn3-crbn4",
@@ -1202,7 +1785,13 @@
     "pricePhp": 12802.96,
     "specs": "Regular: $279.99 (CRBN4 $229.99); 100% TruFoam Core; All-Court; 4 Shapes",
     "productReference": "CRBN Pickleball Catalog",
-    "sourceUrl": "https://crbnpickleball.com"
+    "sourceUrl": "https://crbnpickleball.com",
+    "image": {
+      "file": "e232c4ce05.webp",
+      "src": "/paddles/brand-crbn/e232c4ce05.webp",
+      "sourceUrl": "https://www.splashuwimaging.com/cdn/shop/files/pickleball_paddles_crbn1tfgncrbn_1_trufoam_genesis_10.png?v=1765530418",
+      "pageUrl": "https://www.splashuwimaging.com/products/crbn-1-trufoam-genesis"
+    }
   },
   {
     "id": "crbn-x-series-1x-2x-3x",
@@ -1214,6 +1803,12 @@
     "pricePhp": 9602.06,
     "specs": "Regular: $229.99; Gen-3 Power & Spin; Thickness: 14mm / 16mm; 3 Shapes",
     "productReference": "CRBN Pickleball Catalog",
-    "sourceUrl": "https://crbnpickleball.com"
+    "sourceUrl": "https://crbnpickleball.com",
+    "image": {
+      "file": "e232c4ce05.webp",
+      "src": "/paddles/brand-crbn/e232c4ce05.webp",
+      "sourceUrl": "https://www.splashuwimaging.com/cdn/shop/files/pickleball_paddles_crbn1tfgncrbn_1_trufoam_genesis_10.png?v=1765530418",
+      "pageUrl": "https://www.splashuwimaging.com/products/crbn-1-trufoam-genesis"
+    }
   }
 ]

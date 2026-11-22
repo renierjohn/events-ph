@@ -99,3 +99,17 @@
 .dbg-paddles .dbg-paddle-upload-label { display: grid; gap: .5rem; font-weight: 500; }
 .dbg-paddles .dbg-form, .dbg-paddles .dbg-form label { min-width: 0; width: 100%; }
 .dbg-paddles .dbg-form input, .dbg-paddles .dbg-form textarea, .dbg-paddles .dbg-paddle-upload-label input { min-width: 0; width: 100%; max-width: 100%; }
+.dbg-paddles .dbg-paddle-brands { margin-bottom: 1rem; }
+.dbg-paddles .dbg-paddle-brands form.dbg-row { flex-wrap: nowrap; margin-bottom: .35rem; }
+.dbg-paddles .dbg-paddle-brands input[type="url"] { min-width: 180px; flex: 1; }
+.dbg-paddles .dbg-paddle-replace { display: flex; gap: .4rem; align-items: center; margin: .5rem 0; }
+.dbg-paddles .dbg-paddle-brands label.dbg-link { cursor: pointer; }
+.dbg-misspell-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.dbg-misspell-top h2 { margin-top: 0; }
+.dbg-misspell-fields { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: .6rem; border: 0; padding: 0; margin: 0 0 .5rem; min-width: 0; }
+.dbg-misspell-fields label { display: grid; gap: .3rem; min-width: 0; }
+.dbg-misspell-fields input { min-width: 0; }
+.dbg-misspell-arrow { padding-bottom: .6rem; color: var(--muted); }
+.dbg-misspell-preview { margin: .6rem 0 0; }
+.dbg-misspell-warn { color: #b45309; font-size: .8rem; }
+.dbg-misspell .filters label { display: grid; gap: .3rem; }

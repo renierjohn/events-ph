@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { Paddle } from '../types/paddle.ts'
+import { paddleBrandImageDir, type Paddle } from '../types/paddle.ts'
 
 /** The catalog has no ratings: feature its first entry per brand, preserving source order. */
 export function selectFeaturedPaddles(paddles: Paddle[], limit = 6): Paddle[] {
@@ -31,8 +31,8 @@ export function paddleImageSrc(paddle: Paddle): string | null {
   if (!/^[a-z0-9][a-z0-9-]{0,199}$/.test(paddle.id)) return null
   const image = paddle.image
   if (!image || typeof image !== 'object' || typeof image.file !== 'string' || !/^[a-f0-9]{10}\.webp$/.test(image.file)) return null
-  const expected = `/paddles/${paddle.id}/${image.file}`
-  return image.src === expected ? expected : null
+  const expected = [paddle.id, paddleBrandImageDir(paddle.brand)].map(dir => `/paddles/${dir}/${image.file}`)
+  return expected.find(src => src === image.src) ?? null
 }
 
 export function usePaddles() {
@@ -53,4 +53,18 @@ export function usePaddles() {
     return () => { active = false; controller.abort() }
   }, [attempt])
   return { ...state, retry }
+}
+
+const fold = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
+
+/** Paddles whose brand + model contain every typed word; model-prefix matches first. */
+export function suggestPaddles(paddles: Paddle[], q: string, limit = 4): Paddle[] {
+  const words = fold(q).split(/\s+/).filter(Boolean)
+  if (!words.length) return []
+  return paddles
+    .map(p => ({ p, text: fold(`${p.brand} ${p.model}`), model: fold(p.model) }))
+    .filter(e => words.every(w => e.text.includes(w)))
+    .sort((a, b) => Number(!b.model.startsWith(words[0])) - Number(!a.model.startsWith(words[0])) || a.p.model.localeCompare(b.p.model))
+    .slice(0, limit)
+    .map(e => e.p)
 }

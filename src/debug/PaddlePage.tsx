@@ -3,6 +3,8 @@ import type { Paddle, PaddleInput } from '../types/paddle.ts'
 import { api, useJobLog } from './api.ts'
 import { JobLog } from './JobLog.tsx'
 import PaddleImageEditor from './PaddleImageEditor.tsx'
+import PaddleBrandImages from './PaddleBrandImages.tsx'
+import { paddleBrandImageDir } from '../types/paddle.ts'
 
 type Form = { [K in keyof PaddleInput]: string }
 const emptyForm: Form = { brand: '', model: '', originalPrice: '0', currency: 'USD', exchangeRateToPhp: '1', pricePhp: '0', specs: '', productReference: '', sourceUrl: '' }
@@ -28,12 +30,16 @@ export default function PaddlePage() {
   const [busy, setBusy] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [jobId, setJobId] = useState<string | null>(null)
+  const [jobKind, setJobKind] = useState<'paddle-upload' | 'paddle-import'>('paddle-upload')
+  const [reload, setReload] = useState(0)
   const { lines, status } = useJobLog(jobId, (result) => {
     setUploading(false)
-    if (result === 'done') setMessage('Paddles uploaded to R2.')
+    const label = jobKind === 'paddle-import' ? 'Catalog conversion' : 'Paddle upload'
+    if (jobKind === 'paddle-import') setReload(n => n + 1)
+    if (result === 'done') setMessage(jobKind === 'paddle-import' ? 'Catalog converted and brand images saved locally. Review, then upload to R2.' : 'Paddles uploaded to R2.')
     else {
       setMessage('')
-      setError(`Paddle upload ${result}. See the log for details.`)
+      setError(`${label} ${result}. See the log for details.`)
     }
   })
   useEffect(() => {
@@ -43,9 +49,9 @@ export default function PaddlePage() {
   }, [editorFocusRequest])
   useEffect(() => {
     let active = true
-    api.paddles().then((data) => { if (active) setPaddles(data) }).catch((e: Error) => { if (active) setError(e.message) })
+    api.paddles().then((data) => { if (active) setPaddles(data) }).catch((e: Error) => { if (active) { setPaddles(null); setError(e.message) } })
     return () => { active = false }
-  }, [])
+  }, [reload])
   const locked = busy || uploading || imageBusy
   const imagePaddle = paddles?.find(paddle => paddle.id === imageEditing)
   const needle = query.trim().toLowerCase()
@@ -87,12 +93,14 @@ export default function PaddlePage() {
     } catch (e) { setError((e as Error).message) }
     finally { setBusy(false) }
   }
-  const upload = async () => {
+  const runJob = async (kind: 'paddle-upload' | 'paddle-import') => {
     if (locked) return
     setUploading(true)
     setError(null)
-    setMessage('Uploading paddles to R2…')
-    try { setJobId((await api.startJob({ kind: 'paddle-upload' })).id) }
+    setForm(null); setEditing(null); setImageEditing(null)
+    setJobKind(kind)
+    setMessage(kind === 'paddle-import' ? 'Converting catalog and importing brand images…' : 'Uploading paddles to R2…')
+    try { setJobId((await api.startJob({ kind })).id) }
     catch (e) { setError((e as Error).message); setMessage(''); setUploading(false) }
   }
   const set = (key: keyof Form, value: string) => setForm((current) => current && ({ ...current, [key]: value }))
@@ -113,10 +121,11 @@ export default function PaddlePage() {
         <span className="muted small">{paddles?.length ?? 0} local · public/paddle.json</span>
         <div className="dbg-row">
           <button className="btn" disabled={locked || paddles === null} onClick={() => open()}>Add paddle</button>
-          <button className="btn btn-primary" disabled={locked || paddles === null} onClick={() => void upload()}>Upload to R2</button>
+          <button className="btn" disabled={locked} title="Convert a raw catalog (brand_images + paddles) in public/paddle.json or data/paddle-catalog.raw.json and import brand images" onClick={() => void runJob('paddle-import')}>Convert catalog</button>
+          <button className="btn btn-primary" disabled={locked || paddles === null} onClick={() => void runJob('paddle-upload')}>Upload to R2</button>
         </div>
       </div>
-      <p className="muted small">Save changes locally, then upload the full paddle list to publish it. PHP prices are preserved until you edit or calculate them.</p>
+      <p className="muted small">Save changes locally, then upload the full paddle list to publish it. PHP prices are preserved until you edit or calculate them. If you replace public/paddle.json with a raw catalog (<code>brand_images</code> + <code>paddles</code>), click “Convert catalog” to convert it and download each brand image.</p>
       {error && <p className="dbg-error" role="alert">{error}</p>}
       <p role="status" aria-live="polite">{message || (paddles === null && !error ? 'Loading paddles…' : '')}</p>
       <div className="filters"><label>Search paddles<input type="search" value={query} onChange={(e) => setQuery(e.target.value)} /></label></div>
@@ -139,6 +148,8 @@ export default function PaddlePage() {
           </fieldset>
         </form>
       )}
+      {paddles && paddles.length > 0 && <PaddleBrandImages paddles={paddles} disabled={busy || uploading} onBusyChange={setImageBusy}
+        onSaved={(next, text) => { setPaddles(next); setError(null); setMessage(text) }} onError={(text) => { setError(text); setMessage('') }} />}
       {imagePaddle && <PaddleImageEditor key={`${imagePaddle.id}-${imageOpenRequest}`} paddle={imagePaddle} disabled={busy || uploading} onBusyChange={setImageBusy} onClose={() => setImageEditing(null)} onSaved={(saved) => setPaddles(current => (current ?? []).map(paddle => paddle.id === saved.id ? saved : paddle))} />}
       <div className="dbg-table-wrap">
         <table className="dbg-table">
@@ -146,7 +157,7 @@ export default function PaddlePage() {
           <thead><tr><th>Brand</th><th>Model</th><th>Original price</th><th>PHP price</th><th>Specs</th><th>Reference / source</th><th>Actions</th></tr></thead>
           <tbody>{shown.map((paddle) => (
             <tr key={paddle.id} className={editing === paddle.id && form ? 'active' : ''}>
-              <td>{paddle.image && <img className="dbg-paddle-thumb" src={paddle.image.src} alt={`Paddle image: ${paddle.brand} ${paddle.model}`} />}{paddle.brand}</td><td>{paddle.model}</td>
+              <td>{paddle.image && <img className="dbg-paddle-thumb" src={paddle.image.src} alt={`Paddle image: ${paddle.brand} ${paddle.model}`} />}{paddle.brand}{paddle.image && <div className="muted small">{paddle.image.src.startsWith(`/paddles/${paddleBrandImageDir(paddle.brand)}/`) ? 'Brand image' : 'Own image'}</div>}</td><td>{paddle.model}</td>
               <td>{paddle.currency} {paddle.originalPrice.toLocaleString('en-PH', { minimumFractionDigits: 2 })}<div className="muted small">Rate: {paddle.exchangeRateToPhp}</div></td>
               <td>₱{paddle.pricePhp.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td><td className="dbg-paddle-specs">{paddle.specs || '—'}</td>
               <td>{paddle.productReference || '—'}{paddle.sourceUrl && <div className="dbg-paddle-source">{paddle.sourceUrl}</div>}</td>

@@ -3,12 +3,14 @@ import { Link, useSearchParams } from 'react-router'
 import { CourtCard } from '../components/CourtCard.tsx'
 import { filterCourts, useCourts } from '../data/courts.ts'
 import { LIST_TITLE } from '../data/seo.ts'
+import { suggestCorrection, useMisspellings } from '../data/misspell.ts'
 
 // eslint-disable-next-line react/only-export-components
 export const PAGE_SIZE = 40
 
 export default function CourtList() {
   const { courts, error } = useCourts()
+  const misspellings = useMisspellings()
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
   const city = params.get('city') ?? ''
@@ -24,6 +26,14 @@ export default function CourtList() {
       ? (b.rating ?? -1) - (a.rating ?? -1) || (b.reviews ?? 0) - (a.reviews ?? 0)
       : sort === 'name-desc' ? b.name.localeCompare(a.name) : a.name.localeCompare(b.name))
   }, [courts, q, city, sort])
+  // "Did you mean": only offered when the corrected search finds more courts than what was typed.
+  const correction = useMemo(() => {
+    if (!courts || !q.trim()) return null
+    const suggestion = suggestCorrection(q, courts, misspellings)
+    if (!suggestion) return null
+    const count = filterCourts(courts, suggestion, city).length
+    return count > shown.length ? { text: suggestion, count } : null
+  }, [courts, q, city, misspellings, shown.length])
   const update = (key: string, value: string) => {
     const next = new URLSearchParams(params)
     if (value) next.set(key, value); else next.delete(key)
@@ -44,6 +54,7 @@ export default function CourtList() {
       {error && <div className="empty-state" role="alert"><h2>We couldn’t load the courts</h2><p>Please check your connection and try again.</p><button className="btn" onClick={() => window.location.reload()}>Try again</button></div>}
       {!courts && !error && <p className="loading-state" role="status">Finding your next court…</p>}
       {courts && <div className="results-bar"><p className="muted small" role="status" aria-live="polite" aria-atomic="true">{shown.length > limit ? `Showing ${limit} of ${shown.length} courts` : `${shown.length} court${shown.length === 1 ? '' : 's'}`}</p><span className="small muted">Discover. Plan. Play.</span></div>}
+      {correction && <p className="did-you-mean" role="status">Did you mean <button type="button" onClick={() => update('q', correction.text)}>{correction.text}</button>? <span className="muted">{correction.count} court{correction.count === 1 ? '' : 's'}</span></p>}
       {courts && !shown.length && <div className="empty-state"><span className="empty-symbol" aria-hidden="true">⌕</span><h2>No courts found</h2><p>Try another name or city, or clear your filters to explore all courts.</p><button type="button" className="btn btn-primary" onClick={clear}>Clear filters</button></div>}
       <div className="grid" aria-label="Court results">{shown.slice(0, limit).map(c => <CourtCard key={c.slug} court={c} />)}</div>
       {shown.length > limit && <div className="load-more"><button type="button" className="btn btn-outline btn-lg" onClick={() => setPagination({ key: filterKey, limit: limit + PAGE_SIZE })}>Load More</button><span className="muted small">{Math.min(PAGE_SIZE, shown.length - limit)} more</span></div>}

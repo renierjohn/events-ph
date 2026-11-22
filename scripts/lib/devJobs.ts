@@ -5,7 +5,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-export type JobKind = 'scrape' | 'upload' | 'delete' | 'paddle-upload'
+export type JobKind = 'scrape' | 'upload' | 'delete' | 'paddle-upload' | 'paddle-import' | 'misspell-upload'
 export type Job = {
   id: string
   kind: JobKind
@@ -24,6 +24,8 @@ const CLI: Record<JobKind, string> = {
   upload: 'scripts/r2-courts.ts',
   delete: 'scripts/delete-court.ts',
   'paddle-upload': 'scripts/r2-paddles.ts',
+  'paddle-import': 'scripts/import-paddle-catalog.ts',
+  'misspell-upload': 'scripts/r2-misspell.ts',
 }
 
 const jobs = new Map<string, Job>()

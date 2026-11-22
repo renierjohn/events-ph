@@ -11,9 +11,14 @@ const fold = (s: string) =>
 const weight = (x: CourtIndexItem) => (x.rating ?? 0) * Math.log10((x.reviews ?? 9) + 1)
 
 export function filterCourts(items: CourtIndexItem[], q: string, city: string): CourtIndexItem[] {
-  const needle = fold(q.trim())
+  // Every word must appear somewhere in name, city or province, in any order ("dumaguete pickleball" works).
+  const words = fold(q).split(/\s+/).filter(Boolean)
   return items
-    .filter((x) => (!city || x.city === city) && (!needle || fold(`${x.name} ${x.city} ${x.province}`).includes(needle)))
+    .filter((x) => {
+      if (city && x.city !== city) return false
+      const text = fold(`${x.name} ${x.city} ${x.province}`)
+      return words.every((w) => text.includes(w))
+    })
     .sort((a, b) => weight(b) - weight(a) || a.name.localeCompare(b.name))
 }
 

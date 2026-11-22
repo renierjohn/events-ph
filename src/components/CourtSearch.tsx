@@ -1,22 +1,41 @@
 import { useId, useMemo, useState, type Ref } from 'react'
 import { useNavigate } from 'react-router'
 import { suggestCourts } from '../data/courts.ts'
+import { paddleImageSrc, suggestPaddles } from '../data/paddles.ts'
 import type { CourtIndexItem } from '../types/court.ts'
+import type { Paddle } from '../types/paddle.ts'
 import { Icon } from './Icon.tsx'
 
-/** Search box with court suggestions (name + place on the left, photo on the right). */
-export function CourtSearch({ courts, onLocate, locationButtonRef }: { courts: CourtIndexItem[] | null; onLocate?: () => void; locationButtonRef?: Ref<HTMLButtonElement> }) {
+type Option = { key: string; group: 'Courts' | 'Paddles'; name: string; detail: string; image: string | null; href: string }
+
+/** Search box with court suggestions (name + place on the left, photo on the right); with `paddles`, paddle suggestions follow. */
+export function CourtSearch({ courts, paddles, onLocate, locationButtonRef }: { courts: CourtIndexItem[] | null; paddles?: Paddle[] | null; onLocate?: () => void; locationButtonRef?: Ref<HTMLButtonElement> }) {
   const navigate = useNavigate()
   const id = useId()
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
-  const results = useMemo(() => suggestCourts(courts ?? [], q), [courts, q])
+  const withPaddles = paddles !== undefined
+  const results = useMemo<Option[]>(() => {
+    const courtOptions = suggestCourts(courts ?? [], q, withPaddles ? 5 : 6).map((c): Option => ({
+      key: `court-${c.slug}`, group: 'Courts', name: c.name, detail: [c.city, c.province].filter(Boolean).join(', '), image: c.thumbnail, href: `/courts/${c.slug}`,
+    }))
+    const paddleOptions = suggestPaddles(paddles ?? [], q, 3).map((p): Option => ({
+      key: `paddle-${p.id}`, group: 'Paddles', name: p.model, detail: p.brand, image: paddleImageSrc(p), href: `/paddles?q=${encodeURIComponent(p.model)}`,
+    }))
+    return [...courtOptions, ...paddleOptions]
+  }, [courts, paddles, q, withPaddles])
   const shown = open && results.length > 0
   const optId = (i: number) => `${id}-opt-${i}`
 
-  const go = (c: CourtIndexItem) => navigate(`/courts/${c.slug}`)
-  const searchAll = () => navigate(q.trim() ? `/courts?q=${encodeURIComponent(q.trim())}` : '/courts')
+  const go = (option: Option) => navigate(option.href)
+  // Paddle-only matches (e.g. "Selkirk") search the paddle list; everything else searches courts.
+  const paddleOnly = results.length > 0 && results.every((o) => o.group === 'Paddles')
+  const searchAll = () => {
+    const term = q.trim()
+    const base = paddleOnly ? '/paddles' : '/courts'
+    navigate(term ? `${base}?q=${encodeURIComponent(term)}` : base)
+  }
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -53,14 +72,14 @@ export function CourtSearch({ courts, onLocate, locationButtonRef }: { courts: C
       <input
         type="text"
         role="combobox"
-        aria-label="Search pickleball courts"
+        aria-label={withPaddles ? 'Search pickleball courts and paddles' : 'Search pickleball courts'}
         aria-describedby={`${id}-help`}
         aria-expanded={shown}
         aria-controls={`${id}-list`}
         aria-autocomplete="list"
         aria-activedescendant={shown && active >= 0 ? optId(active) : undefined}
         autoComplete="off"
-        placeholder="Search by court name or city"
+        placeholder={withPaddles ? 'Search courts, cities or paddles' : 'Search by court name or city'}
         value={q}
         onChange={(e) => {
           setQ(e.target.value)
@@ -75,13 +94,14 @@ export function CourtSearch({ courts, onLocate, locationButtonRef }: { courts: C
       <button type="submit" className="btn btn-primary search-btn">
         Search
       </button>
-      <span id={`${id}-help`} className="sr-only">Type a court or city. Use up and down arrow keys to choose a suggestion, Enter to open it, or Escape to dismiss.</span>
+      <span id={`${id}-help`} className="sr-only">Type a court or city{withPaddles ? ', or a paddle brand or model' : ''}. Use up and down arrow keys to choose a suggestion, Enter to open it, or Escape to dismiss.</span>
       <span className="sr-only" role="status" aria-live="polite">{shown ? `${results.length} suggestions available` : ''}</span>
       {shown && (
-        <ul className="search-list" role="listbox" aria-label="Court suggestions" id={`${id}-list`}>
+        <ul className={`search-list${withPaddles ? ' search-list-grouped' : ''}`} role="listbox" aria-label={withPaddles ? 'Search suggestions' : 'Court suggestions'} id={`${id}-list`}>
           {results.map((c, i) => (
             <li
-              key={c.slug}
+              key={c.key}
+              data-group={withPaddles && (i === 0 || results[i - 1].group !== c.group) ? c.group : undefined}
               id={optId(i)}
               role="option"
               aria-selected={i === active}
@@ -92,10 +112,10 @@ export function CourtSearch({ courts, onLocate, locationButtonRef }: { courts: C
             >
               <span className="search-text">
                 <span className="search-name">{c.name}</span>
-                <span className="search-place">{[c.city, c.province].filter(Boolean).join(', ')}</span>
+                <span className="search-place">{c.detail}</span>
               </span>
-              {c.thumbnail ? (
-                <img className="search-img" src={c.thumbnail} alt="" width={56} height={42} loading="lazy" />
+              {c.image ? (
+                <img className={`search-img${c.group === 'Paddles' ? ' search-img-paddle' : ''}`} src={c.image} alt="" width={56} height={42} loading="lazy" />
               ) : (
                 <span className="search-img search-img-empty" aria-hidden="true">
                   🏓

@@ -130,9 +130,11 @@ bun run scrape:paddle-images --id <paddle-id> --save-first  # explicitly import 
 ```sh
 bun run r2:paddles --dry-run  # validate without changing R2
 bun run r2:paddles           # upload/verify images first, then paddle.json
+bun run paddles:import       # convert a raw catalog (brand_images + paddles) and import brand images
+bun run r2:misspell          # publish public/misspell.json ("Did you mean" on /courts)
 ```
 
-The uploader uses the existing R2 S3 environment credentials when configured, otherwise the existing Wrangler login.
+`r2:paddles` and `r2:misspell` upload through your Wrangler login (`bunx wrangler login`); no `.env` keys are needed. Edit both in `/debug/paddle` and `/debug/misspell`.
 Uploads target `R2_BUCKET` (default `events-ph-assets`), image keys `paddles/<id>/<file>.webp`, and catalog key `paddle.json`.
 Every object is downloaded to verify SHA-256 before publishing the catalog. Missing local image files prevent upload.
 The Worker serves `/paddle.json` and `/paddles/...` from R2 after deployment. Production bundles exclude the debug editor

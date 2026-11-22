@@ -1,0 +1,44 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { afterEach, expect, test, vi } from 'vitest'
+import PaddleList from '../src/pages/PaddleList.tsx'
+
+const base = { originalPrice: 1, currency: 'PHP', exchangeRateToPhp: 1, productReference: '', sourceUrl: 'https://example.com' }
+const catalog = [
+  { ...base, id: 'omni', brand: 'Selkirk', model: 'OMNI', pricePhp: 18989, specs: 'Core: 16mm PureFoam; Shape: Widebody' },
+  { ...base, id: 'g2', brand: 'Gearbox', model: 'G2 Elongated', pricePhp: 7000, specs: 'Thickness: 14mm; Elongated' },
+  { ...base, id: 'wood', brand: 'Franklin Sports', model: 'Activator Wooden', pricePhp: 1500, specs: 'Wood construction; Beginner' },
+]
+afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+const renderPage = (url = '/paddles') => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(catalog))))
+  return render(<MemoryRouter initialEntries={[url]}><PaddleList /></MemoryRouter>)
+}
+const titles = () => screen.getAllByRole('heading', { level: 2 }).map(h => h.textContent).filter(t => ['OMNI', 'G2 Elongated', 'Activator Wooden'].includes(t ?? ''))
+
+test('keyword search and facet checkboxes filter the paddle list', async () => {
+  renderPage()
+  expect(await screen.findByText('3 paddles')).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Search paddles'), { target: { value: 'elongated' } })
+  expect(titles()).toEqual(['G2 Elongated'])
+  fireEvent.change(screen.getByLabelText('Search paddles'), { target: { value: '' } })
+  const thickness = within(screen.getByRole('group', { name: 'Core thickness' }))
+  fireEvent.click(thickness.getByRole('checkbox', { name: /16mm/ }))
+  expect(titles()).toEqual(['OMNI'])
+  fireEvent.click(screen.getByRole('button', { name: 'Remove filter Core thickness: 16mm' }))
+  expect(titles()).toHaveLength(3)
+})
+
+test('reads filters and sort from the URL', async () => {
+  renderPage('/paddles?level=Beginner+%2F+recreational&sort=price-desc')
+  expect(await screen.findByText('1 paddle found')).toBeTruthy()
+  expect(titles()).toEqual(['Activator Wooden'])
+})
+
+test('shows an empty state with a clear action', async () => {
+  renderPage('/paddles?q=nothing-matches')
+  expect(await screen.findByText('No paddles found')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+  expect(await screen.findByText('3 paddles')).toBeTruthy()
+})

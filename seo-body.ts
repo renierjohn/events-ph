@@ -181,7 +181,7 @@ export function homePage(template: string, items: CourtIndexItem[], paddles: Pad
   const body =
     `<main><h1>Find a Pickleball Court in the Philippines</h1><p>${esc(HOME_DESCRIPTION)}</p>` +
     `<p><a href="/courts">Browse all ${items.length} pickleball courts</a></p>` +
-    (featuredPaddles.length ? `<section><h2>Six paddles. Six brands.</h2><ul>${paddleList}</ul></section>` : '') +
+    (featuredPaddles.length ? `<section><h2>Popular Paddles</h2><ul>${paddleList}</ul></section>` : '') +
     `</main>`
   return renderPage(
     template,

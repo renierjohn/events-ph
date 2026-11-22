@@ -8,5 +8,5 @@ import { excludePublicCourts, generateCourtPages } from './vite-plugin-generate-
 export default defineConfig({
   plugins: [react(), babel({ presets: [reactCompilerPreset()] }), generateCourtPages(), excludePublicCourts(), devDebug()],
   // The debug editor updates its own state; asset writes must not reload it mid-import.
-  server: { watch: { ignored: ['**/public/paddle.json', '**/public/paddles/**'] } },
+  server: { watch: { ignored: ['**/public/paddle.json', '**/public/misspell.json', '**/public/paddles/**'] } },
 })

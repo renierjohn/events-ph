@@ -5,6 +5,8 @@ import CourtList from './pages/CourtList.tsx'
 import Home from './pages/Home.tsx'
 import NotFound from './pages/NotFound.tsx'
 import LegalPage from './pages/LegalPage.tsx'
+import PaddleList from './pages/PaddleList.tsx'
+import { HeaderSearch } from './components/HeaderSearch.tsx'
 
 // Dev-only debug pages: `import.meta.env.DEV` is false in production builds, so this import is dropped.
 const DebugApp = import.meta.env.DEV ? lazy(() => import('./debug/DebugApp.tsx')) : null
@@ -14,6 +16,16 @@ export default function App() {
   const { pathname } = useLocation()
   const previousPath = useRef(pathname)
   const content = useRef<HTMLDivElement>(null)
+  const topbar = useRef<HTMLElement>(null)
+  // Expose the header height so sticky panels (paddle filters) sit right below it, whatever it wraps to.
+  useEffect(() => {
+    const el = topbar.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => document.documentElement.style.setProperty('--topbar-h', `${el.offsetHeight}px`))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  const headerSearch = /^\/(courts|paddles)(\/|$)/.test(pathname)
   useEffect(() => {
     if (previousPath.current === pathname) return
     previousPath.current = pathname
@@ -24,17 +36,19 @@ export default function App() {
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <header className="topbar">
-        <div className="wrap topbar-inner">
+      <header className="topbar" ref={topbar}>
+        <div className={`wrap topbar-inner${headerSearch ? ' with-search' : ''}`}>
           <Link to="/" className="brand">
             <img src="/logo.png" alt="" width={32} height={32} className="brand-logo" />
             <span>Events PH<span className="brand-caption">FIND YOUR NEXT GAME</span></span>
           </Link>
+          {headerSearch && <HeaderSearch key={pathname.startsWith('/paddles') ? 'paddles' : 'courts'} />}
           <nav className="nav" aria-label="Main navigation">
             <NavLink to="/" end>
               Home
             </NavLink>
             <NavLink to="/courts">Courts</NavLink>
+            <NavLink to="/paddles">Paddles</NavLink>
           </nav>
         </div>
       </header>
@@ -43,6 +57,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/courts" element={<CourtList />} />
         <Route path="/courts/:slug" element={<CourtDetail />} />
+        <Route path="/paddles" element={<PaddleList />} />
         <Route path="/privacy" element={<LegalPage page="privacy" />} />
         <Route path="/terms" element={<LegalPage page="terms" />} />
         {DebugApp && (
@@ -61,7 +76,7 @@ export default function App() {
       <footer className="footer">
         <div className="wrap footer-inner">
           <div><Link className="footer-brand" to="/">Events PH</Link><p>Less searching. More playing.</p><span className="small">Court data from Google Maps. Confirm hours with the venue.</span></div>
-          <nav aria-label="Footer navigation"><Link to="/">Home</Link><Link to="/courts">Explore courts</Link><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms and Conditions</Link><a href="#main-content">Back to top ↑</a></nav>
+          <nav aria-label="Footer navigation"><Link to="/">Home</Link><Link to="/courts">Explore courts</Link><Link to="/paddles">Compare paddles</Link><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms and Conditions</Link><a href="#main-content">Back to top ↑</a></nav>
         </div>
         <div className="wrap footer-bottom small">© {copyrightYear} Events PH · Made for the Philippine pickleball community</div>
       </footer>

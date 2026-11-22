@@ -1,14 +1,19 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { CourtActions } from '../components/CourtActions.tsx'
 import { Gallery } from '../components/Gallery.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { NearbyCard } from '../components/NearbyCard.tsx'
 import { NearbyMap } from '../components/NearbyMap.tsx'
+import PaddleCarousel from '../components/PaddleCarousel.tsx'
+import { OpMatchBanner } from '../components/OpMatchBanner.tsx'
+import { courtStorageKey } from '../data/opMatch.ts'
+import { useOpMatch } from '../data/useOpMatch.ts'
 import { ShareBar } from '../components/ShareBar.tsx'
 import { Stars } from '../components/Stars.tsx'
 import { courtDescription, courtFaq } from '../data/courtFaq.ts'
 import { courtsWithin, nearestCourts, useCourt, useCourts } from '../data/courts.ts'
+import { usePaddles } from '../data/paddles.ts'
 import { SITE_URL, courtTitle } from '../data/seo.ts'
 import NotFound from './NotFound.tsx'
 
@@ -18,8 +23,12 @@ const RADIUS_KM = 5
 export default function CourtDetail() {
   const { slug = '' } = useParams()
   const { court, error, notFound } = useCourt(slug)
+  const { paddles, error: paddlesError, retry: retryPaddles } = usePaddles()
   const { courts } = useCourts()
   const [hover, setHover] = useState<string | null>(null)
+  const op = useOpMatch(courtStorageKey(slug))
+  const opButton = useRef<HTMLButtonElement>(null)
+  const closeOp = () => { op.close(); requestAnimationFrame(() => opButton.current?.focus()) }
   const within = useMemo(() => (court && courts ? courtsWithin(court, courts, RADIUS_KM) : []), [court, courts])
 
   useEffect(() => {
@@ -57,6 +66,8 @@ export default function CourtDetail() {
         </div>
         <ShareBar url={url} title={court.name} />
 
+        {op.open ? <OpMatchBanner embedded session={op.session} onChange={op.change} onClose={closeOp} closeLabel="Back to court" shareUrl={url}
+          shared={op.shared ? { session: op.shared, onAccept: op.acceptShared, onDecline: op.declineShared } : null} defaultTitle={`Open play at ${court.name}`.slice(0, 60)} /> :
         <div className="court-grid">
           <div className="court-media">
             {court.images.length ? (
@@ -66,6 +77,7 @@ export default function CourtDetail() {
             )}
           </div>
           <aside className="court-side">
+            <button ref={opButton} type="button" className="btn btn-outline op-cta op-cta-court" onClick={op.openMatch}><Icon name="play" />Create OP Match</button>
             <div className="info-card">
               <h2 className="info-heading">Plan your visit</h2>
               <ul className="info-list">
@@ -122,7 +134,7 @@ export default function CourtDetail() {
               referrerPolicy="no-referrer-when-downgrade"
             />
           </aside>
-        </div>
+        </div>}
       </section>
 
       <section className="wrap around">
@@ -174,6 +186,8 @@ export default function CourtDetail() {
           </div>
         </section>
       )}
+      {/* Hide the section entirely if the catalog fails; a court page shouldn't show a paddle error. */}
+      {!paddlesError && <div className="court-paddles"><PaddleCarousel paddles={paddles} error={false} onRetry={retryPaddles} /></div>}
     </main>
   )
 }

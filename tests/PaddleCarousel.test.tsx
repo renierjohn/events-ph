@@ -1,8 +1,12 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render as baseRender, screen } from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import PaddleCarousel from '../src/components/PaddleCarousel.tsx'
 import type { Paddle } from '../src/types/paddle.ts'
+
+const render = (ui: ReactElement) => baseRender(ui, { wrapper: MemoryRouter })
 
 const catalog: Paddle[] = ['Acme', 'Acme', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot', 'Golf'].map((brand, i) => ({
   id: String(i), brand, model: `Model ${i}`, pricePhp: 6000 + i, originalPrice: 100,
@@ -28,7 +32,8 @@ it('renders six distinct brands in source order with prices and safe source link
   expect([...cards].map(card => card.querySelector('.paddle-brand')?.textContent)).toEqual(['Acme', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot'])
   expect(screen.queryByText('Model 1')).toBeNull()
   expect(screen.getByText(/₱6,000/)).toBeTruthy()
-  expect(screen.getAllByRole('link')).toHaveLength(6)
+  expect(screen.getAllByRole('link').filter(link => link.getAttribute('href') !== '/paddles')).toHaveLength(6)
+  expect(screen.getByRole('link', { name: 'Compare all paddles →' }).getAttribute('href')).toBe('/paddles')
   expect(screen.getAllByRole('link')[0].getAttribute('rel')).toContain('noopener')
   expect(screen.getAllByRole('link')[0].getAttribute('target')).toBe('_blank')
 })
@@ -103,7 +108,7 @@ it('shows loading, empty and retry states, and never links to an unsafe URL', ()
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
   expect(retry).toHaveBeenCalledOnce()
   rerender(<PaddleCarousel paddles={[{ ...catalog[0], sourceUrl: 'javascript:alert(1)' }]} error={false} onRetry={retry} />)
-  expect(screen.queryByRole('link')).toBeNull()
+  expect(screen.queryAllByRole('link').map(link => link.getAttribute('href'))).toEqual(['/paddles'])
 })
 
 it('shows an imported image and falls back to artwork if the file fails to load', () => {

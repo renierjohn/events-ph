@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { Paddle } from '../types/paddle.ts'
 import { paddleImageSrc, paddleSourceUrl, selectFeaturedPaddles } from '../data/paddles.ts'
+import { Link } from 'react-router'
 import './PaddleCarousel.css'
 
 const palette = [
@@ -104,7 +105,7 @@ export default function PaddleCarousel({ paddles, error, onRetry }: { paddles: P
   return (
     <section ref={section} className="wrap discovery-section paddle-carousel" aria-labelledby={headingId} aria-roledescription="carousel" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
       <div className="section-heading">
-        <div><p className="eyebrow">FIND YOUR NEXT PADDLE</p><h2 id={headingId}>Six paddles. Six brands.</h2></div>
+        <div><p className="eyebrow">FIND YOUR NEXT PADDLE</p><h2 id={headingId}>Popular Paddles</h2></div>
         {count > 0 && !error && <div className="paddle-controls">
           <button type="button" className="paddle-playback" aria-controls={trackId} aria-label={playing && !reducedMotion ? 'Pause automatic scrolling' : 'Start automatic scrolling'} disabled={reducedMotion || count < 2} onClick={() => setPlaying(value => !value)}>{playing && !reducedMotion ? 'Ⅱ Pause' : '▷ Start'}</button>
           <button type="button" className="paddle-arrow" aria-controls={trackId} aria-label="Previous paddles" disabled={count < 2} onFocus={() => setPlaying(false)} onClick={() => advance(-1)}>←</button>
@@ -134,7 +135,7 @@ export default function PaddleCarousel({ paddles, error, onRetry }: { paddles: P
               </article>
             })}
           </div>
-          <div className="paddle-footer"><p>Swipe or use the arrows to explore.</p><p>Estimated PHP prices · Check brand sources for current details.</p></div>
+          <div className="paddle-footer"><p>Swipe or use the arrows to explore.</p><p>Estimated PHP prices · Check brand sources for current details.</p><Link className="paddle-all" to="/paddles">Compare all paddles →</Link></div>
         </>}
     </section>
   )

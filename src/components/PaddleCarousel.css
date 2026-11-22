@@ -45,3 +45,8 @@
 }
 @media (max-width: 380px) { .paddle-artwork, .paddle-photo { height: 120px; } .paddle-card-body { padding: 12px 10px; } }
 @media (prefers-reduced-motion: reduce) { .paddle-track { scroll-behavior: auto; } }
+.paddle-all { color: var(--accent); font-weight: 700; font-size: .8rem; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+/* Court detail page: carousel sits at the bottom, after the nearby-courts band. */
+.court-paddles { padding-bottom: 56px; }
+.court-paddles .discovery-section { padding-top: 48px; }
+@media (max-width: 760px) { .court-paddles { padding-bottom: 36px; } .court-paddles .discovery-section { padding-top: 32px; } }

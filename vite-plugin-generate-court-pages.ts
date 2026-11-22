@@ -74,8 +74,7 @@ export function excludePublicCourts(): Plugin {
     closeBundle() {
       if (process.env.KEEP_COURTS === '1') return
       // The published paddle catalog is served from R2; avoid a stale bundled fallback.
-      const paddles = join(outDir, 'paddle.json')
-      if (existsSync(paddles)) rmSync(paddles)
+      for (const file of ['paddle.json', 'misspell.json']) if (existsSync(join(outDir, file))) rmSync(join(outDir, file))
       const paddleImages = join(outDir, 'paddles')
       if (existsSync(paddleImages)) rmSync(paddleImages, { recursive: true, force: true })
       const dir = join(outDir, 'courts')

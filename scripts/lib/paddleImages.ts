@@ -6,7 +6,8 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import sharp from 'sharp'
 import type { Paddle } from '../../src/types/paddle.ts'
-import { PaddleError, readPaddles, setPaddleImage } from './paddles.ts'
+import { PaddleError, readPaddles, setBrandImage, setPaddleImage } from './paddles.ts'
+import { paddleBrandImageDir } from '../../src/types/paddle.ts'
 import { photoFileName } from './maps.ts'
 import { toWebpUnder } from './webp.ts'
 
@@ -116,16 +117,32 @@ function validateMetadataUrl(value: string): void {
   } catch { throw new PaddleError(400, 'Image source and page URLs must be HTTP or HTTPS URLs without credentials') }
 }
 
-export async function importPaddleImage(catalogPath: string, id: string, buffer: Buffer, sourceUrl: string, pageUrl?: string): Promise<Paddle> {
-  if (!readPaddles(catalogPath).some(paddle => paddle.id === id)) throw new PaddleError(404, 'Paddle not found')
-  validateMetadataUrl(sourceUrl)
-  if (pageUrl !== undefined) validateMetadataUrl(pageUrl)
+async function saveWebp(catalogPath: string, dir: string, buffer: Buffer): Promise<string> {
   await assertRasterImage(buffer)
   const webp = await toWebpUnder(buffer, 200_000)
   if (webp.length > 200_000) throw new PaddleError(400, 'Unable to optimize image below 200 kB')
   const file = photoFileName(webp)
-  const directory = join(dirname(catalogPath), 'paddles', id)
+  const directory = join(dirname(catalogPath), 'paddles', dir)
   await mkdir(directory, { recursive: true })
   await writeFile(join(directory, file), webp)
+  return file
+}
+
+/** Save one shared image for a brand and point that brand's paddles at it. */
+export async function importBrandImage(catalogPath: string, brand: string, buffer: Buffer, sourceUrl: string, pageUrl?: string, replaceCustom = false): Promise<Paddle[]> {
+  const match = readPaddles(catalogPath).find(paddle => paddle.brand.trim().toLowerCase() === brand.trim().toLowerCase())
+  if (!match) throw new PaddleError(404, 'Brand not found')
+  validateMetadataUrl(sourceUrl)
+  if (pageUrl !== undefined) validateMetadataUrl(pageUrl)
+  const dir = paddleBrandImageDir(match.brand)
+  const file = await saveWebp(catalogPath, dir, buffer)
+  return setBrandImage(catalogPath, match.brand, { file, src: `/paddles/${dir}/${file}`, sourceUrl, ...(pageUrl ? { pageUrl } : {}) }, replaceCustom)
+}
+
+export async function importPaddleImage(catalogPath: string, id: string, buffer: Buffer, sourceUrl: string, pageUrl?: string): Promise<Paddle> {
+  if (!readPaddles(catalogPath).some(paddle => paddle.id === id)) throw new PaddleError(404, 'Paddle not found')
+  validateMetadataUrl(sourceUrl)
+  if (pageUrl !== undefined) validateMetadataUrl(pageUrl)
+  const file = await saveWebp(catalogPath, id, buffer)
   return setPaddleImage(catalogPath, id, { file, src: `/paddles/${id}/${file}`, sourceUrl, ...(pageUrl ? { pageUrl } : {}) })
 }

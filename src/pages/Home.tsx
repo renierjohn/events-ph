@@ -3,15 +3,22 @@ import { Link } from 'react-router'
 import { CourtSearch } from '../components/CourtSearch.tsx'
 import { CourtCard } from '../components/CourtCard.tsx'
 import { useCourts } from '../data/courts.ts'
-import { SITE_NAME } from '../data/seo.ts'
+import { SITE_NAME, SITE_URL } from '../data/seo.ts'
 import { LocationBanner, type LocationState } from '../components/LocationBanner.tsx'
 import PaddleCarousel from '../components/PaddleCarousel.tsx'
 import { usePaddles } from '../data/paddles.ts'
+import { OpMatchBanner } from '../components/OpMatchBanner.tsx'
+import { Icon } from '../components/Icon.tsx'
+import { STORAGE_KEY } from '../data/opMatch.ts'
+import { useOpMatch } from '../data/useOpMatch.ts'
 
 export default function Home() {
   const { courts, error } = useCourts()
   const { paddles, error: paddlesError, retry: retryPaddles } = usePaddles()
   const [location, setLocation] = useState<LocationState | null>(null)
+  const op = useOpMatch(STORAGE_KEY)
+  const opButton = useRef<HTMLButtonElement>(null)
+  const closeOp = () => { op.close(); requestAnimationFrame(() => opButton.current?.focus()) }
   const locationButton = useRef<HTMLButtonElement>(null)
   const request = useRef(0)
   const restoreFocus = useRef(false)
@@ -53,14 +60,17 @@ export default function Home() {
   useEffect(() => { document.title = `Pickleball Courts in the Philippines | ${SITE_NAME}` }, [])
   return (
     <main>
-      <section className={`hero${location ? ' hero-nearby' : ''}`}>
-        {location ? <LocationBanner location={location} courts={courts} courtsError={error} onRetry={locate} onBack={backToSearch} /> :
+      <section className={`hero${location ? ' hero-nearby' : ''}${op.open && !location ? ' hero-op' : ''}`}>
+        {op.open && !location ? <OpMatchBanner session={op.session} onChange={op.change} onClose={closeOp} shareUrl={`${SITE_URL}/`}
+          shared={op.shared ? { session: op.shared, onAccept: op.acceptShared, onDecline: op.declineShared } : null} />
+        : location ? <LocationBanner location={location} courts={courts} courtsError={error} onRetry={locate} onBack={backToSearch} /> :
         <div className="wrap hero-layout">
           <div className="hero-copy">
             <p className="eyebrow"><span className="live-dot" /> YOUR NEXT GAME STARTS HERE</p>
-            <h1>Find your court.<br /><span className="hero-accent">Make your move.</span></h1>
+            <h1>Find your court.</h1>
             <p className="lead">Discover pickleball courts across the Philippines. Find your spot, bring your people, and get out and play.</p>
-            <CourtSearch courts={courts} onLocate={locate} locationButtonRef={locationButton} />
+            <CourtSearch courts={courts} paddles={paddles} onLocate={locate} locationButtonRef={locationButton} />
+            <button ref={opButton} type="button" className="btn btn-outline op-cta" onClick={op.openMatch}><Icon name="play" />Create OP Match</button>
             <Link className="hero-browse" to="/courts">Explore all courts <span aria-hidden="true">↗</span></Link>
             <div className="hero-facts"><span>Photos & venue details</span><span>Local court discovery</span><span>Directions in a tap</span></div>
           </div>

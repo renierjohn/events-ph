@@ -34,12 +34,14 @@ import { photoFileName } from './scripts/lib/maps.ts'
 import { auditDist } from './scripts/lib/seo-audit.ts'
 import { isValidSlug } from './scripts/lib/slug.ts'
 import { toWebpUnder } from './scripts/lib/webp.ts'
-import { addPaddle, editPaddle, removePaddle, readPaddles, setPaddleImage, PaddleError } from './scripts/lib/paddles.ts'
-import { downloadPaddleImage, importPaddleImage } from './scripts/lib/paddleImages.ts'
+import { addPaddle, applyBrandImage, editPaddle, removePaddle, readPaddles, setBrandImage, setPaddleImage, PaddleError } from './scripts/lib/paddles.ts'
+import { downloadPaddleImage, importBrandImage, importPaddleImage } from './scripts/lib/paddleImages.ts'
+import { MisspellError, readMisspellings, removeMisspelling, saveMisspelling } from './scripts/lib/misspell.ts'
 import { defaultPaddleImageQuery, GoogleImageSearchError, searchGooglePaddleImages } from './scripts/lib/googlePaddleImages.ts'
 
 const COURTS = resolve('public/courts')
 const PADDLES = resolve('public/paddle.json')
+const MISSPELL = resolve('public/misspell.json')
 let paddleImageOperations = 0
 const MAX_UPLOAD = 25 * 1024 * 1024
 
@@ -168,6 +170,8 @@ function jobArgs(r: JobRequest): string[] {
       return [r.slug, '--yes', ...(r.localOnly ? ['--local-only'] : [])]
     }
     case 'paddle-upload':
+    case 'paddle-import':
+    case 'misspell-upload':
       return []
     default:
       throw new HttpError(400, 'unknown job kind')
@@ -207,7 +211,34 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   if (denied) throw new HttpError(403, denied)
   // Jobs rewrite meta.json/index.json; an edit now would be overwritten when the job finishes.
   const busy = runningJob()
-  if (busy && ['courts', 'paddles'].includes(parts[0]) && m !== 'GET') throw new HttpError(409, `wait for the ${busy.kind} job to finish`)
+  if (busy && ['courts', 'paddles', 'paddle-brands', 'misspell'].includes(parts[0]) && m !== 'GET') throw new HttpError(409, `wait for the ${busy.kind} job to finish`)
+
+  if (parts[0] === 'misspell') {
+    if (parts.length === 1 && m === 'GET') return send(res, 200, readMisspellings(MISSPELL))
+    if (parts.length === 1 && m === 'POST') return send(res, 201, saveMisspelling(MISSPELL, await readJson<unknown>(req)))
+    if (parts.length === 2 && m === 'PUT') return send(res, 200, saveMisspelling(MISSPELL, await readJson<unknown>(req), parts[1]))
+    if (parts.length === 2 && m === 'DELETE') return send(res, 200, { deleted: removeMisspelling(MISSPELL, parts[1]) })
+  }
+
+  // Shared brand images: /paddle-brands/<brand>/image[/import]. ?replaceCustom=1 also overwrites per-paddle images.
+  if (parts[0] === 'paddle-brands' && parts.length >= 3 && parts[2] === 'image') {
+    const brand = parts[1]
+    const replaceCustom = url.searchParams.get('replaceCustom') === '1'
+    if (parts.length === 3 && m === 'DELETE') return send(res, 200, setBrandImage(PADDLES, brand, null))
+    if (parts.length === 3 && m === 'PUT') return send(res, 200, applyBrandImage(PADDLES, brand, replaceCustom))
+    const importing = parts.length === 4 && parts[3] === 'import' && m === 'POST'
+    if (importing || (parts.length === 3 && m === 'POST')) {
+      const body = importing ? await readJson<{ imageUrl?: unknown; pageUrl?: unknown }>(req) : undefined
+      if (body && (typeof body.imageUrl !== 'string' || (body.pageUrl !== undefined && typeof body.pageUrl !== 'string'))) throw new HttpError(400, 'imageUrl and pageUrl must be URLs')
+      const upload = body ? undefined : await readBody(req)
+      if (runningJob()) throw new HttpError(409, 'Wait for the active job to finish')
+      paddleImageOperations++
+      try {
+        const buffer = upload ?? await downloadPaddleImage(body!.imageUrl as string)
+        return send(res, 200, await importBrandImage(PADDLES, brand, buffer, body ? body.imageUrl as string : '', body?.pageUrl as string | undefined, replaceCustom))
+      } finally { paddleImageOperations-- }
+    }
+  }
 
   if (parts[0] === 'paddles') {
     const paddle = parts[1] ? readPaddles(PADDLES).find(p => p.id === parts[1]) : undefined
@@ -361,7 +392,7 @@ export function devDebug(): Plugin {
         req.url = '/__debug' + (req.url ?? '')
         handle(req, res).catch((e: unknown) => {
           if (res.headersSent) return res.end()
-          const status = e instanceof HttpError || e instanceof PaddleError || e instanceof GoogleImageSearchError ? e.status : 500
+          const status = e instanceof HttpError || e instanceof PaddleError || e instanceof MisspellError || e instanceof GoogleImageSearchError ? e.status : 500
           send(res, status, { error: (e as Error).message })
         })
       })

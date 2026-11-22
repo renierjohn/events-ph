@@ -30,7 +30,7 @@ test('sitemapXml', () => {
 test('prebuilt homepage replaces the city section with six distinct paddle brands', () => {
   const paddles: Paddle[] = ['A', 'A', 'B', 'C', 'D', 'E', 'F', 'G'].map((brand, i) => ({ id: `p${i}`, brand, model: `Model ${i}`, originalPrice: 1, currency: 'USD', exchangeRateToPhp: 1, pricePhp: 25, specs: '', productReference: 'Catalog', sourceUrl: 'https://example.com' }))
   const html = homePage('<html><head><title>x</title></head><body><div id="root"></div></body></html>', [], paddles)
-  expect(html).toContain('<h2>Six paddles. Six brands.</h2>')
+  expect(html).toContain('<h2>Popular Paddles</h2>')
   expect(html).toContain('Model 0')
   expect(html).toContain('Model 6')
   expect(html).not.toContain('Model 1')
