@@ -9,7 +9,7 @@ type PopupCourt = Pick<CourtIndexItem, 'slug' | 'name' | 'thumbnail' | 'rating' 
 export function pinPopupHtml(c: PopupCourt, km?: number): string {
   const img = c.thumbnail
     ? `<img class="pop-img" src="${esc(c.thumbnail)}" alt="${esc(c.name)}" width="240" height="135" loading="lazy">`
-    : `<div class="pop-img pop-img-empty">🏓</div>`
+    : `<div class="pop-img pop-img-empty card-img-empty"><img class="card-img-logo" src="/logo.png" alt="" width="64" height="64"></div>`
   const rating =
     c.rating != null
       ? `<span class="pop-rating">★ ${c.rating.toFixed(1)}${c.reviews != null ? ` <span class="pop-muted">(${c.reviews})</span>` : ''}</span>`

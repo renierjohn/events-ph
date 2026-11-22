@@ -8,6 +8,7 @@ export type CourtSummary = {
   name: string
   city: string
   province: string
+  address: string | null
   thumbnail: string | null
   images: number
   complete: boolean
@@ -19,7 +20,9 @@ export type CourtSummary = {
 export type Job = { id: string; kind: 'scrape' | 'upload' | 'delete' | 'paddle-upload' | 'paddle-import' | 'misspell-upload'; status: string; lines: string[] }
 
 export type Issue = { level: 'error' | 'warn' | 'info'; code: string; msg: string }
-export type PageAudit = { path: string; url: string; scope: 'home' | 'list' | 'court'; issues: Issue[] }
+// Mirrors scripts/lib/seo-audit.ts (that file imports node:fs, so it can't be imported here).
+export type Preview = { title: string; description: string; image: string | null; imageAlt: string | null; imageSize: string | null; card: string | null }
+export type PageAudit = { path: string; url: string; scope: 'home' | 'list' | 'paddles' | 'legal' | 'court'; issues: Issue[]; preview: Preview }
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/__debug${path}`, init)

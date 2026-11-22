@@ -11,6 +11,8 @@
 .dbg-form input, .dbg-hours input, .dbg-tree input, .filters select {
   font: inherit; padding: .55rem .75rem; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--text); }
 .dbg-check { display: flex !important; align-items: center; gap: .5rem; font-weight: 400 !important; }
+.filters .dbg-check input[type="checkbox"] { flex: none; width: 1.1rem; height: 1.1rem; min-height: 0; padding: 0; }
+.filters .dbg-check { white-space: nowrap; }
 .dbg-grid { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .dbg-span { grid-column: 1 / -1; }
 .dbg-hours { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: .9rem; }
@@ -62,6 +64,8 @@
 .dbg-table th, .dbg-table td { text-align: left; padding: .55rem .75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 .dbg-table th { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .dbg-table tr.active td { background: var(--accent-soft); }
+.dbg-table tr.dbg-edit-row > td { padding: .75rem; background: var(--accent-soft); }
+.dbg-edit-row .dbg-panel { margin-top: 0; }
 
 .dbg-badge { display: inline-block; font-size: .75rem; font-weight: 600; padding: .1rem .5rem; border-radius: 999px; }
 .dbg-badge-error { background: #fee2e2; color: #b91c1c; }
@@ -115,3 +119,33 @@
 .dbg-misspell .filters label { display: grid; gap: .3rem; }
 .dbg-paddles .dbg-paddle-nav { align-items: center; gap: .5rem; flex-wrap: wrap; justify-content: flex-end; }
 .dbg .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.dbg-groups { display: grid; gap: .6rem; }
+.dbg-group > summary { cursor: pointer; font-weight: 700; padding: .4rem 0; }
+.dbg-subgroup { margin-left: 1rem; }
+.dbg-subgroup > summary { font-weight: 600; }
+.dbg-subgroup .dbg-table-wrap { margin: .25rem 0 .75rem; }
+.dbg-table .dbg-select { width: 1.5rem; padding-right: 0; }
+.dbg-bulk { position: sticky; top: calc(var(--topbar-h, 72px) + .5rem); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin: 0 0 1rem; }
+.dbg-bulk label { display: flex; align-items: center; gap: .5rem; font-weight: 500; }
+.dbg-bulk input { min-width: 14rem; }
+.dbg-bulk .dbg-error { flex-basis: 100%; margin: 0; }
+.dbg-mismatch { margin-top: .25rem; color: #b45309; font-size: .8rem; font-weight: 600; max-width: 22rem; }
+.dbg-mismatch .muted { font-weight: 400; white-space: normal; }
+/* SEO share/search previews */
+.dbg-seo-thumb { margin-left: auto; width: 48px; height: 25px; object-fit: cover; border-radius: 3px; border: 1px solid var(--line); }
+.dbg-preview { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 1.25rem; margin: .75rem 0 .5rem; align-items: start; }
+.dbg-share-card { margin: 0; border: 1px solid #dadde1; border-radius: 8px; overflow: hidden; background: #fff; }
+.dbg-share-card img, .dbg-share-noimage { display: block; width: 100%; aspect-ratio: 1.91 / 1; object-fit: cover; background: #f0f2f5; }
+.dbg-share-noimage { display: grid; place-items: center; color: #b42318; font-weight: 600; font-size: .85rem; }
+.dbg-share-card figcaption { display: grid; gap: .15rem; padding: .6rem .75rem; background: #f0f2f5; font-family: Helvetica, Arial, sans-serif; }
+.dbg-share-host { color: #65676b; font-size: .72rem; }
+.dbg-share-card strong { color: #050505; font-size: .95rem; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.dbg-share-card figcaption > span:last-child { color: #65676b; font-size: .8rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
+.dbg-google { display: grid; gap: .2rem; font-family: Arial, sans-serif; max-width: 600px; }
+.dbg-google-url { color: #202124; font-size: .8rem; }
+.dbg-google-title { color: #1a0dab; font-size: 1.2rem; line-height: 1.3; }
+.dbg-google-desc { color: #4d5156; font-size: .875rem; line-height: 1.55; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.dbg-google dl { display: grid; grid-template-columns: auto 1fr; gap: .2rem .75rem; margin: .75rem 0 0; }
+.dbg-google dt { font-weight: 600; }
+.dbg-google dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 800px) { .dbg-preview { grid-template-columns: 1fr; } }

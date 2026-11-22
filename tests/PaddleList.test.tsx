@@ -42,3 +42,10 @@ test('shows an empty state with a clear action', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
   expect(await screen.findByText('3 paddles')).toBeTruthy()
 })
+
+test('filter groups start collapsed unless they have an active filter', async () => {
+  const { container } = renderPage('/paddles?level=Beginner+%2F+recreational')
+  expect(await screen.findByText('1 paddle found')).toBeTruthy()
+  const open = () => [...container.querySelectorAll<HTMLDetailsElement>('details.paddle-facet')].filter(d => d.open).map(d => d.querySelector('summary span')?.textContent)
+  expect(open()).toEqual(['Level'])
+})

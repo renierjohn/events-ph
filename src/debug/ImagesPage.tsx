@@ -1,24 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { Court } from '../types/court.ts'
-import { api, useCourtList, useJobLog, type CourtSummary } from './api.ts'
+import { api, useCourtList, useJobLog } from './api.ts'
+import { buildTree } from './courtTree.ts'
 import { JobLog } from './JobLog.tsx'
-
-type Tree = Map<string, Map<string, CourtSummary[]>>
-
-function buildTree(courts: CourtSummary[], q: string): Tree {
-  const needle = q.trim().toLowerCase()
-  const tree: Tree = new Map()
-  for (const c of courts) {
-    if (needle && !`${c.name} ${c.city} ${c.province} ${c.slug}`.toLowerCase().includes(needle)) continue
-    const prov = c.province || 'Other'
-    if (!tree.has(prov)) tree.set(prov, new Map())
-    const cities = tree.get(prov)!
-    if (!cities.has(c.city)) cities.set(c.city, [])
-    cities.get(c.city)!.push(c)
-  }
-  return tree
-}
 
 export default function ImagesPage() {
   const { courts, error: listError, reload } = useCourtList()

@@ -5,6 +5,7 @@ import type { Court, CourtIndexItem } from './src/types/court.ts'
 import { safeUrl } from './scripts/lib/maps.ts'
 import { LEGAL_PAGES, type LegalNode, type LegalPageId } from './src/data/legal.ts'
 import { paddleImageSrc, paddleSourceUrl, selectFeaturedPaddles } from './src/data/paddles.ts'
+import { FACETS, facetCounts, indexPaddles } from './src/data/paddleFacets.ts'
 import type { Paddle } from './src/types/paddle.ts'
 
 export const esc = (s: string) =>
@@ -140,9 +141,50 @@ export function llmsTxt(base: string, items: CourtIndexItem[]): string {
   return i < 0 ? `${base.trimEnd()}\n\n${courts}` : base.slice(0, i) + courts + base.slice(i)
 }
 
-export type HeadInput = { title: string; description: string; canonical: string; image?: string | null; jsonLd: object[] }
+export type ImageInfo = { width: number; height: number; type: string }
+/** Share/search preview image: a site path or absolute URL. */
+export type HeadInput = { title: string; description: string; canonical: string; image?: string | null; imageAlt?: string; jsonLd: object[] }
 
-/** Fill the built index.html shell with page-specific head tags and crawler body. */
+/**
+ * Looks up an image's real size at build time (see vite-plugin-generate-court-pages.ts, which reads the file header).
+ * Defaults to "unknown", so pages still render (without size tags) in tests and other callers.
+ */
+let lookupImage: (src: string) => ImageInfo | null = () => null
+export function setImageInfo(fn: (src: string) => ImageInfo | null): void {
+  lookupImage = fn
+}
+
+/** Share images (1200×630, the 1.91:1 size Facebook, X, LinkedIn and Google Discover recommend). */
+export const HOME_IMAGE = '/images/banner.png'
+export const PADDLES_IMAGE = '/images/paddles-banner.png'
+export const COURTS_IMAGE = '/images/courts-banner.png'
+
+function imageTags(src: string | null | undefined, alt: string): string[] {
+  if (!src) return []
+  const url = esc(abs(src))
+  const info = lookupImage(src)
+  return [
+    `<meta property="og:image" content="${url}">`,
+    `<meta property="og:image:secure_url" content="${url}">`,
+    ...(info
+      ? [
+          `<meta property="og:image:type" content="${info.type}">`,
+          `<meta property="og:image:width" content="${info.width}">`,
+          `<meta property="og:image:height" content="${info.height}">`,
+        ]
+      : []),
+    `<meta property="og:image:alt" content="${esc(alt)}">`,
+    `<meta name="twitter:image" content="${url}">`,
+    `<meta name="twitter:image:alt" content="${esc(alt)}">`,
+  ]
+}
+
+/** schema.org ImageObject with the build-time size when known. */
+function imageObject(src: string, caption: string): object {
+  const info = lookupImage(src)
+  return { '@type': 'ImageObject', url: abs(src), caption, ...(info ? { width: info.width, height: info.height } : {}) }
+}
+
 export function renderPage(template: string, head: HeadInput, body: string): string {
   const tags = [
     `<meta name="description" content="${esc(head.description)}">`,
@@ -152,8 +194,14 @@ export function renderPage(template: string, head: HeadInput, body: string): str
     `<meta property="og:title" content="${esc(head.title)}">`,
     `<meta property="og:description" content="${esc(head.description)}">`,
     `<meta property="og:url" content="${esc(head.canonical)}">`,
-    head.image ? `<meta property="og:image" content="${esc(abs(head.image))}">` : '',
+    `<meta property="og:locale" content="en_PH">`,
+    // Alt text defaults to the page title; court pages pass the court name.
+    ...imageTags(head.image, head.imageAlt ?? head.title),
     `<meta name="twitter:card" content="${head.image ? 'summary_large_image' : 'summary'}">`,
+    `<meta name="twitter:title" content="${esc(head.title)}">`,
+    `<meta name="twitter:description" content="${esc(head.description)}">`,
+    // Lets Google show a large image preview in Search and Discover.
+    `<meta name="robots" content="index, follow, max-image-preview:large">`,
     ...head.jsonLd.map(jsonLdScript),
   ]
     .filter(Boolean)
@@ -170,7 +218,7 @@ export function courtPage(template: string, c: Court, all: CourtIndexItem[] = []
   const ld = [courtJsonLd(c), faqJsonLd(c)].filter((x): x is object => x !== null)
   return renderPage(
     template,
-    { title: courtTitle(c), description: courtDescription(c), canonical: courtUrl(c.slug), image: c.thumbnail ?? '/icon-512.png', jsonLd: ld },
+    { title: courtTitle(c), description: courtDescription(c), canonical: courtUrl(c.slug), image: c.thumbnail ?? '/icon-512.png', imageAlt: c.name, jsonLd: ld },
     courtBodyHtml(c, all),
   )
 }
@@ -197,10 +245,78 @@ export function homePage(template: string, items: CourtIndexItem[], paddles: Pad
       title: `Pickleball Courts in the Philippines | ${SITE_NAME}`,
       description: HOME_DESCRIPTION,
       canonical: `${SITE_URL}/`,
-      image: '/icon-512.png',
+      image: HOME_IMAGE,
       jsonLd: [
-        { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: `${SITE_URL}/` },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: SITE_NAME,
+          url: `${SITE_URL}/`,
+          description: HOME_DESCRIPTION,
+          inLanguage: 'en-PH',
+          image: imageObject(HOME_IMAGE, `Pickleball Courts in the Philippines | ${SITE_NAME}`),
+          potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/courts?q={search_term_string}` }, 'query-input': 'required name=search_term_string' },
+        },
         { '@context': 'https://schema.org', '@type': 'Organization', name: SITE_NAME, url: `${SITE_URL}/`, logo: `${SITE_URL}/icon-512.png` },
+      ],
+    },
+    body,
+  )
+}
+
+export const PADDLES_TITLE = `Pickleball Paddles: Compare Prices & Specs | ${SITE_NAME}`
+export const paddlesDescription = (n: number) =>
+  `Compare ${n} pickleball paddles sold in the Philippines by brand, core thickness, shape, weight and feel, with estimated prices in PHP.`
+
+export function paddlesPage(template: string, paddles: Paddle[]): string {
+  const peso = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 })
+  const sorted = [...paddles].sort((a, b) => a.brand.localeCompare(b.brand) || a.model.localeCompare(b.model))
+  const counts = facetCounts(indexPaddles(paddles), '', {})
+  const facets = FACETS.map(({ key, label }) => `<li>${esc(label)}: ${counts[key].map((v) => esc(v.value)).join(', ')}</li>`).join('')
+  const items = sorted.map((paddle) => {
+    const image = paddleImageSrc(paddle)
+    const source = paddleSourceUrl(paddle.sourceUrl)
+    return `<li><h2>${esc(paddle.model)}</h2>` +
+      (image ? `<img src="${esc(image)}" alt="${esc(`${paddle.brand} ${paddle.model}`)}" width="260" height="210" loading="lazy">` : '') +
+      `<p>${esc(paddle.brand)} · ${esc(peso.format(paddle.pricePhp))} estimated</p>` +
+      (paddle.specs ? `<p>${esc(paddle.specs)}</p>` : '') +
+      (source ? `<a href="${esc(source)}" target="_blank" rel="noopener noreferrer">Explore ${esc(paddle.brand)}</a>` : '') +
+      `</li>`
+  }).join('')
+  const body =
+    `<main><nav aria-label="Breadcrumb"><a href="/">Home</a> / Paddles</nav><h1>Pickleball Paddles</h1><p>${esc(paddlesDescription(paddles.length))}</p>` +
+    `<section><h2>Filter by</h2><ul>${facets}</ul></section><ul>${items}</ul></main>`
+  const url = `${SITE_URL}/paddles`
+  return renderPage(
+    template,
+    {
+      title: PADDLES_TITLE,
+      description: paddlesDescription(paddles.length),
+      canonical: url,
+      image: PADDLES_IMAGE,
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: 'Pickleball Paddles',
+          url,
+          description: paddlesDescription(paddles.length),
+          inLanguage: 'en-PH',
+          image: imageObject(PADDLES_IMAGE, PADDLES_TITLE),
+          mainEntity: {
+            '@type': 'ItemList',
+            numberOfItems: sorted.length,
+            itemListElement: sorted.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: `${p.brand} ${p.model}`, ...(paddleImageSrc(p) ? { image: abs(paddleImageSrc(p)!) } : {}) })),
+          },
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: 'Paddles', item: url },
+          ],
+        },
       ],
     },
     body,
@@ -214,7 +330,7 @@ export function listPage(template: string, items: CourtIndexItem[]): string {
       title: LIST_TITLE,
       description: `Find ${items.length} pickleball courts in the Philippines with photos, opening hours, phone numbers, and directions.`,
       canonical: `${SITE_URL}/courts`,
-      image: items.find((x) => x.thumbnail)?.thumbnail ?? '/icon-512.png',
+      image: COURTS_IMAGE,
       jsonLd: [listJsonLd(items)],
     },
     listBodyHtml(items),

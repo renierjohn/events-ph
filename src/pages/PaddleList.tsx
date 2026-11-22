@@ -17,11 +17,13 @@ const COLLAPSED = 6
 
 function FacetGroup({ label, values, selected, onToggle }: { label: string; values: { value: string; count: number }[]; selected: string[]; onToggle: (value: string) => void }) {
   const [expanded, setExpanded] = useState(false)
+  // Collapsed by default; a group with active filters (e.g. from a shared link) starts open.
+  const [open, setOpen] = useState(selected.length > 0)
   const hidden = values.length - COLLAPSED
   // Selected values always stay visible, even when the list is collapsed.
   const shown = expanded || hidden <= 1 ? values : values.filter((v, i) => i < COLLAPSED || selected.includes(v.value))
   return (
-    <details className="paddle-facet" open>
+    <details className="paddle-facet" open={open} onToggle={e => setOpen(e.currentTarget.open)}>
       <summary><span>{label}</span>{selected.length > 0 && <span className="paddle-facet-selected">{selected.length}</span>}<span className="paddle-facet-chevron" aria-hidden="true" /></summary>
       <fieldset>
         <legend className="visually-hidden">{label}</legend>
@@ -78,6 +80,9 @@ export default function PaddleList() {
   const [limit, setLimit] = useState({ key: '', count: PAGE_SIZE })
   const [filtersOpen, setFiltersOpen] = useState(false)
   useEffect(() => { document.title = `Pickleball Paddles: Compare Prices & Specs | ${SITE_NAME}` }, [])
+  useEffect(() => {
+    if (paddles) document.querySelector('meta[name="description"]')?.setAttribute('content', `Compare ${paddles.length} pickleball paddles sold in the Philippines by brand, core thickness, shape, weight and feel, with estimated prices in PHP.`)
+  }, [paddles])
 
   const entries = useMemo(() => indexPaddles(paddles ?? []), [paddles])
   const counts = useMemo(() => facetCounts(entries, q, selection), [entries, q, selection])
@@ -118,14 +123,14 @@ export default function PaddleList() {
       <div className="filters">
         <label className="filter-field filter-search"><span>Search paddles</span><input type="search" placeholder="Brand, model, or spec (e.g. 16mm carbon)" value={q} onChange={e => setQuery(e.target.value)} /></label>
         <label className="filter-field"><span id="paddle-sort-label">Sort by</span><select aria-labelledby="paddle-sort-label" value={sort} onChange={e => update(next => { if (e.target.value === 'relevance') next.delete('sort'); else next.set('sort', e.target.value) })}>{Object.entries(SORTS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-        <button type="button" className="btn btn-outline paddle-filter-toggle" aria-expanded={filtersOpen} aria-controls="paddle-facets" onClick={() => setFiltersOpen(open => !open)}>Filters{active.length ? ` (${active.length})` : ''}</button>
+        <button type="button" className="btn btn-outline paddle-filter-toggle" aria-expanded={filtersOpen} aria-controls="paddle-facets" onClick={() => setFiltersOpen(open => !open)}>Advanced Search{active.length ? ` (${active.length})` : ''}<span className="paddle-filter-caret" aria-hidden="true" /></button>
       </div>
 
       {error ? <div className="empty-state" role="alert"><h2>We couldn’t load the paddles</h2><p>Please check your connection and try again.</p><button type="button" className="btn btn-primary" onClick={retry}>Try again</button></div>
         : paddles === null ? <p className="loading-state" role="status">Loading paddles…</p>
         : <div className="paddle-layout">
-          <aside id="paddle-facets" className={`paddle-facets${filtersOpen ? ' open' : ''}`} aria-label="Filter paddles">
-            <div className="paddle-facets-head"><h2>Filters{active.length > 0 && <span className="paddle-facets-badge">{active.length}</span>}</h2>{filtered && <button type="button" className="paddle-clear" onClick={clear}>Clear all</button>}</div>
+          <aside id="paddle-facets" className={`paddle-facets${filtersOpen ? ' open' : ''}`} aria-label="Advanced search">
+            <div className="paddle-facets-head"><h2>Advanced Search{active.length > 0 && <span className="paddle-facets-badge">{active.length}</span>}</h2>{filtered && <button type="button" className="paddle-clear" onClick={clear}>Clear all</button>}</div>
             {FACETS.map(({ key: facet, label }) => counts[facet].length > 0 && (
               <FacetGroup key={facet} label={label} values={counts[facet]} selected={selection[facet] ?? []} onToggle={value => toggle(facet, value)} />
             ))}

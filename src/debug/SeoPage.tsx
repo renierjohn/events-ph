@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import { api, type PageAudit } from './api.ts'
+import { api, type PageAudit, type Preview } from './api.ts'
 
-const SCOPES = ['all', 'home', 'list', 'court'] as const
+const SCOPES = ['all', 'home', 'list', 'paddles', 'legal', 'court'] as const
 
 export default function SeoPage() {
   const [data, setData] = useState<PageAudit[] | null>(null)
@@ -46,12 +46,14 @@ export default function SeoPage() {
         {pages.map((p) => {
           const worst = p.issues.some((i) => i.level === 'error') ? 'error' : p.issues.some((i) => i.level === 'warn') ? 'warn' : 'ok'
           return (
-            <details key={p.path} open={worst === 'error'}>
+            <details key={p.path} open={worst === 'error' || p.scope !== 'court'}>
               <summary>
                 <span className={`dbg-dot dbg-dot-${worst}`} />
                 {p.url.replace(/^https?:\/\/[^/]+/, '') || '/'}
                 <span className="muted small">{p.issues.length} issue(s)</span>
+                {p.preview.image && <img className="dbg-seo-thumb" src={localSrc(p.preview.image)} alt="" width={48} height={25} loading="lazy" />}
               </summary>
+              <SharePreview url={p.url} preview={p.preview} />
               {p.issues.length === 0 ? (
                 <p className="muted small">No issues.</p>
               ) : (
@@ -68,5 +70,44 @@ export default function SeoPage() {
         })}
       </div>
     </section>
+  )
+}
+
+/** Production image URLs point at events-ph.com; load them from the dev server so new images show before deploy. */
+const localSrc = (url: string) => url.replace(/^https?:\/\/(?:www\.)?events-ph\.com/, '')
+
+/** How the page looks when shared (Facebook / Messenger / X large card) and in Google results. */
+function SharePreview({ url, preview }: { url: string; preview: Preview }) {
+  const host = new URL(url).host
+  return (
+    <div className="dbg-preview">
+      <figure className="dbg-share-card">
+        {preview.image ? (
+          <img src={localSrc(preview.image)} alt={preview.imageAlt ?? ''} loading="lazy" />
+        ) : (
+          <div className="dbg-share-noimage">No og:image</div>
+        )}
+        <figcaption>
+          <span className="dbg-share-host">{host.toUpperCase()}</span>
+          <strong>{preview.title}</strong>
+          <span>{preview.description}</span>
+        </figcaption>
+      </figure>
+      <div className="dbg-google">
+        <span className="dbg-google-url">{host} › {new URL(url).pathname.replace(/^\//, '').replace(/\//g, ' › ') || ''}</span>
+        <span className="dbg-google-title">{preview.title}</span>
+        <span className="dbg-google-desc">{preview.description}</span>
+        <dl className="small muted">
+          <dt>og:image</dt>
+          <dd>{preview.image ? <a href={localSrc(preview.image)} target="_blank" rel="noreferrer">{preview.image}</a> : '—'}</dd>
+          <dt>Size</dt>
+          <dd>{preview.imageSize ?? 'not declared'}</dd>
+          <dt>Alt</dt>
+          <dd>{preview.imageAlt ?? '—'}</dd>
+          <dt>Twitter card</dt>
+          <dd>{preview.card ?? '—'}</dd>
+        </dl>
+      </div>
+    </div>
   )
 }

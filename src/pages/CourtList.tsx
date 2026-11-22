@@ -8,13 +8,16 @@ import { suggestCorrection, useMisspellings } from '../data/misspell.ts'
 // eslint-disable-next-line react/only-export-components
 export const PAGE_SIZE = 40
 
+const DEFAULT_SORT = 'popular'
+
 export default function CourtList() {
   const { courts, error } = useCourts()
   const misspellings = useMisspellings()
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
   const city = params.get('city') ?? ''
-  const sort = params.get('sort') ?? 'name'
+  // Default: most-reviewed first, then highest rated. Kept out of the URL so /courts stays the canonical link.
+  const sort = params.get('sort') ?? DEFAULT_SORT
   const filterKey = params.toString()
   const [pagination, setPagination] = useState({ key: filterKey, limit: PAGE_SIZE })
   const limit = pagination.key === filterKey ? pagination.limit : PAGE_SIZE
@@ -22,7 +25,9 @@ export default function CourtList() {
   const cities = useMemo(() => [...new Set((courts ?? []).map(c => c.city).filter(Boolean))].sort(), [courts])
   const shown = useMemo(() => {
     const results = filterCourts(courts ?? [], q, city)
-    return [...results].sort((a, b) => sort === 'rating'
+    return [...results].sort((a, b) => sort === 'popular'
+      ? (b.reviews ?? 0) - (a.reviews ?? 0) || (b.rating ?? -1) - (a.rating ?? -1) || a.name.localeCompare(b.name)
+      : sort === 'rating'
       ? (b.rating ?? -1) - (a.rating ?? -1) || (b.reviews ?? 0) - (a.reviews ?? 0)
       : sort === 'name-desc' ? b.name.localeCompare(a.name) : a.name.localeCompare(b.name))
   }, [courts, q, city, sort])
@@ -36,7 +41,7 @@ export default function CourtList() {
   }, [courts, q, city, misspellings, shown.length])
   const update = (key: string, value: string) => {
     const next = new URLSearchParams(params)
-    if (value) next.set(key, value); else next.delete(key)
+    if (value && !(key === 'sort' && value === DEFAULT_SORT)) next.set(key, value); else next.delete(key)
     setParams(next, { replace: true })
     setPagination({ key: next.toString(), limit: PAGE_SIZE })
   }
@@ -48,8 +53,8 @@ export default function CourtList() {
       <div className="filters">
         <label className="filter-field filter-search"><span>Search courts</span><input type="search" placeholder="Court name, city, or province" value={q} onChange={e => update('q', e.target.value)} /></label>
         <label className="filter-field"><span id="city-filter-label">City</span><select aria-labelledby="city-filter-label" value={city} onChange={e => update('city', e.target.value)}><option value="">All cities</option>{city && !cities.includes(city) && <option value={city}>{city}</option>}{cities.map(c => <option key={c}>{c}</option>)}</select></label>
-        <label className="filter-field"><span id="sort-filter-label">Sort by</span><select aria-labelledby="sort-filter-label" value={sort} onChange={e => update('sort', e.target.value)}><option value="name">Name: A–Z</option><option value="name-desc">Name: Z–A</option><option value="rating">Highest rated</option></select></label>
-        {(q || city || sort !== 'name') && shown.length > 0 && <button type="button" className="btn btn-outline filter-clear" onClick={clear}>Clear filters</button>}
+        <label className="filter-field"><span id="sort-filter-label">Sort by</span><select aria-labelledby="sort-filter-label" value={sort} onChange={e => update('sort', e.target.value)}><option value="popular">Most reviewed</option><option value="rating">Highest rated</option><option value="name">Name: A–Z</option><option value="name-desc">Name: Z–A</option></select></label>
+        {(q || city || sort !== DEFAULT_SORT) && shown.length > 0 && <button type="button" className="btn btn-outline filter-clear" onClick={clear}>Clear filters</button>}
       </div>
       {error && <div className="empty-state" role="alert"><h2>We couldn’t load the courts</h2><p>Please check your connection and try again.</p><button className="btn" onClick={() => window.location.reload()}>Try again</button></div>}
       {!courts && !error && <p className="loading-state" role="status">Finding your next court…</p>}

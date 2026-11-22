@@ -80,8 +80,10 @@ export default {
     if (route.kind === 'court') return serveCourt(env, origin, route.slug)
 
     if (pathname === '/courts/') return Response.redirect(`${origin}/courts`, 301)
-    const path = pathname === '/' ? '/home.html' : pathname === '/courts' ? '/courts/index.html' : pathname
-    const res = await staticFile(env, origin, path + url.search)
+    if (pathname === '/paddles/') return Response.redirect(`${origin}/paddles${url.search}`, 301)
+    // Prebuilt crawler pages; filters live in the query string, so /paddles?brand=X shares one canonical page.
+    const path = pathname === '/' ? '/home.html' : pathname === '/courts' ? '/courts/index.html' : pathname === '/paddles' ? '/paddles.html' : pathname
+    const res = await staticFile(env, origin, path === pathname ? path + url.search : path)
     if (res.status === 404 && !/\.[a-z0-9]+$/i.test(pathname)) return shell(env, origin, 404)
     return res
   },

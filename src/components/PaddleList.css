@@ -1,4 +1,7 @@
 .filters .paddle-filter-toggle { display: none; min-height: 48px; }
+/* Caret flips up while the filter panel is open. */
+.paddle-filter-caret { width: 7px; height: 7px; margin-left: 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .18s; }
+.paddle-filter-toggle[aria-expanded="true"] .paddle-filter-caret { transform: rotate(-135deg) translateY(-2px); }
 .paddle-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; }
 .paddle-facets { position: sticky; top: calc(var(--topbar-h, 84px) + 12px); max-height: calc(100vh - var(--topbar-h, 84px) - 24px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
 .paddle-facets-head { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: var(--surface); border-bottom: 1px solid var(--line); }
@@ -60,6 +63,21 @@
   .paddle-facets.open { display: block; }
   .paddle-facets-apply { display: block; position: sticky; bottom: 0; padding: 12px 18px; background: var(--surface); border-top: 1px solid var(--line); }
   .paddle-facets-apply .btn { width: 100%; min-height: 48px; }
+}
+/* Phones: two compact columns. */
+@media (max-width: 600px) {
+  .paddle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .paddle-result { border-radius: 12px; }
+  .paddle-result-visual { height: 140px; padding: 8px; }
+  .paddle-result-body { padding: 10px; }
+  .paddle-result-brand { font-size: .64rem; }
+  .paddle-result h2 { font-size: .85rem; line-height: 1.35; }
+  .paddle-result-chips { gap: 4px; }
+  .paddle-result-chips .chip { font-size: .62rem; padding: 2px 6px; }
+  .paddle-result-specs { font-size: .7rem; line-height: 1.5; -webkit-line-clamp: 2; }
+  .paddle-directory .paddle-price { font-size: .9rem; margin-bottom: 6px; }
+  .paddle-directory .paddle-source { font-size: .72rem; padding-top: 8px; }
+  .paddle-zoom-hint { font-size: .6rem; padding: 3px 7px; }
 }
 /* Share bar at the bottom of the filters panel: compact icon buttons that fit the 260px sidebar. */
 .paddle-facets-share { gap: 6px; margin: 0; padding: 14px 18px 18px; border-top: 1px solid var(--line); }

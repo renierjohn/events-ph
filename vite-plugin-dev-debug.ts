@@ -122,6 +122,7 @@ function courtSummaries() {
       name: c.name,
       city: c.city,
       province: c.province,
+      address: c.address,
       thumbnail: c.thumbnail,
       images: c.images.length,
       complete: c.r2.complete,

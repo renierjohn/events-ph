@@ -93,7 +93,7 @@ export function NearbyMap({ court, location, nearby, radiusKm, highlight, fullsc
         interactive: false,
       }).addTo(m)
       const origin = L.marker([lat, lng], {
-        icon: L.divIcon({ className: court ? '' : 'location-marker', html: court ? '<div class="pin-here"><span>🏓</span></div>' : '<div class="pin-location"><span></span></div>', iconSize: [40, 48], iconAnchor: court ? [20, 46] : [20, 24] }),
+        icon: L.divIcon({ className: court ? '' : 'location-marker', html: court ? '<div class="pin-here"><span><img src="/logo.png" alt="" width="26" height="26"></span></div>' : '<div class="pin-location"><span></span></div>', iconSize: [40, 48], iconAnchor: court ? [20, 46] : [20, 24] }),
         zIndexOffset: 1000,
         interactive: Boolean(court),
         keyboard: Boolean(court),

@@ -1,5 +1,6 @@
-import { describe, expect, test } from 'vitest'
-import { courtJsonLd, homePage, jsonLdScript, legalPage, llmsTxt, sitemapXml } from '../seo-body.ts'
+import { afterEach, describe, expect, test } from 'vitest'
+import { courtJsonLd, courtPage, homePage, jsonLdScript, legalPage, listPage, llmsTxt, paddlesPage, setImageInfo, sitemapXml } from '../seo-body.ts'
+import { auditHtml } from '../scripts/lib/seo-audit.ts'
 import type { Paddle } from '../src/types/paddle.ts'
 import type { CourtIndexItem } from '../src/types/court.ts'
 import { makeCourt } from './fixtures/court.ts'
@@ -47,7 +48,6 @@ test.each(['privacy', 'terms'] as const)('prebuilt %s page has its own canonical
   expect(html).not.toContain('Page not found')
 })
 
-import { courtPage } from '../seo-body.ts'
 import { toIndexItem } from '../scripts/lib/courtsIndex.ts'
 
 test('prebuilt page lists courts within 5 km', () => {
@@ -67,4 +67,55 @@ test('llmsTxt lists courts before the Optional section', () => {
   expect(out).toContain('- [A \\[Court\\]](https://events-ph.com/courts/a-court): Cebu')
   expect(out.indexOf('## Courts')).toBeLessThan(out.indexOf('## Optional'))
   expect(llmsTxt(base, [])).toBe(base)
+})
+
+const TPL = '<html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>x</title></head><body><div id="root"></div></body></html>'
+
+describe('share image tags', () => {
+  afterEach(() => setImageInfo(() => null))
+
+  test('home: banner with build-time size, alt = page title', () => {
+    setImageInfo((src) => (src === '/images/banner.png' ? { width: 1200, height: 630, type: 'image/png' } : null))
+    const html = homePage(TPL, [])
+    for (const tag of [
+      '<meta property="og:image" content="https://events-ph.com/images/banner.png">',
+      '<meta property="og:image:width" content="1200">',
+      '<meta property="og:image:height" content="630">',
+      '<meta property="og:image:type" content="image/png">',
+      '<meta property="og:image:alt" content="Pickleball Courts in the Philippines | Events PH">',
+      '<meta name="twitter:image" content="https://events-ph.com/images/banner.png">',
+      '<meta name="twitter:image:alt" content="Pickleball Courts in the Philippines | Events PH">',
+      '<meta name="twitter:card" content="summary_large_image">',
+      'max-image-preview:large',
+    ]) expect(html).toContain(tag)
+    expect(html).toContain('"@type":"SearchAction"')
+    expect(html).toContain('"width":1200,"height":630')
+  })
+
+  test('court: alt = court name, size from its photo', () => {
+    setImageInfo(() => ({ width: 1600, height: 900, type: 'image/webp' }))
+    const c = makeCourt({ name: 'Ace & Co Court' })
+    const html = courtPage(TPL, c)
+    expect(html).toContain('<meta property="og:image:alt" content="Ace &amp; Co Court">')
+    expect(html).toContain('<meta property="og:image:type" content="image/webp">')
+    expect(html).toContain('<meta property="og:image:width" content="1600">')
+  })
+
+  test('unknown size: no width/height/type tags, alt still set', () => {
+    const html = listPage(TPL, [])
+    expect(html).toContain('<meta property="og:image" content="https://events-ph.com/images/courts-banner.png">')
+    expect(html).toContain('<meta property="og:image:alt" content="Pickleball Courts in the Philippines | Events PH">')
+    expect(html).not.toContain('og:image:width')
+  })
+
+  test('paddles: crawlable page with its own share image', () => {
+    const paddles: Paddle[] = [{ id: 'p1', brand: 'Selkirk', model: 'OMNI', originalPrice: 1, currency: 'PHP', exchangeRateToPhp: 1, pricePhp: 18989, specs: 'Core: 16mm', productReference: '', sourceUrl: 'https://example.com' }]
+    const html = paddlesPage(TPL, paddles)
+    expect(html).toContain('<link rel="canonical" href="https://events-ph.com/paddles">')
+    expect(html).toContain('<meta property="og:image" content="https://events-ph.com/images/paddles-banner.png">')
+    expect(html).toContain('<meta property="og:image:alt" content="Pickleball Paddles: Compare Prices &amp; Specs | Events PH">')
+    expect(html).toContain('<h2>OMNI</h2>')
+    expect(html).toContain('"@type":"CollectionPage"')
+    expect(auditHtml(html, 'https://events-ph.com/paddles').filter((i) => i.level === 'error')).toEqual([])
+  })
 })

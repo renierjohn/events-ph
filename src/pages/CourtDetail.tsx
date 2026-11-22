@@ -73,7 +73,7 @@ export default function CourtDetail() {
             {court.images.length ? (
               <Gallery images={court.images} name={court.name} />
             ) : (
-              <div className="gal-empty">🏓</div>
+              <div className="gal-empty" aria-hidden="true"><img className="card-img-logo" src="/logo.png" alt="" width={96} height={96} /></div>
             )}
           </div>
           <aside className="court-side">

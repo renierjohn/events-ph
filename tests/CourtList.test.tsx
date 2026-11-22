@@ -81,3 +81,18 @@ test('offers "Did you mean" from misspell.json and fuzzy matching, and applies i
   fireEvent.change(search, { target: { value: 'Taguig' } })
   expect(screen.queryByText(/Did you mean/)).toBeNull()
 })
+
+test('defaults to most reviewed, then highest rated', async () => {
+  const mixed: CourtIndexItem[] = [
+    { ...courts[0], slug: 'a', name: 'A few reviews', rating: 5, reviews: 2 },
+    { ...courts[0], slug: 'b', name: 'B many reviews, 4.2', rating: 4.2, reviews: 80 },
+    { ...courts[0], slug: 'c', name: 'C many reviews, 4.8', rating: 4.8, reviews: 80 },
+    { ...courts[0], slug: 'd', name: 'D no reviews', rating: null, reviews: null },
+  ]
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(mixed), { headers: { 'content-type': 'application/json' } })))
+  renderList()
+  await screen.findByText('4 courts')
+  expect([...document.querySelectorAll('.card-title')].map(t => t.textContent)).toEqual(['C many reviews, 4.8', 'B many reviews, 4.2', 'A few reviews', 'D no reviews'])
+  expect((screen.getByLabelText('Sort by') as HTMLSelectElement).value).toBe('popular')
+  expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull()
+})

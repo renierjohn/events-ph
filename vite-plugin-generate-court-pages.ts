@@ -1,7 +1,8 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { Plugin } from 'vite'
-import { courtPage, homePage, legalPage, listPage, llmsTxt, sitemapXml } from './seo-body.ts'
+import { courtPage, homePage, legalPage, listPage, llmsTxt, paddlesPage, setImageInfo, sitemapXml } from './seo-body.ts'
+import { imageFileInfo } from './scripts/lib/imageSize.ts'
 import { SITE_URL } from './src/data/seo.ts'
 import type { Court } from './src/types/court.ts'
 import { toIndexItem } from './scripts/lib/courtsIndex.ts'
@@ -23,6 +24,23 @@ function localCourts(): Court[] {
     .sort((a, b) => a.name.localeCompare(b.name))
 }
 
+/**
+ * og:image size for a site path, read from the file header at build time. Court photos live on R2 in production,
+ * but the build machine has the same files in public/courts (that's where court data is read from).
+ */
+export function publicImageInfo(publicDir: string) {
+  const cache = new Map<string, ReturnType<typeof imageFileInfo>>()
+  return (src: string) => {
+    if (!src.startsWith('/') || src.includes('..')) return null
+    if (!cache.has(src)) {
+      const info = imageFileInfo(join(publicDir, src))
+      if (!info) console.warn(`generate-court-pages: can't read image size of ${src}; og:image:width/height omitted`)
+      cache.set(src, info)
+    }
+    return cache.get(src)!
+  }
+}
+
 /** Writes dist/courts/<slug>.html, dist/courts/index.html, sitemap.xml, robots.txt, llms.txt and redirects.json. */
 export function generateCourtPages(): Plugin {
   let outDir = 'dist'
@@ -34,6 +52,7 @@ export function generateCourtPages(): Plugin {
     },
     closeBundle() {
       const template = readFileSync(join(outDir, 'index.html'), 'utf8')
+      setImageInfo(publicImageInfo(resolve('public')))
       const includePending = process.env.INCLUDE_PENDING === '1'
       const deleted = loadDeleted()
       const all = localCourts()
@@ -45,6 +64,7 @@ export function generateCourtPages(): Plugin {
       writeFileSync(join(outDir, 'courts', 'index.html'), listPage(template, courts.map(toIndexItem)))
       // index.html stays a clean SPA shell (the worker serves it for 404s); the home page gets its own file.
       writeFileSync(join(outDir, 'home.html'), homePage(template, courts.map(toIndexItem), readPaddles(resolve('public/paddle.json'))))
+      writeFileSync(join(outDir, 'paddles.html'), paddlesPage(template, readPaddles(resolve('public/paddle.json'))))
       writeFileSync(join(outDir, 'privacy.html'), legalPage(template, 'privacy'))
       writeFileSync(join(outDir, 'terms.html'), legalPage(template, 'terms'))
       writeFileSync(join(outDir, 'sitemap.xml'), sitemapXml(courts.map((c) => c.slug)))

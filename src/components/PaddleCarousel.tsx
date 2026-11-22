@@ -129,7 +129,7 @@ export default function PaddleCarousel({ paddles, error, onRetry }: { paddles: P
                 <div className="paddle-card-body"><h3>{paddle.model}</h3><p className="paddle-price">{new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 2 }).format(paddle.pricePhp)} <span>est.</span></p>
                   <p className="paddle-specs">{paddle.specs || paddle.productReference || 'Explore the brand for paddle details.'}</p>
                   {paddle.specs && paddle.productReference && <p className="paddle-reference">{paddle.productReference}</p>}
-                  {paddle.image && paddleSourceUrl(paddle.image.pageUrl || paddle.image.sourceUrl) && <a className="paddle-image-source" href={paddleSourceUrl(paddle.image.pageUrl || paddle.image.sourceUrl)!} target="_blank" rel="noopener noreferrer">Image source ↗</a>}
+                  {paddle.image && paddleSourceUrl(paddle.image.pageUrl || paddle.image.sourceUrl) && <a className="paddle-image-source" href={paddleSourceUrl(paddle.image.pageUrl || paddle.image.sourceUrl)!} target="_blank" rel="noopener noreferrer" aria-label={`Buy Here: ${paddle.model} (opens in a new tab)`}>Buy Here <span aria-hidden="true">↗</span></a>}
                   {source ? <a className="paddle-source" href={source} target="_blank" rel="noopener noreferrer" aria-label={`Explore ${paddle.brand} source (opens in a new tab)`}>Explore {paddle.brand} <span aria-hidden="true">↗</span></a> : <span className="paddle-source-unavailable">Source unavailable</span>}
                 </div>
               </div>
