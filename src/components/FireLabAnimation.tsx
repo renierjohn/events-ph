@@ -6,6 +6,8 @@ const LABELS: Record<FireLabAnimationKind, string> = {
   rally: 'Animated court: the serve and return each bounce once before players volley, and nobody volleys inside the kitchen.',
   scoring: 'Animated scoreboard calling a doubles score: serving team, receiving team, then server number.',
   shoes: 'Animated court shoe shuffling side to side, showing lateral support and a herringbone sole.',
+  dupr: 'Animated DUPR rating scale from 2 to 8: a rating marker moves up after beating a stronger team, up a little after a close loss to a stronger team, and down after a big loss to a weaker team.',
+  paddle: 'Animated paddle changing shape: a standard shape with a big sweet spot for control, an elongated shape with a smaller sweet spot for power, then a hybrid shape for all-court play.',
   strategy: 'Animated court: the serving team hits a third shot drop into the kitchen, moves up together to the kitchen line, then both teams dink.',
 }
 
@@ -17,7 +19,7 @@ export default function FireLabAnimation({ kind, compact = false, playing: playi
   const reduced = useReducedMotion()
   const [paused, setPaused] = useState(false)
   const playing = !reduced && (compact ? !!playingProp : !paused)
-  const scene = kind === 'rally' ? <Rally /> : kind === 'scoring' ? <Scoring compact={compact} playing={playing} /> : kind === 'shoes' ? <Shoes /> : <Strategy />
+  const scene = kind === 'rally' ? <Rally /> : kind === 'scoring' ? <Scoring compact={compact} playing={playing} /> : kind === 'shoes' ? <Shoes /> : kind === 'dupr' ? <Dupr /> : kind === 'paddle' ? <Paddle /> : <Strategy />
   if (compact) return <div className={`fl-anim fl-anim-${kind} fl-anim-compact${playing ? '' : ' fl-paused'}`} aria-hidden="true">{scene}</div>
   return (
     <figure className="fl-figure">
@@ -163,6 +165,54 @@ function Strategy() {
       <text className="fl-caption fl-cap-s1" x="220" y="38" textAnchor="middle">Third shot drop</text>
       <text className="fl-caption fl-cap-s2" x="220" y="38" textAnchor="middle">Move up together</text>
       <text className="fl-caption fl-cap-s3" x="220" y="38" textAnchor="middle">Dink and be patient</text>
+    </svg>
+  )
+}
+
+/** DUPR scale (2.000 to 8.000): the rating marker moves with each result. Changes are exaggerated so they are visible. */
+function Dupr() {
+  const ticks = [2, 3, 4, 5, 6, 7, 8]
+  return (
+    <svg viewBox="0 0 440 220" aria-hidden="true">
+      <text className="fl-label" x="220" y="200" textAnchor="middle">DUPR RATING · 2.000 TO 8.000</text>
+      <rect className="fl-dupr-track" x="40" y="118" width="360" height="12" rx="6" />
+      <rect className="fl-dupr-fill" x="40" y="118" width="360" height="12" rx="6" />
+      {ticks.map(t => (
+        <g key={t}>
+          <line className="fl-line" x1={40 + (t - 2) * 60} y1="136" x2={40 + (t - 2) * 60} y2="144" />
+          <text className="fl-dupr-tick" x={40 + (t - 2) * 60} y="162" textAnchor="middle">{t}</text>
+        </g>
+      ))}
+      <g className="fl-dupr-marker">
+        <path className="fl-dupr-pin" d="M0 112 L-9 98 H9 Z" />
+        <circle className="fl-dupr-dot" cx="0" cy="124" r="10" />
+      </g>
+      <text className="fl-caption fl-cap-d0" x="220" y="52" textAnchor="middle">Your rating: 3.500</text>
+      <text className="fl-caption fl-cap-d1" x="220" y="52" textAnchor="middle">Beat a stronger team: up</text>
+      <text className="fl-caption fl-cap-d2" x="220" y="52" textAnchor="middle">Close loss to a stronger team: up a little</text>
+      <text className="fl-caption fl-cap-d3" x="220" y="52" textAnchor="middle">Big loss to a weaker team: down</text>
+    </svg>
+  )
+}
+
+/** Top-down paddle that changes shape: standard (control), elongated (power), hybrid (all-court). The sweet spot shrinks as the face gets longer. */
+function Paddle() {
+  return (
+    <svg viewBox="0 0 440 220" aria-hidden="true">
+      <g className="fl-pad-speed">
+        <path d="M352 92 h44 M362 110 h52 M352 128 h44" />
+      </g>
+      <rect className="fl-pad-handle" x="52" y="98" width="96" height="24" rx="8" />
+      <rect className="fl-pad-collar" x="140" y="94" width="14" height="32" rx="4" />
+      <g className="fl-pad-face">
+        <rect className="fl-pad-edge" x="150" y="56" width="180" height="108" rx="42" />
+        <rect className="fl-pad-surface" x="157" y="63" width="166" height="94" rx="36" />
+        <ellipse className="fl-pad-sweet" cx="246" cy="110" rx="34" ry="30" />
+      </g>
+      <text className="fl-caption fl-cap-p1" x="220" y="36" textAnchor="middle">Standard: big sweet spot, more control</text>
+      <text className="fl-caption fl-cap-p2" x="220" y="36" textAnchor="middle">Elongated: more reach and power</text>
+      <text className="fl-caption fl-cap-p3" x="220" y="36" textAnchor="middle">Hybrid: a bit of both</text>
+      <text className="fl-label" x="220" y="200" textAnchor="middle">SHAPE · SWEET SPOT · POWER</text>
     </svg>
   )
 }

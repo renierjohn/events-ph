@@ -115,6 +115,43 @@
 @keyframes fl-cap-s2 { 0%, 28% { opacity: 0; } 32%, 46% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @keyframes fl-cap-s3 { 0%, 50% { opacity: 0; } 54%, 90% { opacity: 1; } 94%, 100% { opacity: 0; } }
 
+/* ---------- dupr: rating marker moves along the 2–8 scale ---------- */
+.fl-dupr-track { fill: rgb(255 255 255 / .18); }
+.fl-dupr-fill { fill: #e4ed95; transform-box: fill-box; transform-origin: left center; animation: fl-dupr-fill 10s ease-in-out infinite; }
+.fl-dupr-tick { fill: rgb(255 255 255 / .85); font: 700 13px/1 system-ui, sans-serif; }
+.fl-dupr-marker { animation: fl-dupr 10s ease-in-out infinite; }
+.fl-dupr-dot { fill: #fff; stroke: #14532d; stroke-width: 3; }
+.fl-dupr-pin { fill: #fff; }
+.fl-cap-d0 { animation: fl-cap-d0 10s infinite; }
+.fl-cap-d1 { animation: fl-cap-d1 10s infinite; }
+.fl-cap-d2 { animation: fl-cap-d2 10s infinite; }
+.fl-cap-d3 { animation: fl-cap-d3 10s infinite; }
+/* x = 40 + (rating − 2) × 60: 3.5 → 130, 4.1 → 166, 4.2 → 172, 3.8 → 148 */
+@keyframes fl-dupr { 0%, 18% { transform: translateX(130px); } 25%, 43% { transform: translateX(166px); } 50%, 68% { transform: translateX(172px); } 75%, 93% { transform: translateX(148px); } 100% { transform: translateX(130px); } }
+@keyframes fl-dupr-fill { 0%, 18% { transform: scaleX(.25); } 25%, 43% { transform: scaleX(.35); } 50%, 68% { transform: scaleX(.367); } 75%, 93% { transform: scaleX(.3); } 100% { transform: scaleX(.25); } }
+@keyframes fl-cap-d0 { 0%, 1% { opacity: 0; } 4%, 18% { opacity: 1; } 22%, 100% { opacity: 0; } }
+@keyframes fl-cap-d1 { 0%, 22% { opacity: 0; } 26%, 43% { opacity: 1; } 47%, 100% { opacity: 0; } }
+@keyframes fl-cap-d2 { 0%, 47% { opacity: 0; } 51%, 68% { opacity: 1; } 72%, 100% { opacity: 0; } }
+@keyframes fl-cap-d3 { 0%, 72% { opacity: 0; } 76%, 93% { opacity: 1; } 97%, 100% { opacity: 0; } }
+
+/* ---------- paddle: shape changes control vs power ---------- */
+.fl-pad-handle { fill: #1f2937; stroke: #fff; stroke-width: 2; }
+.fl-pad-collar { fill: #e4ed95; }
+.fl-pad-edge { fill: #e4ed95; }
+.fl-pad-surface { fill: #0f3d26; }
+.fl-pad-face { transform-box: fill-box; transform-origin: left center; animation: fl-pad-face 9s ease-in-out infinite; }
+.fl-pad-sweet { fill: rgb(134 239 172 / .55); stroke: #86efac; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: fl-pad-sweet 9s ease-in-out infinite; }
+.fl-pad-speed path { stroke: #fff; stroke-width: 4; stroke-linecap: round; fill: none; }
+.fl-pad-speed { opacity: 0; animation: fl-pad-speed 9s ease-in-out infinite; }
+.fl-cap-p1 { animation: fl-cap-s1 9s infinite; }
+.fl-cap-p2 { animation: fl-cap-p2 9s infinite; }
+.fl-cap-p3 { animation: fl-cap-p3 9s infinite; }
+@keyframes fl-pad-face { 0%, 26% { transform: scale(1, 1); } 36%, 60% { transform: scale(1.12, .82); } 70%, 92% { transform: scale(1.06, .91); } 100% { transform: scale(1, 1); } }
+@keyframes fl-pad-sweet { 0%, 26% { transform: scale(1.25); } 36%, 60% { transform: scale(.75); } 70%, 92% { transform: scale(1); } 100% { transform: scale(1.25); } }
+@keyframes fl-pad-speed { 0%, 30% { opacity: 0; transform: translateX(-12px); } 38%, 58% { opacity: 1; transform: translateX(8px); } 64%, 100% { opacity: 0; transform: translateX(8px); } }
+@keyframes fl-cap-p2 { 0%, 30% { opacity: 0; } 35%, 60% { opacity: 1; } 64%, 100% { opacity: 0; } }
+@keyframes fl-cap-p3 { 0%, 64% { opacity: 0; } 69%, 92% { opacity: 1; } 96%, 100% { opacity: 0; } }
+
 /* Pause control and paused/still state (cards stay still until hovered or focused). */
 .fl-figure { margin: 0; display: grid; gap: 8px; justify-items: end; }
 .fl-figure .fl-anim { width: 100%; }
@@ -127,7 +164,8 @@
 .fl-paused .fl-digit, .fl-paused .fl-note { animation: none !important; }
 /* Still previews show a meaningful frame rather than the empty start of the loop. */
 .fl-anim-compact.fl-paused .fl-ball-track, .fl-anim-compact.fl-paused .fl-drop-track { animation-delay: -4.6s; }
-.fl-anim-compact.fl-paused .fl-team { animation-delay: -4.6s; }
+.fl-anim-compact.fl-paused .fl-team, .fl-anim-compact.fl-paused .fl-dupr-marker, .fl-anim-compact.fl-paused .fl-dupr-fill,
+  .fl-anim-compact.fl-paused .fl-pad-face, .fl-anim-compact.fl-paused .fl-pad-sweet, .fl-anim-compact.fl-paused .fl-pad-speed { animation-delay: -4.6s; }
 .fl-anim-compact.fl-paused .fl-bounce, .fl-anim-compact.fl-paused .fl-caption { animation-delay: -4.6s; }
 
 /* Reduced motion: show the finished state, no movement. */
@@ -138,4 +176,9 @@
   .fl-bounce, .fl-cap-3, .fl-cap-s3 { opacity: 1; }
   .fl-team { transform: translateX(140px); }
   .fl-drop-track { transform: translate(240px, 100px); }
+  .fl-dupr-marker { transform: translateX(166px); }
+  .fl-dupr-fill { transform: scaleX(.35); }
+  .fl-cap-d1 { opacity: 1; }
+  .fl-pad-sweet { transform: scale(1.25); }
+  .fl-cap-p1 { opacity: 1; }
 }

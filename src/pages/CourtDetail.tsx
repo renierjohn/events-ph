@@ -78,6 +78,7 @@ export default function CourtDetail() {
           </div>
           <aside className="court-side">
             <button ref={opButton} type="button" className="btn btn-outline op-cta op-cta-court" onClick={op.openMatch}><Icon name="play" />Create OP Match</button>
+            <Link className="btn btn-outline op-cta op-cta-court" to="/firelab"><img className="op-cta-logo" src="/logo.png" alt="" width={20} height={20} />Explore FireLab</Link>
             <div className="info-card">
               <h2 className="info-heading">Plan your visit</h2>
               <ul className="info-list">

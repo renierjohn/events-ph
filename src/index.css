@@ -762,3 +762,12 @@ button.chip-map { min-height: 44px; }
 /* Phones: the logo already links home, so drop the Home item to keep the menu on one line. */
 @media (max-width: 600px) { .nav .nav-home { display: none; } }
 @media (max-width: 700px) { html:has(.firelab-toc) { scroll-padding-bottom: 72px; } }
+
+/* Courts directory: "Nearby Place" filter + distance badge on cards */
+.card { position: relative; }
+.card-dist { position: absolute; top: .6rem; right: .6rem; z-index: 1; padding: .2rem .6rem; border-radius: 999px; background: rgb(17 24 39 / .8); color: #fff; font-size: .78rem; font-weight: 600; }
+.filter-nearby { min-height: 48px; flex: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.filter-nearby .icon { width: 18px; height: 18px; }
+.nearby-error { color: #b42318; margin: -8px 0 16px; font-size: .9rem; }
+.op-cta-logo { width: 20px; height: 20px; object-fit: contain; flex: none; }
+.firelab-card-top { display: flex; align-items: center; gap: 10px; margin: 0; }

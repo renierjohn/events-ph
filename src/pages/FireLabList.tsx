@@ -22,10 +22,9 @@ export default function FireLabList() {
                 onFocus={() => setActive(article.slug)} onBlur={() => setActive(null)}>
                 {article.animation && <FireLabAnimation kind={article.animation} compact playing={active === article.slug} />}
                 <div className="card-body">
-                  <span className="chip">{article.category}</span>
+                  <p className="firelab-card-top"><span className="chip">{article.category}</span><span className="small muted">{article.readMinutes} min read</span></p>
                   <h2 className="card-title"><Link to={`/firelab/${article.slug}`}>{article.title}</Link></h2>
                   <p className="muted">{article.description}</p>
-                  <p className="card-meta small muted">{article.readMinutes} min read</p>
                 </div>
               </li>
             ))}

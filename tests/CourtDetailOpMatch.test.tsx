@@ -19,11 +19,14 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 const mount = (url = '/courts/smash') => render(<MemoryRouter initialEntries={[url]}><Routes><Route path="/courts/:slug" element={<CourtDetail />} /></Routes></MemoryRouter>)
 
-test('Create OP Match sits above Plan your visit and replaces the court grid', async () => {
+test('Create OP Match and Explore FireLab sit above Plan your visit and replaces the court grid', async () => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify({ session: newSession('Homepage match', 'doubles', 1, ['W', 'X', 'Y', 'Z']), open: false }))
   const { container } = mount()
   const button = await screen.findByRole('button', { name: 'Create OP Match' })
-  expect(button.nextElementSibling?.querySelector('h2')?.textContent).toBe('Plan your visit')
+  const fireLab = screen.getByRole('link', { name: 'Explore FireLab' })
+  expect(button.nextElementSibling).toBe(fireLab)
+  expect(fireLab.getAttribute('href')).toBe('/firelab')
+  expect(fireLab.nextElementSibling?.querySelector('h2')?.textContent).toBe('Plan your visit')
   fireEvent.click(button)
   expect(container.querySelector('.court-grid')).toBeNull()
   expect(screen.getByRole('heading', { level: 2, name: 'OP Match generator' })).toBe(document.activeElement)

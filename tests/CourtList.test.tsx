@@ -96,3 +96,21 @@ test('defaults to most reviewed, then highest rated', async () => {
   expect((screen.getByLabelText('Sort by') as HTMLSelectElement).value).toBe('popular')
   expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull()
 })
+
+test('"Nearby Place" filters to courts within 5 km, nearest first, with distance badges', async () => {
+  const spread: CourtIndexItem[] = [
+    { ...courts[0], slug: 'far', name: 'Far court', coordinates: { lat: 14.1, lng: 121 } },
+    { ...courts[0], slug: 'mid', name: 'Mid court', coordinates: { lat: 14.02, lng: 121 } },
+    { ...courts[0], slug: 'near', name: 'Near court', coordinates: { lat: 14.001, lng: 121 } },
+  ]
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(spread), { headers: { 'content-type': 'application/json' } })))
+  vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition: (ok: PositionCallback) => ok({ coords: { latitude: 14, longitude: 121 } } as GeolocationPosition) } })
+  renderList()
+  await screen.findByText('3 courts')
+  fireEvent.click(screen.getByRole('button', { name: 'Nearby Place' }))
+  expect([...document.querySelectorAll('.card-title')].map(t => t.textContent)).toEqual(['Near court', 'Mid court'])
+  expect([...document.querySelectorAll('.card-dist')].map(t => t.textContent)).toEqual(['111 m away', '2.2 km away'])
+  fireEvent.click(screen.getByRole('button', { name: 'Nearby Place' }))
+  expect(cards()).toBe(3)
+  expect(document.querySelector('.card-dist')).toBeNull()
+})

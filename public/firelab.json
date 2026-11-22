@@ -976,5 +976,608 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "what-is-dupr-rating",
+    "title": "What Is DUPR Rating?",
+    "description": "Learn what a DUPR rating is, how the 2.000 to 8.000 scale works, how matches change your rating and how to get rated.",
+    "category": "Ratings",
+    "readMinutes": 5,
+    "updated": "November 2026",
+    "publishedDate": "2026-11-22",
+    "updatedDate": "2026-11-22",
+    "animation": "dupr",
+    "sections": [
+      {
+        "id": "what-is-dupr",
+        "title": "What DUPR Means",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "DUPR stands for Dynamic Universal Pickleball Rating. It is one rating system for every player, whatever their age, gender or location. Clubs, open play groups and tournaments use it to make fair matches and to place players in the right bracket."
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "It is “dynamic” because your rating changes after each match you record. It is “universal” because the same scale is used everywhere, so a 3.500 in Manila should mean the same thing as a 3.500 in Cebu or abroad."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rating-scale",
+        "title": "The 2.000 to 8.000 Scale",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "DUPR ratings run from 2.000 to 8.000 and are shown with three decimals, such as 3.742. A higher number means a stronger player. As a rough guide:"
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "2.000–2.999:"
+                    ]
+                  },
+                  " new players learning the rules, serve and return."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "3.000–3.999:"
+                    ]
+                  },
+                  " recreational players who can keep a rally going and are starting to dink and drop."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "4.000–4.999:"
+                    ]
+                  },
+                  " strong club players with consistent third shots, resets and good court position."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "5.000 and up:"
+                    ]
+                  },
+                  " advanced and tournament players, up to the top professionals."
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "You have a separate rating for singles and for doubles, because the two games need different skills."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "how-it-works",
+        "title": "How Your Rating Changes",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "DUPR looks at who you played and how the score turned out, not only whether you won."
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Score matters:"
+                    ]
+                  },
+                  " winning 11–2 counts for more than winning 11–9. A close loss to a stronger team can still raise your rating."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Opponents matter:"
+                    ]
+                  },
+                  " beating higher-rated players moves you up more than beating lower-rated players."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Recent matches matter more:"
+                    ]
+                  },
+                  " newer results count more than old ones, so your rating follows your current level."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Reliability:"
+                    ]
+                  },
+                  " DUPR also shows how reliable your rating is. It goes up as you play more matches against more different players."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "get-rated",
+        "title": "How to Get a DUPR Rating",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "Create a free account in the DUPR app or on the DUPR website."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Play matches and record the scores. Your opponents confirm the result in the app."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Join clubs, leagues or tournaments that submit results to DUPR. Their matches are added for you."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "After your first recorded matches, you get a starting rating that settles as you play more."
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "h3",
+            "children": [
+              "Do casual games count?"
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "Only matches that are recorded in DUPR count. A friendly game at open play affects your rating only if someone records it and the players confirm it."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tips",
+        "title": "Tips for New Players",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "Don’t worry about your first number. It moves quickly while your reliability is low."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Record matches against a mix of players, not only the same group."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Play every point to the end. The final score margin affects your rating."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Use your rating to find fair games and the right tournament division, not as a goal by itself."
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "does-paddle-matter-playing-style",
+    "title": "Does Your Paddle Matter for Your Playing Style?",
+    "description": "How paddle weight, shape, core thickness, face material and grip size change control, power and spin, and how to match a paddle to the way you play.",
+    "category": "Gear",
+    "readMinutes": 6,
+    "updated": "November 2026",
+    "publishedDate": "2026-11-22",
+    "updatedDate": "2026-11-22",
+    "animation": "paddle",
+    "sections": [
+      {
+        "id": "short-answer",
+        "title": "The Short Answer",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "Yes, but less than practice does. A paddle won’t fix a weak third shot or poor footwork. What it can do is make your strengths easier and your misses smaller. The right paddle feels like it helps your game. The wrong one makes you fight it every rally."
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "Most paddles trade a little control for power, or a little power for control. The trick is to know which side you play on."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "weight",
+        "title": "Weight",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Light (about 7.0–7.6 oz):"
+                    ]
+                  },
+                  " quick hands at the kitchen and easy on the arm, but less power and less stable on off-center hits."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Mid-weight (about 7.7–8.2 oz):"
+                    ]
+                  },
+                  " a balance of speed, power and stability. A safe choice for most players."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Heavy (about 8.3 oz and up):"
+                    ]
+                  },
+                  " more drive and stability against hard shots, but slower hands and more strain on the elbow and shoulder."
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "Swing weight matters too. Two paddles with the same weight can feel very different if one carries more weight toward the tip."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "shape",
+        "title": "Shape",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Standard or wide-body:"
+                    ]
+                  },
+                  " a bigger, more forgiving sweet spot. Good for control, blocking and resets."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Elongated:"
+                    ]
+                  },
+                  " more reach and more power from a longer lever, with a narrower sweet spot. Popular with singles players and hard hitters."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Hybrid:"
+                    ]
+                  },
+                  " a middle shape that gives some reach without losing too much forgiveness."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "core-and-face",
+        "title": "Core Thickness and Face Material",
+        "content": [
+          {
+            "tag": "h3",
+            "children": [
+              "Core thickness"
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Thicker cores (about 16 mm):"
+                    ]
+                  },
+                  " softer feel, more dwell time and more control. Great for dinks and drops."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Thinner cores (about 13–14 mm):"
+                    ]
+                  },
+                  " crisper and more powerful, but less forgiving on soft shots."
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "h3",
+            "children": [
+              "Face material"
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Fiberglass:"
+                    ]
+                  },
+                  " more pop and power, usually with less spin."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Carbon fiber:"
+                    ]
+                  },
+                  " a more controlled, consistent feel. Textured or raw carbon faces add grip on the ball for spin."
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "Spin also depends on your swing. A rough face helps, but brushing up the back of the ball does most of the work."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "grip",
+        "title": "Grip Size and Handle Length",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "Smaller grips make it easier to snap your wrist for spin and quick hand battles."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Bigger grips feel more stable and can ease grip pressure on your arm."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "If you are between sizes, choose the smaller one. You can add an overgrip."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "A longer handle helps if you play two-handed backhands."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "match-your-style",
+        "title": "Match the Paddle to Your Style",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Control and soft game:"
+                    ]
+                  },
+                  " standard shape, thicker core, mid-weight. You win with dinks, drops and patience."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Power and drives:"
+                    ]
+                  },
+                  " elongated or hybrid shape, thinner core, mid to heavy weight. You like to drive and finish points."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "All-court:"
+                    ]
+                  },
+                  " hybrid shape, 14–16 mm core, mid-weight. A good balance if you do a bit of everything."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Singles:"
+                    ]
+                  },
+                  " elongated shape for reach and power on passing shots."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "New players:"
+                    ]
+                  },
+                  " a forgiving mid-weight paddle with a standard shape and thick core. Learn control first. Add power later."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tips",
+        "title": "Tips Before You Buy",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "Demo or borrow paddles at open play before you buy."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Play a few full games with a paddle, not just a few hits."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Check if the paddle is approved for the tournaments you want to join."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Compare price, weight and specs side by side on the Events PH paddle page."
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]
