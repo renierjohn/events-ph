@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, type PageAudit, type Preview } from './api.ts'
 
-const SCOPES = ['all', 'home', 'list', 'paddles', 'legal', 'court'] as const
+const SCOPES = ['all', 'home', 'list', 'paddles', 'legal', 'firelab', 'court'] as const
 
 export default function SeoPage() {
   const [data, setData] = useState<PageAudit[] | null>(null)

@@ -6,6 +6,8 @@ import NotFound from './pages/NotFound.tsx'
 // Route-level code splitting: the landing page ships alone; other pages load on navigation.
 const CourtDetail = lazy(() => import('./pages/CourtDetail.tsx'))
 const CourtList = lazy(() => import('./pages/CourtList.tsx'))
+const FireLabDetail = lazy(() => import('./pages/FireLabDetail.tsx'))
+const FireLabList = lazy(() => import('./pages/FireLabList.tsx'))
 const LegalPage = lazy(() => import('./pages/LegalPage.tsx'))
 const PaddleList = lazy(() => import('./pages/PaddleList.tsx'))
 import { HeaderSearch } from './components/HeaderSearch.tsx'
@@ -46,9 +48,10 @@ export default function App() {
           </Link>
           {headerSearch && <HeaderSearch key={pathname.startsWith('/paddles') ? 'paddles' : 'courts'} />}
           <nav className="nav" aria-label="Main navigation">
-            <NavLink to="/" end>
+            <NavLink to="/" end className={({ isActive }) => `nav-home${isActive ? ' active' : ''}`}>
               Home
             </NavLink>
+            <NavLink to="/firelab">FireLab</NavLink>
             <NavLink to="/courts">Courts</NavLink>
             <NavLink to="/paddles">Paddles</NavLink>
           </nav>
@@ -58,6 +61,8 @@ export default function App() {
       <Suspense fallback={<main className="wrap center muted"><p role="status">Loading…</p></main>}>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/firelab" element={<FireLabList />} />
+        <Route path="/firelab/:slug" element={<FireLabDetail />} />
         <Route path="/courts" element={<CourtList />} />
         <Route path="/courts/:slug" element={<CourtDetail />} />
         <Route path="/paddles" element={<PaddleList />} />
@@ -80,7 +85,7 @@ export default function App() {
       <footer className="footer">
         <div className="wrap footer-inner">
           <div><Link className="footer-brand" to="/">Events PH</Link><p>Less searching. More playing.</p><span className="small">Court data from Google Maps. Confirm hours with the venue.</span></div>
-          <nav aria-label="Footer navigation"><Link to="/">Home</Link><Link to="/courts">Explore courts</Link><Link to="/paddles">Compare paddles</Link><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms and Conditions</Link><a href="#main-content">Back to top ↑</a></nav>
+          <nav aria-label="Footer navigation"><Link to="/">Home</Link><Link to="/firelab">FireLab guides</Link><Link to="/courts">Explore courts</Link><Link to="/paddles">Compare paddles</Link><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms and Conditions</Link><a href="#main-content">Back to top ↑</a></nav>
         </div>
         <div className="wrap footer-bottom small">© {copyrightYear} Events PH · Made for the Philippine pickleball community</div>
       </footer>

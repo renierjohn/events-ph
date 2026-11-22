@@ -4,7 +4,7 @@ import { SITE_URL } from '../../src/data/seo.ts'
 
 export type Issue = { level: 'error' | 'warn' | 'info'; code: string; msg: string }
 export type Preview = { title: string; description: string; image: string | null; imageAlt: string | null; imageSize: string | null; card: string | null }
-export type PageAudit = { path: string; url: string; scope: 'home' | 'list' | 'paddles' | 'legal' | 'court'; issues: Issue[]; preview: Preview }
+export type PageAudit = { path: string; url: string; scope: 'home' | 'list' | 'paddles' | 'legal' | 'firelab' | 'court'; issues: Issue[]; preview: Preview }
 
 const attr = (tag: string, name: string) => tag.match(new RegExp(`\\b${name}\\s*=\\s*"([^"]*)"`, 'i'))?.[1] ?? null
 const metaContent = (html: string, key: string, by = 'name') => {
@@ -104,6 +104,11 @@ export function auditDist(dir: string): PageAudit[] {
     { path: 'privacy.html', url: `${SITE_URL}/privacy`, scope: 'legal' },
     { path: 'terms.html', url: `${SITE_URL}/terms`, scope: 'legal' },
   ]
+  const firelab = join(dir, 'firelab')
+  if (existsSync(firelab))
+    for (const f of readdirSync(firelab).sort())
+      if (f.endsWith('.html'))
+        pages.push({ path: `firelab/${f}`, url: f === 'index.html' ? `${SITE_URL}/firelab` : `${SITE_URL}/firelab/${f.slice(0, -5)}`, scope: 'firelab' })
   const courts = join(dir, 'courts')
   if (existsSync(courts))
     for (const f of readdirSync(courts).sort())

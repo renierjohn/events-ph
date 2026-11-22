@@ -1,0 +1,168 @@
+import { useEffect, useState } from 'react'
+import type { FireLabAnimationKind } from '../data/firelab.ts'
+import './FireLabAnimation.css'
+
+const LABELS: Record<FireLabAnimationKind, string> = {
+  rally: 'Animated court: the serve and return each bounce once before players volley, and nobody volleys inside the kitchen.',
+  scoring: 'Animated scoreboard calling a doubles score: serving team, receiving team, then server number.',
+  shoes: 'Animated court shoe shuffling side to side, showing lateral support and a herringbone sole.',
+  strategy: 'Animated court: the serving team hits a third shot drop into the kitchen, moves up together to the kitchen line, then both teams dink.',
+}
+
+/**
+ * Article animation. Full size: plays on load with a Pause/Play button (WCAG 2.2.2), still for reduced motion.
+ * Compact (list cards): decorative and still until `playing` (card hovered or focused).
+ */
+export default function FireLabAnimation({ kind, compact = false, playing: playingProp }: { kind: FireLabAnimationKind; compact?: boolean; playing?: boolean }) {
+  const reduced = useReducedMotion()
+  const [paused, setPaused] = useState(false)
+  const playing = !reduced && (compact ? !!playingProp : !paused)
+  const scene = kind === 'rally' ? <Rally /> : kind === 'scoring' ? <Scoring compact={compact} playing={playing} /> : kind === 'shoes' ? <Shoes /> : <Strategy />
+  if (compact) return <div className={`fl-anim fl-anim-${kind} fl-anim-compact${playing ? '' : ' fl-paused'}`} aria-hidden="true">{scene}</div>
+  return (
+    <figure className="fl-figure">
+      <div className={`fl-anim fl-anim-${kind}${playing ? '' : ' fl-paused'}`} role="img" aria-label={LABELS[kind]}>{scene}</div>
+      {!reduced && (
+        <button type="button" className="fl-toggle" aria-pressed={paused} onClick={() => setPaused(p => !p)}>
+          <span aria-hidden="true">{paused ? '▶' : '❚❚'}</span>{paused ? 'Play animation' : 'Pause animation'}
+        </button>
+      )}
+    </figure>
+  )
+}
+
+/** Top-down court: serve → bounce 1 → return → bounce 2 → volley at the kitchen line. */
+function Rally() {
+  return (
+    <svg viewBox="0 0 440 220" aria-hidden="true">
+      <rect className="fl-court" x="10" y="10" width="420" height="200" rx="6" />
+      {/* kitchen (non-volley zone) on both sides of the net */}
+      <rect className="fl-kitchen" x="185" y="10" width="35" height="200" />
+      <rect className="fl-kitchen" x="220" y="10" width="35" height="200" />
+      <line className="fl-line" x1="10" y1="110" x2="185" y2="110" />
+      <line className="fl-line" x1="255" y1="110" x2="430" y2="110" />
+      <line className="fl-net" x1="220" y1="4" x2="220" y2="216" />
+      <text className="fl-label" x="220" y="200" textAnchor="middle">KITCHEN</text>
+      {/* players */}
+      <circle className="fl-player fl-player-a" cx="30" cy="160" r="9" />
+      <circle className="fl-player fl-player-b" cx="410" cy="60" r="9" />
+      {/* bounce markers */}
+      <g className="fl-bounce fl-bounce-1"><circle cx="350" cy="55" r="12" /><text x="350" y="59" textAnchor="middle">1</text></g>
+      <g className="fl-bounce fl-bounce-2"><circle cx="95" cy="150" r="12" /><text x="95" y="154" textAnchor="middle">2</text></g>
+      <g className="fl-ball-track"><circle className="fl-ball" r="6" /></g>
+      <text className="fl-caption fl-cap-1" x="220" y="38" textAnchor="middle">Serve bounces</text>
+      <text className="fl-caption fl-cap-2" x="220" y="38" textAnchor="middle">Return bounces</text>
+      <text className="fl-caption fl-cap-3" x="220" y="38" textAnchor="middle">Now you can volley</text>
+    </svg>
+  )
+}
+
+// A short doubles game, called the way the server says it (serving – receiving – server).
+const CALLS: { score: [number, number, number]; note: string }[] = [
+  { score: [0, 0, 2], note: 'Start: one server for the first team' },
+  { score: [1, 0, 2], note: 'Serving team wins the rally: +1' },
+  { score: [2, 0, 2], note: 'Server switches sides and serves again' },
+  { score: [0, 2, 1], note: 'Side out: the other team serves' },
+  { score: [1, 2, 1], note: 'Point to the serving team' },
+  { score: [1, 2, 2], note: 'Server 1 loses: partner serves' },
+  { score: [2, 1, 1], note: 'Side out: score is flipped for the new server' },
+]
+
+function useReducedMotion() {
+  const query = '(prefers-reduced-motion: reduce)'
+  const [reduced, setReduced] = useState(() => typeof window !== 'undefined' && (window.matchMedia?.(query).matches ?? false))
+  useEffect(() => {
+    const media = window.matchMedia?.(query)
+    if (!media) return
+    const onChange = () => setReduced(media.matches)
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }, [])
+  return reduced
+}
+
+function Scoring({ compact, playing }: { compact: boolean; playing: boolean }) {
+  const [step, setStep] = useState(0)
+  useEffect(() => {
+    if (!playing) return
+    const id = window.setInterval(() => setStep(s => (s + 1) % CALLS.length), 1800)
+    return () => window.clearInterval(id)
+  }, [playing])
+  const { score, note } = CALLS[step]
+  const labels = ['Serving', 'Receiving', 'Server #']
+  return (
+    <div className="fl-board" aria-hidden="true">
+      <div className="fl-digits">
+        {score.map((n, i) => (
+          <div className="fl-digit-wrap" key={i}>
+            <span className={`fl-digit${i === 2 ? ' fl-digit-server' : ''}`} key={`${step}-${n}`}>{n}</span>
+            <span className="fl-digit-label">{labels[i]}</span>
+          </div>
+        ))}
+      </div>
+      {!compact && <p className="fl-note" key={step}>{note}</p>}
+    </div>
+  )
+}
+
+/** Side view of a court shoe shuffling sideways, with a herringbone outsole. */
+function Shoes() {
+  return (
+    <svg viewBox="0 0 440 220" aria-hidden="true">
+      <defs>
+        <pattern id="fl-herringbone" width="12" height="10" patternUnits="userSpaceOnUse">
+          <path d="M0 10 L6 0 L12 10" className="fl-tread" />
+        </pattern>
+      </defs>
+      <line className="fl-ground" x1="20" y1="176" x2="420" y2="176" />
+      <g className="fl-arrows">
+        <path d="M70 120 l-24 0 m0 0 l10 -8 m-10 8 l10 8" />
+        <path d="M370 120 l24 0 m0 0 l-10 -8 m10 8 l-10 8" />
+      </g>
+      <g className="fl-shoe">
+        <ellipse className="fl-shadow" cx="220" cy="180" rx="95" ry="6" />
+        <g className="fl-shoe-body">
+          {/* outsole with herringbone tread */}
+          <path className="fl-sole" d="M128 160 H312 Q326 160 326 168 Q326 176 312 176 H136 Q124 176 124 168 Q124 160 128 160 Z" />
+          <path d="M132 164 H318 V174 H132 Z" fill="url(#fl-herringbone)" />
+          {/* midsole */}
+          <path className="fl-midsole" d="M128 148 H316 Q328 150 326 160 H124 Q122 150 128 148 Z" />
+          {/* upper */}
+          <path className="fl-upper" d="M132 148 Q128 104 156 96 L196 90 Q214 74 236 72 L250 72 Q262 104 300 120 Q326 130 322 148 Z" />
+          {/* reinforced toe cap and lateral support strap */}
+          <path className="fl-toe" d="M290 117 Q324 128 322 148 L286 148 Q290 132 290 117 Z" />
+          <path className="fl-strap" d="M182 92 Q206 120 200 148" />
+          <path className="fl-strap" d="M220 82 Q246 118 238 148" />
+          <path className="fl-laces" d="M240 78 L262 98 M248 76 L270 96 M256 76 L276 94" />
+          <path className="fl-heel" d="M132 148 Q128 108 152 98 L160 148 Z" />
+        </g>
+      </g>
+      <text className="fl-label" x="220" y="204" textAnchor="middle">LATERAL SUPPORT · HERRINGBONE GRIP</text>
+    </svg>
+  )
+}
+
+/** Top-down court: third shot drop lands in the kitchen, the serving team moves up together, then a dink exchange. */
+function Strategy() {
+  return (
+    <svg viewBox="0 0 440 220" aria-hidden="true">
+      <rect className="fl-court" x="10" y="10" width="420" height="200" rx="6" />
+      <rect className="fl-kitchen" x="185" y="10" width="35" height="200" />
+      <rect className="fl-kitchen fl-kitchen-target" x="220" y="10" width="35" height="200" />
+      <line className="fl-line" x1="10" y1="110" x2="185" y2="110" />
+      <line className="fl-line" x1="255" y1="110" x2="430" y2="110" />
+      <line className="fl-net" x1="220" y1="4" x2="220" y2="216" />
+      <text className="fl-label" x="220" y="200" textAnchor="middle">KITCHEN</text>
+      {/* receiving team already at the kitchen line */}
+      <circle className="fl-player fl-player-r" cx="268" cy="60" r="9" />
+      <circle className="fl-player fl-player-r" cx="268" cy="160" r="9" />
+      {/* serving team: starts at the baseline, moves up together */}
+      <g className="fl-team"><circle className="fl-player" cx="30" cy="60" r="9" /><circle className="fl-player" cx="30" cy="160" r="9" />
+        <line className="fl-rope" x1="30" y1="69" x2="30" y2="151" /></g>
+      <g className="fl-drop-track"><circle className="fl-ball" r="6" /></g>
+      <text className="fl-caption fl-cap-s1" x="220" y="38" textAnchor="middle">Third shot drop</text>
+      <text className="fl-caption fl-cap-s2" x="220" y="38" textAnchor="middle">Move up together</text>
+      <text className="fl-caption fl-cap-s3" x="220" y="38" textAnchor="middle">Dink and be patient</text>
+    </svg>
+  )
+}

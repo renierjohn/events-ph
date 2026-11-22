@@ -68,6 +68,11 @@ export default {
       if (pathname.endsWith('/')) return Response.redirect(`${origin}/${route.page}${url.search}`, 301)
       return staticFile(env, origin, `/${route.page}.html`)
     }
+    if (route.kind === 'firelab') {
+      if (pathname.endsWith('/')) return Response.redirect(`${origin}${pathname.slice(0, -1)}${url.search}`, 301)
+      const res = await staticFile(env, origin, route.slug ? `/firelab/${route.slug}.html` : '/firelab/index.html')
+      return res.status === 404 ? shell(env, origin, 404) : res
+    }
     if (route.kind === 'r2') {
       const res = await serveR2(env, route.key, req)
       // Preview builds (KEEP_COURTS=1) ship court data in dist/; production builds strip it, so this stays a 404 there.

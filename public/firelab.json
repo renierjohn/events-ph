@@ -1,0 +1,980 @@
+[
+  {
+    "slug": "how-to-play-pickleball",
+    "title": "How to Play Pickleball: A Beginner’s Guide",
+    "description": "The court, the serve, the two-bounce rule and the kitchen. Everything you need for your first game of pickleball.",
+    "category": "Basics",
+    "readMinutes": 6,
+    "updated": "November 2026",
+    "publishedDate": "2026-11-22",
+    "updatedDate": "2026-11-22",
+    "animation": "rally",
+    "sections": [
+      {
+        "id": "what-is-pickleball",
+        "title": "What Is Pickleball?",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "Pickleball is a paddle sport that mixes parts of tennis, badminton and table tennis. Players use solid paddles to hit a light plastic ball with holes over a low net. It is easy to learn, gentle on the body and very social, which is why it has grown so quickly in the Philippines."
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "Most games are played as doubles (two against two), but singles is also common."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "court-and-equipment",
+        "title": "The Court and Equipment",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Court size:"
+                    ]
+                  },
+                  " 20 ft wide by 44 ft long, the same size for singles and doubles."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Net height:"
+                    ]
+                  },
+                  " 36 in at the sidelines and 34 in at the center."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Kitchen:"
+                    ]
+                  },
+                  " the non-volley zone, 7 ft deep on each side of the net."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Paddle:"
+                    ]
+                  },
+                  " a solid paddle, usually carbon fiber, fiberglass or composite. Compare options on the Paddles page."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Ball:"
+                    ]
+                  },
+                  " a plastic ball with holes. Outdoor balls are harder with smaller holes; indoor balls are softer with bigger holes."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "serving",
+        "title": "Serving",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "Every rally starts with a serve. The server stands behind the baseline and hits the ball diagonally to the opponent’s service box on the other side."
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "Serve underhand. The paddle must move in an upward arc and hit the ball below your waist."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Keep at least one foot behind the baseline, and don’t step on the line until you hit the ball."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "The serve must land past the kitchen line in the diagonal service box. A serve that lands on the kitchen line is a fault."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "You get one serve attempt per rally (no second serve like in tennis)."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "two-bounce-rule",
+        "title": "The Two-Bounce Rule",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "After the serve, the ball must bounce once on each side before anyone may volley (hit it out of the air):"
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "The receiving team must let the serve bounce before returning it."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "The serving team must then let the return bounce before hitting it."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "After those two bounces, players may volley or play it off the bounce."
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "This rule stops the serving team from rushing the net and keeps rallies longer."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "the-kitchen",
+        "title": "The Kitchen (Non-Volley Zone)",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "You may not volley while standing in the kitchen or touching its line. Momentum counts too: if you volley and then step into the kitchen, it is a fault."
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "You can enter the kitchen at any time to hit a ball that has already bounced. Just get out before you volley again."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "faults",
+        "title": "Common Faults",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "A fault ends the rally. The most common ones are:"
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "Hitting the ball out of bounds (a ball on any line is in, except a serve on the kitchen line)."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Hitting the ball into the net."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Volleying before the two bounces have happened."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Volleying from inside the kitchen."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Letting the ball bounce twice on your side."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "first-game-tips",
+        "title": "Tips for Your First Game",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "Get your serve and return in deep. Consistency wins more points than power."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "After your return, move up to the kitchen line with your partner."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Learn the dink: a soft shot that lands in your opponent’s kitchen."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Wear court shoes, not running shoes."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Ask the players at an open-play session to explain the rotation. Most groups welcome beginners."
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "how-to-score-pickleball",
+    "title": "How to Score in Pickleball",
+    "description": "Learn the three-number doubles score, when you switch sides, and how singles scoring works.",
+    "category": "Rules",
+    "readMinutes": 5,
+    "updated": "November 2026",
+    "publishedDate": "2026-11-22",
+    "updatedDate": "2026-11-22",
+    "animation": "scoring",
+    "sections": [
+      {
+        "id": "basics",
+        "title": "Scoring Basics",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "Games are usually played to 11 points, and you must win by 2."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Some tournaments play games to 15 or 21."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "In traditional scoring, only the serving team can win a point."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "If the receiving team wins the rally, they don’t score. They only win the chance to serve (or move the serve to the next server)."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "doubles-score",
+        "title": "Calling the Score in Doubles",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "The server calls three numbers before every serve:"
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "First:"
+                    ]
+                  },
+                  " the serving team’s score."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Second:"
+                    ]
+                  },
+                  " the receiving team’s score."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Third:"
+                    ]
+                  },
+                  " the server number, 1 or 2."
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "For example, “4–2–1” means the serving team has 4, the receivers have 2, and it is the first server’s turn."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "zero-zero-two",
+        "title": "Why the Game Starts at 0–0–2",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "To make the start fair, the first serving team gets only one server. The game begins at “0–0–2”, so when that team loses its first rally, the serve passes to the other team (a side out)."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "serving-rotation",
+        "title": "Serving Rotation and Switching Sides",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "The first serve of each turn is from the right-hand court."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "When the serving team wins a point, the server switches sides with their partner and serves again."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "When server 1 loses a rally, server 2 serves from wherever they are standing."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "When server 2 loses a rally, it is a side out and the other team serves."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "The receiving team never switches sides."
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "h3",
+            "children": [
+              "Quick check"
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "When your team’s score is even, the player who started the game on the right should be on the right. When it is odd, they should be on the left. Use this to fix mistakes in the rotation."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "singles",
+        "title": "Singles Scoring",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "Singles uses only two numbers: the server’s score, then the receiver’s score. Serve from the right when your score is even and from the left when it is odd. There is no second server, so losing a rally is always a side out."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rally-scoring",
+        "title": "Rally Scoring",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "Some leagues and events use rally scoring, where a point is won on every rally no matter who serves. Games are often played to 15 or 21 with this format. Always check which system your group or tournament uses before you start."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "pickleball-shoes-guide",
+    "title": "What Shoes to Wear for Pickleball",
+    "description": "Why court shoes beat running shoes, what to look for in the sole and fit, and when to replace them.",
+    "category": "Gear",
+    "readMinutes": 5,
+    "updated": "November 2026",
+    "publishedDate": "2026-11-22",
+    "updatedDate": "2026-11-22",
+    "animation": "shoes",
+    "sections": [
+      {
+        "id": "why-court-shoes",
+        "title": "Why You Need Court Shoes",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "Pickleball is full of short side-to-side moves, quick stops and lunges. Running shoes are made for forward motion: they have soft, high heels and little side support, which makes rolled ankles more likely."
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "Court shoes (pickleball or tennis shoes) sit lower to the ground, support your foot when you move sideways, and grip the court surface."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "what-to-look-for",
+        "title": "What to Look For",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Lateral support:"
+                    ]
+                  },
+                  " a firm upper and heel that hold your foot when you shuffle and change direction."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Outsole:"
+                    ]
+                  },
+                  " a herringbone or modified herringbone pattern grips well on hard courts."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Toe protection:"
+                    ]
+                  },
+                  " a reinforced toe area helps if you drag your foot on lunges."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Cushioning:"
+                    ]
+                  },
+                  " enough to absorb impact, without making the shoe tall and unstable."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Breathability:"
+                    ]
+                  },
+                  " a mesh upper helps in hot and humid weather."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "indoor-vs-outdoor",
+        "title": "Indoor vs Outdoor Shoes",
+        "content": [
+          {
+            "tag": "h3",
+            "children": [
+              "Indoor courts"
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "Wooden and rubberized floors need non-marking soles. Indoor court shoes (like badminton or volleyball shoes) use a softer gum rubber that grips well on smooth floors."
+            ]
+          },
+          {
+            "tag": "h3",
+            "children": [
+              "Outdoor courts"
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "Concrete and acrylic courts wear soles down fast. Pick outdoor tennis or pickleball shoes with a hard, durable rubber outsole. Some come with a sole durability guarantee."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fit",
+        "title": "Getting the Right Fit",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "Try shoes on in the afternoon, when your feet are slightly bigger."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Wear the socks you play in."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Leave about a thumb’s width of space in front of your longest toe."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Your heel should not slip when you walk or move sideways."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "when-to-replace",
+        "title": "When to Replace Them",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "If you play a few times a week, plan to replace your shoes every 3 to 6 months. Replace them sooner if the tread is smooth, the cushioning feels flat, or the shoe twists easily."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "pickleball-basic-strategy",
+    "title": "Basic Pickleball Strategy for Beginners",
+    "description": "Win more points with simple strategy: serve and return deep, hit the third shot drop, get to the kitchen line and dink with patience.",
+    "category": "Strategy",
+    "readMinutes": 6,
+    "updated": "November 2026",
+    "publishedDate": "2026-11-22",
+    "updatedDate": "2026-11-22",
+    "animation": "strategy",
+    "sections": [
+      {
+        "id": "the-big-idea",
+        "title": "The Big Idea: Own the Kitchen Line",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "Most points in doubles are won by the team that gets to the kitchen line first and stays there. From the line you can hit down on the ball, reach short shots, and take time away from your opponents."
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "Almost every tip below is about getting your team to the line, keeping the other team back, or staying patient once both teams are there."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "serve-and-return",
+        "title": "Serve and Return Deep",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Serve deep:"
+                    ]
+                  },
+                  " a deep serve keeps the returner back and gives you a slower, easier third shot."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Return deep and high:"
+                    ]
+                  },
+                  " a deep return gives you time to run up to the kitchen line, and pins the serving team at the baseline."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Choose consistency over power:"
+                    ]
+                  },
+                  " a missed serve or return gives away the rally. Aim a few feet inside the lines."
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "After you return, move forward right away. The returning team has the easiest path to the kitchen line, so use it."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "third-shot-drop",
+        "title": "The Third Shot Drop",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "The serving team hits the third shot of the rally from deep in the court, while the returning team is usually already at the kitchen line. Hitting hard at them often leads to an easy volley for the other side."
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "Instead, hit a soft, arcing shot that lands in the opponents’ kitchen. Because the ball bounces low and close to the net, they can’t attack it, and your team gets time to move forward."
+            ]
+          },
+          {
+            "tag": "h3",
+            "children": [
+              "How to practice it"
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "Use a gentle lifting motion from your shoulder, not your wrist."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Aim for the peak of the arc to be on your side of the net."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Follow your drop forward a few steps, then split step and keep moving up."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "move-together",
+        "title": "Move as a Team",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "Think of you and your partner as connected by a rope about 10 feet long. Move forward together, slide side to side together, and cover the middle together."
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Middle balls:"
+                    ]
+                  },
+                  " the player with the forehand in the middle usually takes it. Agree on this before the game."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Talk:"
+                    ]
+                  },
+                  " call “mine”, “yours”, “bounce” and “out” early and clearly."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Fill the gap:"
+                    ]
+                  },
+                  " when your partner is pulled wide, shift toward the middle to cover the open space."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dinking",
+        "title": "Dink with Patience",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "A dink is a soft shot from the kitchen line that lands in your opponents’ kitchen. When both teams are at the line, rallies turn into dink exchanges."
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "Keep dinks low so they bounce below the top of the net. A high dink can be attacked."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Dink cross-court when you can. The net is lowest in the middle and the court is longest on the diagonal."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Be patient. Wait for a ball that pops up above the net, then attack it down at your opponents’ feet."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "where-to-aim",
+        "title": "Where to Aim",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Feet:"
+                    ]
+                  },
+                  " a ball aimed at an opponent’s feet is hard to return with power."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Middle:"
+                    ]
+                  },
+                  " hitting between two opponents causes confusion about who should take it."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Backhand side:"
+                    ]
+                  },
+                  " most players are weaker on the backhand, especially beginners."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "common-mistakes",
+        "title": "Common Beginner Mistakes",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "Staying at the baseline after the return."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Hitting every ball as hard as possible."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Standing in the transition zone (between the baseline and the kitchen) and getting caught by balls at your feet."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Stepping into the kitchen after a volley."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Not talking with your partner."
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "Fix these one at a time. Strategy matters more than power, and it will win you more games at open play."
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

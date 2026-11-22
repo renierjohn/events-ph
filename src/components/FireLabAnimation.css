@@ -1,0 +1,141 @@
+/* FireLab article animations (src/components/FireLabAnimation.tsx). */
+.fl-anim { margin: 0; border-radius: var(--radius); background: linear-gradient(135deg, #0f3d26, #14532d); overflow: hidden;
+  aspect-ratio: 2 / 1; display: grid; place-items: center; color: #fff; }
+.fl-anim svg { width: 100%; height: 100%; display: block; }
+.fl-anim-compact { border-radius: 0; aspect-ratio: 16 / 8; }
+
+/* ---------- rally: serve, two bounces, volley ---------- */
+.fl-court { fill: #2f8f5b; stroke: #fff; stroke-width: 3; }
+.fl-kitchen { fill: #3fa86c; stroke: #fff; stroke-width: 2; }
+.fl-line { stroke: #fff; stroke-width: 2; }
+.fl-net { stroke: #f8fafc; stroke-width: 4; stroke-dasharray: 2 3; }
+.fl-label { fill: rgb(255 255 255 / .75); font: 700 10px/1 system-ui, sans-serif; letter-spacing: .15em; }
+.fl-player { fill: #fde047; stroke: #713f12; stroke-width: 2; }
+.fl-player-b { animation: fl-player-b 8s ease-in-out infinite; }
+.fl-ball { fill: #facc15; stroke: #a16207; stroke-width: 1.5; filter: drop-shadow(0 3px 2px rgb(0 0 0 / .35)); }
+.fl-ball-track { animation: fl-ball 8s linear infinite; }
+.fl-bounce circle { fill: none; stroke: #fff; stroke-width: 2.5; }
+.fl-bounce text { fill: #fff; font: 800 12px/1 system-ui, sans-serif; }
+.fl-bounce { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.fl-bounce-1 { animation: fl-bounce-1 8s ease-out infinite; }
+.fl-bounce-2 { animation: fl-bounce-2 8s ease-out infinite; }
+.fl-caption { fill: #fff; font: 700 13px/1 system-ui, sans-serif; opacity: 0; paint-order: stroke; stroke: #14532d; stroke-width: 4px; }
+.fl-cap-1 { animation: fl-cap-1 8s infinite; }
+.fl-cap-2 { animation: fl-cap-2 8s infinite; }
+.fl-cap-3 { animation: fl-cap-3 8s infinite; }
+
+@keyframes fl-ball {
+  0% { transform: translate(40px, 160px) scale(1); opacity: 1; }
+  11% { transform: translate(195px, 100px) scale(1.7); }
+  22% { transform: translate(350px, 55px) scale(1); }
+  30% { transform: translate(402px, 60px) scale(1.25); }
+  41% { transform: translate(225px, 105px) scale(1.7); }
+  52% { transform: translate(95px, 150px) scale(1); }
+  60% { transform: translate(48px, 156px) scale(1.25); }
+  71% { transform: translate(190px, 100px) scale(1.6); }
+  80% { transform: translate(262px, 92px) scale(1.3); }
+  91% { transform: translate(120px, 70px) scale(1.6); opacity: 1; }
+  96%, 100% { transform: translate(60px, 60px) scale(1); opacity: 0; }
+}
+@keyframes fl-player-b { 0%, 52% { transform: translateX(0); } 74%, 92% { transform: translateX(-140px); } 100% { transform: translateX(0); } }
+@keyframes fl-bounce-1 { 0%, 21% { opacity: 0; transform: scale(.4); } 23% { opacity: 1; transform: scale(1.3); } 28%, 92% { opacity: 1; transform: scale(1); } 97%, 100% { opacity: 0; } }
+@keyframes fl-bounce-2 { 0%, 51% { opacity: 0; transform: scale(.4); } 53% { opacity: 1; transform: scale(1.3); } 58%, 92% { opacity: 1; transform: scale(1); } 97%, 100% { opacity: 0; } }
+@keyframes fl-cap-1 { 0%, 18% { opacity: 0; } 22%, 36% { opacity: 1; } 40%, 100% { opacity: 0; } }
+@keyframes fl-cap-2 { 0%, 48% { opacity: 0; } 52%, 64% { opacity: 1; } 67%, 100% { opacity: 0; } }
+@keyframes fl-cap-3 { 0%, 70% { opacity: 0; } 76%, 92% { opacity: 1; } 96%, 100% { opacity: 0; } }
+
+/* ---------- scoring: three-number doubles call ---------- */
+.fl-board { display: grid; gap: 14px; justify-items: center; padding: 16px; width: 100%; }
+.fl-digits { display: flex; gap: 14px; align-items: flex-start; }
+.fl-digits .fl-digit-wrap + .fl-digit-wrap::before { content: '–'; position: absolute; left: -12px; top: 18px; font-size: 1.6rem; opacity: .6; }
+.fl-digit-wrap { position: relative; display: grid; justify-items: center; gap: 8px; perspective: 400px; }
+.fl-digit { display: grid; place-items: center; width: 68px; height: 84px; border-radius: 10px; background: #052e16; color: #fde047;
+  font: 800 2.8rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; box-shadow: inset 0 -42px 0 rgb(255 255 255 / .04), 0 6px 14px rgb(0 0 0 / .35);
+  animation: fl-flip .45s ease-out; transform-origin: center top; }
+.fl-digit-server { color: #86efac; }
+.fl-digit-label { font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+.fl-note { margin: 0; min-height: 1.4em; font-weight: 600; font-size: .95rem; text-align: center; animation: fl-fade .45s ease-out; }
+.fl-anim-compact { container-type: inline-size; }
+/* Card previews scale with the card width, so all three digits fit in a narrow two-column grid. */
+.fl-anim-compact .fl-board { gap: 0; padding: 4cqi; }
+.fl-anim-compact .fl-digits { gap: 6cqi; }
+.fl-anim-compact .fl-digit-wrap { gap: 2cqi; }
+.fl-anim-compact .fl-digit { width: 20cqi; height: 25cqi; font-size: 14cqi; border-radius: 2.5cqi; }
+.fl-anim-compact .fl-digit-label { font-size: max(8px, 4cqi); letter-spacing: .06em; }
+.fl-anim-compact .fl-digits .fl-digit-wrap + .fl-digit-wrap::before { left: -4.5cqi; top: 6cqi; font-size: 8cqi; }
+@keyframes fl-flip { from { transform: rotateX(-90deg); opacity: .2; } to { transform: rotateX(0); opacity: 1; } }
+@keyframes fl-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- shoes: lateral shuffle ---------- */
+.fl-ground { stroke: rgb(255 255 255 / .35); stroke-width: 3; stroke-dasharray: 10 8; }
+.fl-arrows path { fill: none; stroke: #86efac; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.fl-arrows path:first-child { animation: fl-arrow-l 2.4s ease-in-out infinite; }
+.fl-arrows path:last-child { animation: fl-arrow-r 2.4s ease-in-out infinite; }
+.fl-shoe { animation: fl-shuffle 2.4s ease-in-out infinite; }
+.fl-shoe-body { transform-box: fill-box; transform-origin: 50% 100%; animation: fl-tilt 2.4s ease-in-out infinite; }
+.fl-shadow { fill: rgb(0 0 0 / .3); }
+.fl-sole { fill: #1f2937; }
+.fl-tread { fill: none; stroke: #6b7280; stroke-width: 1.6; }
+.fl-midsole { fill: #f8fafc; }
+.fl-upper { fill: #22c55e; stroke: #052e16; stroke-width: 2.5; stroke-linejoin: round; }
+.fl-toe { fill: #15803d; }
+.fl-heel { fill: #166534; }
+.fl-strap { fill: none; stroke: #fde047; stroke-width: 5; stroke-linecap: round; }
+.fl-laces { stroke: #fff; stroke-width: 3; stroke-linecap: round; }
+@keyframes fl-shuffle { 0%, 100% { transform: translateX(-70px); } 50% { transform: translateX(70px); } }
+@keyframes fl-tilt { 0%, 100% { transform: rotate(-4deg); } 25%, 75% { transform: rotate(0); } 50% { transform: rotate(4deg); } }
+@keyframes fl-arrow-l { 0%, 100% { opacity: 1; transform: translateX(0); } 50% { opacity: .25; transform: translateX(10px); } }
+@keyframes fl-arrow-r { 0%, 100% { opacity: .25; transform: translateX(-10px); } 50% { opacity: 1; transform: translateX(0); } }
+
+/* ---------- strategy: third shot drop, move up together, dink ---------- */
+.fl-player-r { fill: #bfdbfe; stroke: #1e3a8a; }
+.fl-rope { stroke: #fde047; stroke-width: 2; stroke-dasharray: 4 4; opacity: .8; }
+.fl-team { animation: fl-team 9s ease-in-out infinite; }
+.fl-drop-track { animation: fl-drop 9s ease-in-out infinite; }
+.fl-kitchen-target { animation: fl-target 9s ease-in-out infinite; }
+.fl-cap-s1 { animation: fl-cap-s1 9s infinite; }
+.fl-cap-s2 { animation: fl-cap-s2 9s infinite; }
+.fl-cap-s3 { animation: fl-cap-s3 9s infinite; }
+@keyframes fl-team { 0%, 18% { transform: translateX(0); } 40%, 92% { transform: translateX(140px); } 100% { transform: translateX(0); } }
+@keyframes fl-drop {
+  0% { transform: translate(40px, 60px) scale(1); opacity: 1; }
+  10% { transform: translate(150px, 85px) scale(2); }
+  22% { transform: translate(240px, 100px) scale(1); }
+  40% { transform: translate(258px, 104px) scale(1.1); }
+  48% { transform: translate(220px, 110px) scale(1.4); }
+  56% { transform: translate(196px, 120px) scale(1); }
+  64% { transform: translate(220px, 125px) scale(1.4); }
+  72% { transform: translate(242px, 140px) scale(1); }
+  80% { transform: translate(220px, 120px) scale(1.4); }
+  88% { transform: translate(198px, 95px) scale(1); opacity: 1; }
+  94%, 100% { transform: translate(198px, 95px) scale(1); opacity: 0; }
+}
+@keyframes fl-target { 0%, 12% { fill: #3fa86c; } 20%, 30% { fill: #86efac; } 40%, 100% { fill: #3fa86c; } }
+@keyframes fl-cap-s1 { 0%, 2% { opacity: 0; } 6%, 26% { opacity: 1; } 30%, 100% { opacity: 0; } }
+@keyframes fl-cap-s2 { 0%, 28% { opacity: 0; } 32%, 46% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes fl-cap-s3 { 0%, 50% { opacity: 0; } 54%, 90% { opacity: 1; } 94%, 100% { opacity: 0; } }
+
+/* Pause control and paused/still state (cards stay still until hovered or focused). */
+.fl-figure { margin: 0; display: grid; gap: 8px; justify-items: end; }
+.fl-figure .fl-anim { width: 100%; }
+.fl-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 999px;
+  background: var(--surface); color: var(--text); font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+.fl-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.fl-toggle span { font-size: .7rem; }
+.fl-paused *, .fl-paused *::before { animation-play-state: paused !important; }
+/* The scoreboard flip is a one-off entrance, not a loop: frozen at its first frame the digits would be invisible. */
+.fl-paused .fl-digit, .fl-paused .fl-note { animation: none !important; }
+/* Still previews show a meaningful frame rather than the empty start of the loop. */
+.fl-anim-compact.fl-paused .fl-ball-track, .fl-anim-compact.fl-paused .fl-drop-track { animation-delay: -4.6s; }
+.fl-anim-compact.fl-paused .fl-team { animation-delay: -4.6s; }
+.fl-anim-compact.fl-paused .fl-bounce, .fl-anim-compact.fl-paused .fl-caption { animation-delay: -4.6s; }
+
+/* Reduced motion: show the finished state, no movement. */
+@media (prefers-reduced-motion: reduce) {
+  .fl-anim *, .fl-anim *::before { animation: none !important; }
+  .fl-ball-track { transform: translate(262px, 92px); }
+  .fl-player-b { transform: translateX(-140px); }
+  .fl-bounce, .fl-cap-3, .fl-cap-s3 { opacity: 1; }
+  .fl-team { transform: translateX(140px); }
+  .fl-drop-track { transform: translate(240px, 100px); }
+}

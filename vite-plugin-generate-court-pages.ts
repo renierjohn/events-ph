@@ -1,9 +1,10 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { Plugin } from 'vite'
-import { courtPage, homePage, legalPage, listPage, llmsTxt, paddlesPage, setImageInfo, sitemapXml } from './seo-body.ts'
+import { courtPage, fireLabArticlePage, fireLabListPage, homePage, legalPage, listPage, llmsTxt, paddlesPage, setImageInfo, sitemapXml } from './seo-body.ts'
 import { imageFileInfo } from './scripts/lib/imageSize.ts'
 import { SITE_URL } from './src/data/seo.ts'
+import { parseFireLab } from './src/data/firelab.ts'
 import type { Court } from './src/types/court.ts'
 import { toIndexItem } from './scripts/lib/courtsIndex.ts'
 import { isDeleted, loadDeleted, type Deleted } from './scripts/lib/deleted.ts'
@@ -65,9 +66,13 @@ export function generateCourtPages(): Plugin {
       // index.html stays a clean SPA shell (the worker serves it for 404s); the home page gets its own file.
       writeFileSync(join(outDir, 'home.html'), homePage(template, courts.map(toIndexItem), readPaddles(resolve('public/paddle.json'))))
       writeFileSync(join(outDir, 'paddles.html'), paddlesPage(template, readPaddles(resolve('public/paddle.json'))))
+      const fireLab = parseFireLab(JSON.parse(readFileSync(resolve('public/firelab.json'), 'utf8')))
+      mkdirSync(join(outDir, 'firelab'), { recursive: true })
+      writeFileSync(join(outDir, 'firelab', 'index.html'), fireLabListPage(template, fireLab))
+      for (const article of fireLab) writeFileSync(join(outDir, 'firelab', `${article.slug}.html`), fireLabArticlePage(template, article, fireLab))
       writeFileSync(join(outDir, 'privacy.html'), legalPage(template, 'privacy'))
       writeFileSync(join(outDir, 'terms.html'), legalPage(template, 'terms'))
-      writeFileSync(join(outDir, 'sitemap.xml'), sitemapXml(courts.map((c) => c.slug)))
+      writeFileSync(join(outDir, 'sitemap.xml'), sitemapXml(courts.map((c) => c.slug), fireLab.map((a) => a.slug)))
       writeFileSync(join(outDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`)
       writeFileSync(join(outDir, 'llms.txt'), llmsTxt(readFileSync(resolve('public/llms.txt'), 'utf8'), items))
       const redirects = Object.fromEntries(loadDeleted().items.map((x) => [x.slug, '/courts']))

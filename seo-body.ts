@@ -4,6 +4,7 @@ import { LIST_TITLE, SITE_NAME, SITE_URL, courtTitle } from './src/data/seo.ts'
 import type { Court, CourtIndexItem } from './src/types/court.ts'
 import { safeUrl } from './scripts/lib/maps.ts'
 import { LEGAL_PAGES, type LegalNode, type LegalPageId } from './src/data/legal.ts'
+import { FIRELAB_DESCRIPTION, FIRELAB_TITLE, fireLabTitle, type FireLabArticle } from './src/data/firelab.ts'
 import { paddleImageSrc, paddleSourceUrl, selectFeaturedPaddles } from './src/data/paddles.ts'
 import { FACETS, facetCounts, indexPaddles } from './src/data/paddleFacets.ts'
 import type { Paddle } from './src/types/paddle.ts'
@@ -12,6 +13,7 @@ export const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 const abs = (path: string) => (path.startsWith('http') ? path : SITE_URL + path)
+export const fireLabUrl = (slug: string) => `${SITE_URL}/firelab/${slug}`
 export const courtUrl = (slug: string) => `${SITE_URL}/courts/${slug}`
 
 export function jsonLdScript(data: unknown): string {
@@ -124,8 +126,8 @@ export function listBodyHtml(items: CourtIndexItem[]): string {
   return `<main><h1>Pickleball Courts in the Philippines</h1><ul>${li}</ul></main>`
 }
 
-export function sitemapXml(slugs: string[]): string {
-  const urls = [`${SITE_URL}/`, `${SITE_URL}/courts`, `${SITE_URL}/paddles`, `${SITE_URL}/privacy`, `${SITE_URL}/terms`, ...slugs.map(courtUrl)]
+export function sitemapXml(slugs: string[], fireLabSlugs: string[] = []): string {
+  const urls = [`${SITE_URL}/`, `${SITE_URL}/courts`, `${SITE_URL}/paddles`, `${SITE_URL}/firelab`, ...fireLabSlugs.map(fireLabUrl), `${SITE_URL}/privacy`, `${SITE_URL}/terms`, ...slugs.map(courtUrl)]
   return (
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
     urls.map((u) => `  <url><loc>${esc(u)}</loc></url>`).join('\n') +
@@ -143,7 +145,7 @@ export function llmsTxt(base: string, items: CourtIndexItem[]): string {
 
 export type ImageInfo = { width: number; height: number; type: string }
 /** Share/search preview image: a site path or absolute URL. */
-export type HeadInput = { title: string; description: string; canonical: string; image?: string | null; imageAlt?: string; jsonLd: object[] }
+export type HeadInput = { title: string; description: string; canonical: string; image?: string | null; imageAlt?: string; jsonLd: object[]; article?: { published: string; modified: string; section: string } }
 
 /**
  * Looks up an image's real size at build time (see vite-plugin-generate-court-pages.ts, which reads the file header).
@@ -189,7 +191,12 @@ export function renderPage(template: string, head: HeadInput, body: string): str
   const tags = [
     `<meta name="description" content="${esc(head.description)}">`,
     `<link rel="canonical" href="${esc(head.canonical)}">`,
-    `<meta property="og:type" content="website">`,
+    `<meta property="og:type" content="${head.article ? 'article' : 'website'}">`,
+    ...(head.article ? [
+      `<meta property="article:published_time" content="${esc(head.article.published)}">`,
+      `<meta property="article:modified_time" content="${esc(head.article.modified)}">`,
+      `<meta property="article:section" content="${esc(head.article.section)}">`,
+    ] : []),
     `<meta property="og:site_name" content="${SITE_NAME}">`,
     `<meta property="og:title" content="${esc(head.title)}">`,
     `<meta property="og:description" content="${esc(head.description)}">`,
@@ -237,6 +244,7 @@ export function homePage(template: string, items: CourtIndexItem[], paddles: Pad
   const body =
     `<main><h1>Find a Pickleball Court in the Philippines</h1><p>${esc(HOME_DESCRIPTION)}</p>` +
     `<p><a href="/courts">Browse all ${items.length} pickleball courts</a></p>` +
+    `<p><a href="/firelab">FireLab: learn how to play, score and pick gear</a></p>` +
     (featuredPaddles.length ? `<section><h2>Popular Paddles</h2><ul>${paddleList}</ul></section>` : '') +
     `</main>`
   return renderPage(
@@ -345,4 +353,45 @@ export function legalPage(template: string, page: LegalPageId): string {
     policy.sections.map(section => `<section id="${esc(section.id)}"><h2>${esc(section.title)}</h2>${section.content.map(nodeHtml).join('')}</section>`).join('') +
     `<nav aria-label="Policies"><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms and Conditions</a></nav></main>`
   return renderPage(template, { title: `${policy.title} | ${SITE_NAME}`, description: policy.description, canonical: `${SITE_URL}/${page}`, image: '/icon-512.png', jsonLd: [] }, body)
+}
+
+const nodeText = (node: LegalNode): string => typeof node === 'string' ? node : node.children.map(nodeText).join(' ')
+const articleWords = (a: FireLabArticle) => a.sections.flatMap(s => [s.title, ...s.content.map(nodeText)]).join(' ').split(/\s+/).filter(Boolean).length
+
+const nodeHtml = (node: LegalNode): string => typeof node === 'string' ? esc(node) : `<${node.tag}>${node.children.map(nodeHtml).join('')}</${node.tag}>`
+
+export function fireLabListPage(template: string, articles: FireLabArticle[]): string {
+  const items = articles.map(a => `<li><h2><a href="/firelab/${esc(a.slug)}">${esc(a.title)}</a></h2><p>${esc(a.category)} · ${a.readMinutes} min read</p><p>${esc(a.description)}</p></li>`).join('')
+  const body = `<main><nav aria-label="Breadcrumb"><a href="/">Home</a> / FireLab</nav><h1>FireLab</h1><p>${esc(FIRELAB_DESCRIPTION)}</p><ul>${items}</ul></main>`
+  const jsonLd = {
+    '@context': 'https://schema.org', '@type': 'CollectionPage', name: FIRELAB_TITLE, description: FIRELAB_DESCRIPTION, url: `${SITE_URL}/firelab`,
+    mainEntity: { '@type': 'ItemList', itemListElement: articles.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: fireLabUrl(a.slug), name: a.title })) },
+  }
+  const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+    { '@type': 'ListItem', position: 2, name: 'FireLab', item: `${SITE_URL}/firelab` },
+  ] }
+  return renderPage(template, { title: `${FIRELAB_TITLE} | ${SITE_NAME}`, description: FIRELAB_DESCRIPTION, canonical: `${SITE_URL}/firelab`, image: HOME_IMAGE, jsonLd: [jsonLd, crumbs] }, body)
+}
+
+export function fireLabArticlePage(template: string, article: FireLabArticle, articles: FireLabArticle[]): string {
+  const url = fireLabUrl(article.slug)
+  const body = `<main><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/firelab">FireLab</a> / ${esc(article.title)}</nav><h1>${esc(article.title)}</h1><p>${esc(article.description)}</p>` +
+    `<p>${article.readMinutes} min read · Updated <time datetime="${article.updatedDate}">${esc(article.updated)}</time></p>` +
+    article.sections.map(section => `<section id="${esc(section.id)}"><h2>${esc(section.title)}</h2>${section.content.map(nodeHtml).join('')}</section>`).join('') +
+    `<nav aria-label="More FireLab guides"><ul>${articles.filter(a => a.slug !== article.slug).map(a => `<li><a href="/firelab/${esc(a.slug)}">${esc(a.title)}</a></li>`).join('')}</ul></nav></main>`
+  const jsonLd = [
+    { '@context': 'https://schema.org', '@type': 'Article', headline: article.title, description: article.description, articleSection: article.category, inLanguage: 'en-PH',
+      datePublished: article.publishedDate, dateModified: article.updatedDate, mainEntityOfPage: url, image: imageObject(HOME_IMAGE, article.title),
+      timeRequired: `PT${article.readMinutes}M`, wordCount: articleWords(article),
+      author: { '@type': 'Organization', name: SITE_NAME, url: `${SITE_URL}/` },
+      publisher: { '@type': 'Organization', name: SITE_NAME, url: `${SITE_URL}/`, logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon-512.png` } } },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'FireLab', item: `${SITE_URL}/firelab` },
+      { '@type': 'ListItem', position: 3, name: article.title, item: url },
+    ] },
+  ]
+  return renderPage(template, { title: fireLabTitle(article), description: article.description, canonical: url, image: HOME_IMAGE, imageAlt: article.title, jsonLd,
+    article: { published: article.publishedDate, modified: article.updatedDate, section: article.category } }, body)
 }
