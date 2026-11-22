@@ -145,6 +145,8 @@ h2 { font-size: 1.25rem; font-weight: 700; margin: 2rem 0 .75rem; }
 .btn-outline { border: 2px solid var(--accent); color: var(--accent); background: var(--surface); }
 .btn-outline:hover { background: var(--accent-soft); border-color: var(--accent); }
 .map { width: 100%; height: 260px; border: 0; border-radius: var(--radius); background: var(--line); box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
+/* The "Around" map below already shows the court on phones; a hidden lazy iframe is never fetched. */
+@media (max-width: 760px) { .map { display: none; } }
 
 .faq-wrap { max-width: 720px; margin: 0 auto; padding: 3.5rem 16px 1rem; }
 .faq-wrap h2 { font-size: clamp(1.5rem, 3vw, 1.9rem); font-weight: 800; margin: 0 0 1.25rem; }

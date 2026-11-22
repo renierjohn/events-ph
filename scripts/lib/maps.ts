@@ -13,8 +13,15 @@ export function parsePlaceId(url: string): string | null {
   return hex ? hex[1] : null
 }
 
+// "Dink" is pickleball-only slang, so venues like "The Dink House" count even without the word pickleball.
+const PICKLEBALL_RE = /pickleball|\bdink/i
+// "Pickle Club", "PickleHub", "Picklers"... but "pickle" is also food, so food places are rejected.
+const PICKLE_RE = /\bpickle/i
+const FOOD_RE = /restaurant|food|caf[eé]|deli|bakery|grocery|market|bar\b|eatery|catering|burger|sandwich/i
+
 export function isPickleball(name: string, category: string | null): boolean {
-  return /pickleball/i.test(name) || /pickleball/i.test(category ?? '')
+  const text = `${name} ${category ?? ''}`
+  return PICKLEBALL_RE.test(text) || (PICKLE_RE.test(text) && !FOOD_RE.test(category ?? ''))
 }
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']

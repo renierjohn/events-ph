@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import type { LegalNode } from './legal.ts'
 
 export type FireLabNode = LegalNode
-export const FIRELAB_ANIMATIONS = ['rally', 'scoring', 'shoes', 'strategy', 'dupr', 'paddle'] as const
+export const FIRELAB_ANIMATIONS = ['rally', 'scoring', 'shoes', 'strategy', 'dupr', 'paddle', 'erne', 'starter', 'safety'] as const
 export type FireLabAnimationKind = typeof FIRELAB_ANIMATIONS[number]
 export type FireLabArticle = {
   slug: string

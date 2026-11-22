@@ -10,7 +10,7 @@ Court data comes from Google Maps; confirm hours with the venue before visiting.
 - [All courts](https://events-ph.com/courts): every listed court; filter with `?q=<name or city>`, `?city=<city>`, sort with `?sort=rating|name|name-desc` (default: most reviewed, then highest rated)
 - [Court detail](https://events-ph.com/courts/4angels-pickleball-courts): example court page at `/courts/<slug>` with address, hours, phone, map link, photos and nearby courts
 - [Paddles](https://events-ph.com/paddles): compare paddles by brand, core thickness, shape, weight, feel, face, core, level and price; search with `?q=<text>`
-- [FireLab](https://events-ph.com/firelab): pickleball guides at `/firelab/<slug>`, including how to play, how to score, what shoes to wear, what a DUPR rating is and how to choose a paddle for your playing style
+- [FireLab](https://events-ph.com/firelab): pickleball guides at `/firelab/<slug>`, including how to play, how to score, what shoes to wear, what a DUPR rating is, how to choose a paddle for your playing style, a glossary of pickleball terms like the Erne, ATP and dink, how to start pickleball with no sports background, and how to play safely and avoid injuries
 
 ## Data
 

@@ -5,6 +5,7 @@ import { api, useCourtList, useJobLog, type CourtSummary } from './api.ts'
 import { buildTree } from './courtTree.ts'
 import { addressMismatch } from './addressMatch.ts'
 import { JobLog } from './JobLog.tsx'
+import { CityBoundaryMap } from './CityBoundaryMap.tsx'
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 type Form = {
@@ -193,6 +194,16 @@ export default function CourtsPage() {
                 <summary>
                   {city} <span className="muted small">({list.length}{list.some((c) => !c.complete) ? ` · ${list.filter((c) => !c.complete).length} pending` : ''}{list.some((c) => addressMismatch(c.city, c.address)) ? ` · ${list.filter((c) => addressMismatch(c.city, c.address)).length} address mismatch` : ''})</span>
                 </summary>
+                <CityBoundaryMap
+                  city={city}
+                  province={prov === 'Other' ? '' : prov}
+                  courts={list}
+                  onSelect={(slugs) => {
+                    toggle(slugs, true)
+                    setDone(null)
+                    window.scrollTo({ top: 0, behavior: 'smooth' })
+                  }}
+                />
                 <div className="dbg-table-wrap">
                   <table className="dbg-table">
                     <thead>

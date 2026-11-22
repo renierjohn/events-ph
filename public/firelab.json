@@ -1579,5 +1579,1901 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "pickleball-terms-glossary",
+    "title": "Pickleball Terms: Erne, ATP, Dink and More",
+    "description": "A plain-English glossary of pickleball terms. Court lines, shots like the dink and drop, trick shots like the Erne and ATP, and the slang you will hear at open play.",
+    "category": "Basics",
+    "readMinutes": 7,
+    "updated": "November 2026",
+    "publishedDate": "2026-11-22",
+    "updatedDate": "2026-11-22",
+    "animation": "erne",
+    "sections": [
+      {
+        "id": "court-terms",
+        "title": "The Court",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "Pickleball players name every part of the court. Knowing these makes rules and coaching tips much easier to follow."
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Baseline:"
+                    ]
+                  },
+                  " the back line at each end of the court. You serve from behind it."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Sideline:"
+                    ]
+                  },
+                  " the lines along the long sides of the court. A ball that lands on a sideline is in."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Centerline:"
+                    ]
+                  },
+                  " the line that splits each service area into a right and a left box."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Kitchen:"
+                    ]
+                  },
+                  " the non-volley zone (NVZ), the 7 ft area on each side of the net. You may not volley while standing in it or touching its line."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Kitchen line:"
+                    ]
+                  },
+                  " the line at the front of the kitchen, 7 ft from the net. The line is part of the kitchen."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Transition zone:"
+                    ]
+                  },
+                  " the middle of the court between the baseline and the kitchen. Players try not to stay here because many balls land at their feet."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Even and odd courts:"
+                    ]
+                  },
+                  " the right side is the even court and the left side is the odd court. In singles, you serve from the right when your score is even."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "basic-shots",
+        "title": "Basic Shots",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Serve:"
+                    ]
+                  },
+                  " the underhand shot that starts each rally, hit from behind the baseline and diagonally into the opposite service box."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Return:"
+                    ]
+                  },
+                  " the receiving team's first shot. It must bounce before you hit it. A deep return gives you time to move up."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Groundstroke:"
+                    ]
+                  },
+                  " any shot hit after the ball bounces."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Volley:"
+                    ]
+                  },
+                  " a shot hit in the air before the ball bounces. Not allowed while you are in the kitchen."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Dink:"
+                    ]
+                  },
+                  " a soft shot from near the kitchen line that drops into the other team's kitchen. Dinks are hard to attack because they stay low."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Drive:"
+                    ]
+                  },
+                  " a hard, flat shot hit low over the net to push the other team back or force a weak reply."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Drop:"
+                    ]
+                  },
+                  " a soft shot from the back of the court that lands in the other team's kitchen, giving you time to move forward."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Third-shot drop:"
+                    ]
+                  },
+                  " a drop hit as the third shot of the rally, usually by the serving team. It is the most common way to reach the kitchen line."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Lob:"
+                    ]
+                  },
+                  " a high shot over the heads of players at the net. Risky, because a short lob is easy to smash."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Overhead (smash):"
+                    ]
+                  },
+                  " a hard shot hit downward from above your head, usually against a lob or a high ball."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "advanced-shots",
+        "title": "Advanced Shots",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "You will see these once rallies get faster."
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Reset:"
+                    ]
+                  },
+                  " a soft shot that takes the pace off a hard ball and lands it in the kitchen, calming the rally down."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Half volley:"
+                    ]
+                  },
+                  " a shot hit just after the ball bounces, often from the transition zone."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Speed-up:"
+                    ]
+                  },
+                  " a sudden fast shot from a dink rally, aimed at the opponent's body or shoulder."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Punch volley:"
+                    ]
+                  },
+                  " a short, firm volley with almost no backswing."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Roll volley:"
+                    ]
+                  },
+                  " a volley hit with topspin so it dips down after crossing the net."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Flick:"
+                    ]
+                  },
+                  " a quick wrist shot that turns a dink into an attack."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Poach:"
+                    ]
+                  },
+                  " when the player at the net crosses into their partner's side to take a ball and end the point."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Hands battle:"
+                    ]
+                  },
+                  " a fast exchange of volleys between players at the kitchen line. Also called a firefight."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "trick-shots",
+        "title": "Trick Shots: Erne, ATP and More",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "These shots look like magic but are legal when done right."
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Erne:"
+                    ]
+                  },
+                  " a volley hit next to the net from outside the sideline. The player jumps over the corner of the kitchen or walks around it, then volleys the ball. It is legal as long as you never touch the kitchen, and you must land outside the court or reset your feet outside the kitchen. Named after Erne Perry, who made it popular."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Bert:"
+                    ]
+                  },
+                  " an Erne done on your partner's side of the court. Very rare and very flashy."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "ATP (around the post):"
+                    ]
+                  },
+                  " a shot that goes around the outside of the net post instead of over the net. It is legal and does not need to clear the net height. It usually comes from a sharp, wide angle."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Tweener:"
+                    ]
+                  },
+                  " a shot hit between your legs while running back for a lob."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Around the head:"
+                    ]
+                  },
+                  " a shot hit above and around your head, usually on the backhand side."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rules-terms",
+        "title": "Rules and Scoring Words",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Two-bounce rule:"
+                    ]
+                  },
+                  " the serve and the return must both bounce before anyone can volley. After that, players may volley or play off the bounce."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Fault:"
+                    ]
+                  },
+                  " a mistake that ends the rally, like hitting out, into the net, or volleying from the kitchen."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Foot fault:"
+                    ]
+                  },
+                  " stepping on or over the baseline while serving, or stepping into the kitchen while volleying."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Side out:"
+                    ]
+                  },
+                  " when the serving team loses the serve and the other team starts serving."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Let:"
+                    ]
+                  },
+                  " a serve that is replayed. Under current rules, a serve that clips the net and lands in is in play, so lets are rare."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Dead ball:"
+                    ]
+                  },
+                  " the moment a rally is over and the ball is no longer in play."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Momentum:"
+                    ]
+                  },
+                  " after a volley, your body's movement. If it carries you into the kitchen, it is still a fault, even after the ball has gone."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Zero-zero-two:"
+                    ]
+                  },
+                  " how a doubles game starts. The serving team has only one server at the start of the game."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Rally scoring:"
+                    ]
+                  },
+                  " a scoring format where a point is won on every rally, not only by the serving team."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "slang",
+        "title": "Slang You Will Hear",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "Open play has its own language. Here are the words you will hear most."
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Banger:"
+                    ]
+                  },
+                  " a player who hits hard on almost every shot instead of dinking."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Stacking:"
+                    ]
+                  },
+                  " when a doubles team arranges its players so each stays on their stronger side, while still serving and receiving in the right order."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Shake and bake:"
+                    ]
+                  },
+                  " a play where one partner drives the third shot and the other rushes to the net to put away a weak reply."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Nasty Nelson:"
+                    ]
+                  },
+                  " a serve that hits the receiver's partner before it bounces. It wins the point, but many players think it is rude."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Pickled:"
+                    ]
+                  },
+                  " losing a game without scoring a point, 11-0."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Skinny singles:"
+                    ]
+                  },
+                  " a practice game where two players use only half the court, playing cross-court or straight ahead."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Open play:"
+                    ]
+                  },
+                  " drop-in games where players rotate in and out. A great way to meet people. Find courts near you on the Courts page."
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "start-pickleball-no-sports-background",
+    "title": "10 Things to Do When You Start Pickleball With No Sports Background",
+    "description": "Never played a sport before? Here are 10 simple steps to start pickleball with confidence: basic gear, the key rules, staying safe in the heat, and finding beginner-friendly games.",
+    "category": "Basics",
+    "readMinutes": 7,
+    "updated": "November 2026",
+    "publishedDate": "2026-11-22",
+    "updatedDate": "2026-11-22",
+    "animation": "starter",
+    "sections": [
+      {
+        "id": "you-can-do-this",
+        "title": "You Do Not Need a Sports Background",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "Pickleball is one of the easiest sports to start as an adult. The court is small, the ball is slow, and the serve is underhand. Many players in the Philippines picked up a paddle for the first time in their 30s, 40s or later, with no sports experience at all."
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "What matters most is not strength or speed but control and patience. These 10 steps will help you go from your first game to playing confidently at open play."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "set-expectations",
+        "title": "1. Set the Right Expectations",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "Your first few sessions will feel awkward, and that is normal. Most beginners can keep a short rally going within the first hour, and most can play a full game within a few weeks."
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "Give yourself at least ",
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "five to ten sessions"
+                    ]
+                  },
+                  " before deciding if you like it."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Expect to miss a lot of balls at first. Everyone did."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Compare yourself only to how you played last week."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "basic-gear",
+        "title": "2. Start With Basic Gear",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "You do not need expensive equipment to start."
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Paddle:"
+                    ]
+                  },
+                  " a beginner paddle with a standard shape and a big sweet spot is easier to control. Borrowing one for your first sessions is fine. Compare options on the Paddles page."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Shoes:"
+                    ]
+                  },
+                  " wear court shoes, not running shoes. Running shoes are made to move forward and can roll your ankle when you move sideways."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Clothes:"
+                    ]
+                  },
+                  " light, breathable clothes, a cap or visor for outdoor courts, and a small towel."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Water:"
+                    ]
+                  },
+                  " bring more than you think you need."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "learn-key-rules",
+        "title": "3. Learn Four Rules Before Your First Game",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "You do not need to know every rule. These four cover almost every situation in a beginner game:"
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Underhand serve:"
+                    ]
+                  },
+                  " hit below your waist, diagonally into the box across the net."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Two-bounce rule:"
+                    ]
+                  },
+                  " the serve and the return must each bounce once before anyone hits the ball in the air."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "The kitchen:"
+                    ]
+                  },
+                  " you cannot volley (hit the ball in the air) while standing in the 7 ft zone next to the net."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Scoring:"
+                    ]
+                  },
+                  " only the serving team scores, and games are usually played to 11, win by 2. In doubles the score has three numbers."
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "Our guides on how to play and how to score explain each rule in more detail."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "take-a-clinic",
+        "title": "4. Take a Beginner Clinic or Lesson",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "One or two lessons early on save you months of bad habits. A coach will fix your grip, your ready position and your serve before they become hard to change."
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "Look for clinics labeled beginner or 'intro to pickleball'."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Group clinics are cheaper and you meet other new players."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "If lessons are not available, ask an experienced player at open play for a few tips. Most are happy to help."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "protect-your-body",
+        "title": "5. Warm Up and Protect Your Body",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "If you have not been active for a while, your body needs time to adjust. Most pickleball injuries in new players come from cold muscles, sudden lunges and the heat."
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Warm up for 5 to 10 minutes:"
+                    ]
+                  },
+                  " light jogging in place, arm circles, leg swings and side shuffles."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Avoid backpedaling:"
+                    ]
+                  },
+                  " never run backward for a lob. Turn sideways and shuffle, or simply let it go. Falling backward is the most common serious injury."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Beat the heat:"
+                    ]
+                  },
+                  " play early in the morning, in the late afternoon or on covered courts. Drink water between games, not only when you feel thirsty."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Start short:"
+                    ]
+                  },
+                  " play one or two hours at first, then build up."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ready-position-and-grip",
+        "title": "6. Learn the Ready Position and Grip",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "Two small habits make the biggest difference for beginners:"
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Grip:"
+                    ]
+                  },
+                  " hold the paddle like you are shaking hands with it (the continental grip). Hold it loosely, about 4 out of 10 in pressure. A tight grip makes the ball fly."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Ready position:"
+                    ]
+                  },
+                  " feet shoulder-width apart, knees slightly bent, paddle up in front of your chest. Return to this position after every shot."
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "With the paddle up and in front, you will be ready for most balls without having to swing wildly."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "serve-and-dink",
+        "title": "7. Practice the Serve and the Dink First",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "Beginners love to hit hard, but in pickleball the soft game wins points. Focus on two shots:"
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "The serve:"
+                    ]
+                  },
+                  " aim deep and in the middle of the box. A serve that goes in every time is better than a fast one that misses."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "The dink:"
+                    ]
+                  },
+                  " a soft shot from the kitchen line that drops into the other team's kitchen. Practice dinking back and forth with a partner for 10 minutes before each session."
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "Keep score of how many serves you get in out of 10. When you can make 8 or more, you are ready for games."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "join-open-play",
+        "title": "8. Join Beginner Open Play",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "Open play is where you rotate in and out of games with whoever is at the court. It is the fastest way to improve and to make friends."
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "Ask the court or group if they have beginner or low-level sessions."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Put your paddle in the queue, then wait for your turn."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Tell your partner you are new. Players are usually kind and will help you with the score and where to stand."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Find courts near you on the Courts page."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "communicate-and-be-patient",
+        "title": "9. Communicate and Keep the Ball in Play",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "You will win more points by keeping the ball in than by hitting winners."
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Talk to your partner:"
+                    ]
+                  },
+                  " call 'mine', 'yours' or 'bounce' so you do not both swing or both leave the ball."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Aim for the middle:"
+                    ]
+                  },
+                  " shots down the middle are safer and can confuse the other team."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Be patient:"
+                    ]
+                  },
+                  " wait for a ball that is high and easy before you attack. Until then, just get it back over the net."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "etiquette-and-progress",
+        "title": "10. Learn the Etiquette and Track Your Progress",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "Good manners make you a welcome partner at any court."
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "Tap paddles with everyone at the end of a game."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Call the lines on your side honestly. If you are not sure, the ball is in."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Wait for a rally to finish before walking behind another court or getting a stray ball."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Say 'nice shot' to opponents, too."
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "Set small goals, like getting all your serves in or winning one game a session. After a few months, you can get a DUPR rating to find players at your level. Our DUPR guide explains how."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "first-month-plan",
+        "title": "Your First Month at a Glance",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Week 1:"
+                    ]
+                  },
+                  " get shoes, borrow a paddle, learn the four key rules and rally with a friend."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Week 2:"
+                    ]
+                  },
+                  " take a beginner clinic. Practice your grip, ready position and serve."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Week 3:"
+                    ]
+                  },
+                  " practice dinking and join your first beginner open play."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Week 4:"
+                    ]
+                  },
+                  " play regular games, talk with your partner and set one small goal for each session."
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "Most of all, have fun. Pickleball is popular because it is social and easy to enjoy, whatever your sports background."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "pickleball-safety-avoid-injuries",
+    "title": "Pickleball Safety: How to Play and Avoid Accidents",
+    "description": "How to avoid the most common pickleball accidents: falls, ankle sprains, elbow and knee pain, collisions and heat illness. Simple habits that keep you on the court.",
+    "category": "Health",
+    "readMinutes": 7,
+    "updated": "November 2026",
+    "publishedDate": "2026-11-22",
+    "updatedDate": "2026-11-22",
+    "animation": "safety",
+    "sections": [
+      {
+        "id": "why-safety",
+        "title": "Why Safety Matters",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "Pickleball is gentle compared with many sports, but accidents still happen, especially to new players and to players returning after years of not exercising. The good news is that most injuries come from a few avoidable habits."
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              "The most common problems are:"
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Falls,"
+                    ]
+                  },
+                  " usually from running backward for a lob."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Ankle sprains"
+                    ]
+                  },
+                  " from quick sideways moves in the wrong shoes."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Calf and Achilles strains"
+                    ]
+                  },
+                  " from sudden starts without a warm-up."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Elbow and shoulder pain"
+                    ]
+                  },
+                  " from gripping too hard or swinging too much."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Eye injuries"
+                    ]
+                  },
+                  " from a ball hit hard at close range."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Heat illness"
+                    ]
+                  },
+                  " from long games in the sun without enough water."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "before-you-play",
+        "title": "Before You Play",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Check with your doctor"
+                    ]
+                  },
+                  " before starting if you have a heart condition, high blood pressure, diabetes, past joint injuries, or if you have not exercised in a long time."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Eat something light"
+                    ]
+                  },
+                  " one to two hours before playing, and drink water before you arrive."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Warm up for 5 to 10 minutes:"
+                    ]
+                  },
+                  " march or jog in place, do arm circles, leg swings, side shuffles and a few gentle lunges. Then start with slow dinks before hitting harder."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gear",
+        "title": "Wear the Right Gear",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Court shoes:"
+                    ]
+                  },
+                  " they support side-to-side movement. Running shoes have soft, raised heels that make ankle rolls more likely. Replace shoes when the sole is smooth or the heel feels unstable."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Protective eyewear:"
+                    ]
+                  },
+                  " sports glasses or shatter-resistant lenses protect you from a ball at the kitchen line. They are a good idea for everyone, and especially for players who have had eye surgery."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "The right paddle:"
+                    ]
+                  },
+                  " a lighter paddle with the right grip size is easier on your elbow and shoulder. If your hand cramps, the grip may be too small or too big."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Comfortable clothes:"
+                    ]
+                  },
+                  " light, breathable fabric, a cap or visor outdoors, and sunscreen."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "check-the-court",
+        "title": "Check the Court First",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "Take one minute to look around before you play."
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "Wet spots, sand, leaves and dust make courts slippery. Dry or sweep them first, and do not play on a wet outdoor court."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Pick up stray balls on your court. Stepping on a ball is one of the easiest ways to roll an ankle."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Look for cracks, loose tape, uneven surfaces and posts close to the lines."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Note how much space there is behind the baseline and beside the court, and how close the fence or wall is."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Make sure there is enough light for evening games."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "never-backpedal",
+        "title": "Never Run Backward",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "Backpedaling is the most dangerous move in pickleball. When you run backward and look up at a lob, it is easy to catch your heel and fall straight back, landing on your wrist, hip or head."
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Turn sideways"
+                    ]
+                  },
+                  " and shuffle or crossover-step back, keeping your eyes on the ball."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Let your partner take it"
+                    ]
+                  },
+                  " if the lob goes over your head and they are in a better position. Call 'switch'."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Let it go:"
+                    ]
+                  },
+                  " no point is worth a fall. Many lobs land out anyway."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "stray-balls",
+        "title": "Stop for Stray Balls",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "On busy courts, balls from the next court roll into yours all the time."
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "If a ball rolls onto your court during a rally, call 'ball on' or 'ball'. Play stops and the point is replayed."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Never chase a ball into another court during their rally. Wait until they finish, then ask for it."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Return balls to other courts by rolling them gently, not hitting them."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "avoid-collisions",
+        "title": "Avoid Collisions With Your Partner",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Talk:"
+                    ]
+                  },
+                  " call 'mine', 'yours', 'bounce' and 'switch' loudly and early."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Agree on the middle:"
+                    ]
+                  },
+                  " a common rule is that the player with their forehand in the middle takes balls down the center."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Watch your swing:"
+                    ]
+                  },
+                  " keep big swings away from your partner, and never swing at a ball that is clearly theirs."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Look before you move:"
+                    ]
+                  },
+                  " when you poach or switch sides, make sure your partner knows."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "heat-and-hydration",
+        "title": "Beat the Heat",
+        "content": [
+          {
+            "tag": "p",
+            "children": [
+              "Heat is a real risk in the Philippines, especially on outdoor courts at midday."
+            ]
+          },
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "Play early in the morning, in the late afternoon, at night or on covered courts."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Drink water between every game, not only when you feel thirsty. For long sessions, add a drink with electrolytes."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Rest in the shade between games."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Wear light-colored clothes, a cap and sunscreen."
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              {
+                "tag": "strong",
+                "children": [
+                  "Stop playing and cool down"
+                ]
+              },
+              " if you feel dizzy, weak, very tired, nauseous, have a headache or cramps. Move to the shade, drink water and cool your skin with a wet towel."
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              {
+                "tag": "strong",
+                "children": [
+                  "Get emergency help"
+                ]
+              },
+              " if someone becomes confused, faints, stops sweating with hot skin, or does not improve quickly. These can be signs of heat stroke, which is a medical emergency."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "protect-your-joints",
+        "title": "Protect Your Elbows, Shoulders and Knees",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Elbow:"
+                    ]
+                  },
+                  " hold the paddle loosely and let your shoulder and body do the work, not your wrist. Pain on the outside of the elbow is often a sign of gripping too tightly or bad technique."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Shoulder:"
+                    ]
+                  },
+                  " limit hard overheads until you are warmed up, and do not swing with your arm alone."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Knees and back:"
+                    ]
+                  },
+                  " bend your knees to reach low balls instead of bending at the waist. Avoid deep lunges for balls you cannot reach."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  {
+                    "tag": "strong",
+                    "children": [
+                      "Achilles and calves:"
+                    ]
+                  },
+                  " stay on the balls of your feet, avoid sudden sprints from standing still, and stretch your calves after play."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "listen-to-your-body",
+        "title": "Know Your Limits",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "Build up slowly. Start with one to two hours, two or three times a week."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Take rest days so your muscles and joints can recover."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Cool down after playing with a few minutes of walking and gentle stretching."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Sharp pain, swelling or pain that changes how you move means stop. Do not play through it."
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "p",
+            "children": [
+              {
+                "tag": "strong",
+                "children": [
+                  "Stop immediately and get medical help"
+                ]
+              },
+              " for chest pain or pressure, trouble breathing, a racing or irregular heartbeat, or fainting."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "safety-checklist",
+        "title": "Quick Safety Checklist",
+        "content": [
+          {
+            "tag": "ul",
+            "children": [
+              {
+                "tag": "li",
+                "children": [
+                  "Court shoes on, eyewear if you have it."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Water bottle full, towel and sunscreen ready."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Court is dry and clear of balls and debris."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "5 to 10 minutes of warm-up done."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Agreed with your partner who takes the middle."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Turn and shuffle for lobs. Never run backward."
+                ]
+              },
+              {
+                "tag": "li",
+                "children": [
+                  "Rest in the shade between games and stop if something feels wrong."
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]

@@ -149,3 +149,8 @@
 .dbg-google dt { font-weight: 600; }
 .dbg-google dd { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 800px) { .dbg-preview { grid-template-columns: 1fr; } }
+
+.dbg-citymap { display: grid; gap: .6rem; margin: .5rem 0 1rem; }
+.dbg-citymap input:not([type="checkbox"]) { flex: 1; min-width: 220px; font: inherit; padding: .55rem .75rem; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--text); }
+.dbg-citymap-map { height: 320px; border: 1px solid var(--line-strong); border-radius: var(--radius); z-index: 0; }
+.dbg-citymap-result { display: grid; gap: .5rem; }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Court } from '../types/court.ts'
 import type { Paddle, PaddleImageCandidate, PaddleInput } from '../types/paddle.ts'
 import type { Misspelling } from '../types/misspell.ts'
+import type { Boundary } from './geo.ts'
 
 export type CourtSummary = {
   slug: string
@@ -9,6 +10,7 @@ export type CourtSummary = {
   city: string
   province: string
   address: string | null
+  coordinates: { lat: number; lng: number } | null
   thumbnail: string | null
   images: number
   complete: boolean
@@ -73,6 +75,7 @@ export const api = {
   order: (slug: string, files: string[]) => call<Court>(`/courts/${slug}/images/order`, json('POST', { files })),
   startJob: (req: Record<string, unknown>) => call<Job>('/jobs', json('POST', req)),
   stopJob: (id: string) => call<{ stopped: boolean }>(`/jobs/${id}/stop`, json('POST', {})),
+  boundary: (q: string) => call<Boundary>(`/boundary?q=${encodeURIComponent(q)}`),
   seo: () => call<PageAudit[] | { error: string }>('/seo'),
 }
 

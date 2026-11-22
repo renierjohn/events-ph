@@ -152,6 +152,84 @@
 @keyframes fl-cap-p2 { 0%, 30% { opacity: 0; } 35%, 60% { opacity: 1; } 64%, 100% { opacity: 0; } }
 @keyframes fl-cap-p3 { 0%, 64% { opacity: 0; } 69%, 92% { opacity: 1; } 96%, 100% { opacity: 0; } }
 
+/* ---------- erne: step around the kitchen corner, volley outside the sideline ---------- */
+.fl-post { fill: #f8fafc; }
+.fl-label-out { fill: rgb(255 255 255 / .55); }
+.fl-erne-player { animation: fl-erne-player 9s ease-in-out infinite; }
+.fl-erne-track { animation: fl-erne-ball 9s linear infinite; }
+.fl-cap-e1 { animation: fl-cap-e1 9s infinite; }
+.fl-cap-e2 { animation: fl-cap-e2 9s infinite; }
+.fl-cap-e3 { animation: fl-cap-e3 9s infinite; }
+/* Player starts at (175,140) behind the kitchen line, goes below the sideline (y 170) clear of the kitchen corner, ends at (212,186). */
+@keyframes fl-erne-player { 0%, 30% { transform: translate(0, 0); } 38% { transform: translate(2px, 42px); } 47%, 82% { transform: translate(37px, 46px); } 94%, 100% { transform: translate(0, 0); } }
+@keyframes fl-erne-ball {
+  0% { transform: translate(262px, 132px) scale(1); opacity: 1; }
+  7% { transform: translate(225px, 140px) scale(1.4); }
+  14% { transform: translate(200px, 150px) scale(1); }
+  21% { transform: translate(218px, 148px) scale(1.4); }
+  28% { transform: translate(245px, 150px) scale(1); }
+  40% { transform: translate(230px, 160px) scale(1.4); }
+  50% { transform: translate(216px, 168px) scale(1.2); }
+  62% { transform: translate(360px, 60px) scale(1); }
+  84% { transform: translate(360px, 60px) scale(1); opacity: 1; }
+  90%, 100% { transform: translate(360px, 60px) scale(1); opacity: 0; }
+}
+@keyframes fl-cap-e1 { 0%, 2% { opacity: 0; } 6%, 26% { opacity: 1; } 30%, 100% { opacity: 0; } }
+@keyframes fl-cap-e2 { 0%, 29% { opacity: 0; } 33%, 46% { opacity: 1; } 49%, 100% { opacity: 0; } }
+@keyframes fl-cap-e3 { 0%, 49% { opacity: 0; } 53%, 86% { opacity: 1; } 90%, 100% { opacity: 0; } }
+
+/* ---------- starter: beginner checklist ticked off step by step ---------- */
+.fl-step-box { fill: rgb(255 255 255 / .12); stroke: #fff; stroke-width: 2; }
+.fl-step-tick { fill: none; stroke: #e4ed95; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.fl-step-text { fill: #fff; font: 700 16px/1 system-ui, sans-serif; opacity: .6; }
+.fl-step-tick, .fl-step-text { animation-duration: 10s; animation-iteration-count: infinite; animation-timing-function: ease-out; }
+.fl-step-1 .fl-step-tick { animation-name: fl-tick-1; }
+.fl-step-1 .fl-step-text { animation-name: fl-done-1; }
+.fl-step-2 .fl-step-tick { animation-name: fl-tick-2; }
+.fl-step-2 .fl-step-text { animation-name: fl-done-2; }
+.fl-step-3 .fl-step-tick { animation-name: fl-tick-3; }
+.fl-step-3 .fl-step-text { animation-name: fl-done-3; }
+.fl-step-4 .fl-step-tick { animation-name: fl-tick-4; }
+.fl-step-4 .fl-step-text { animation-name: fl-done-4; }
+.fl-step-5 .fl-step-tick { animation-name: fl-tick-5; }
+.fl-step-5 .fl-step-text { animation-name: fl-done-5; }
+@keyframes fl-tick-1 { 0%, 5% { stroke-dashoffset: 1; } 11%, 90% { stroke-dashoffset: 0; } 96%, 100% { stroke-dashoffset: 1; } }
+@keyframes fl-done-1 { 0%, 5% { opacity: .6; } 11%, 90% { opacity: 1; } 96%, 100% { opacity: .6; } }
+@keyframes fl-tick-2 { 0%, 20% { stroke-dashoffset: 1; } 26%, 90% { stroke-dashoffset: 0; } 96%, 100% { stroke-dashoffset: 1; } }
+@keyframes fl-done-2 { 0%, 20% { opacity: .6; } 26%, 90% { opacity: 1; } 96%, 100% { opacity: .6; } }
+@keyframes fl-tick-3 { 0%, 35% { stroke-dashoffset: 1; } 41%, 90% { stroke-dashoffset: 0; } 96%, 100% { stroke-dashoffset: 1; } }
+@keyframes fl-done-3 { 0%, 35% { opacity: .6; } 41%, 90% { opacity: 1; } 96%, 100% { opacity: .6; } }
+@keyframes fl-tick-4 { 0%, 50% { stroke-dashoffset: 1; } 56%, 90% { stroke-dashoffset: 0; } 96%, 100% { stroke-dashoffset: 1; } }
+@keyframes fl-done-4 { 0%, 50% { opacity: .6; } 56%, 90% { opacity: 1; } 96%, 100% { opacity: .6; } }
+@keyframes fl-tick-5 { 0%, 65% { stroke-dashoffset: 1; } 71%, 90% { stroke-dashoffset: 0; } 96%, 100% { stroke-dashoffset: 1; } }
+@keyframes fl-done-5 { 0%, 65% { opacity: .6; } 71%, 90% { opacity: 1; } 96%, 100% { opacity: .6; } }
+
+/* ---------- safety: never backpedal, turn and shuffle for a lob ---------- */
+.fl-arrow-bad { fill: none; stroke: #fca5a5; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 8 6; }
+.fl-cross { fill: none; stroke: #dc2626; stroke-width: 6; stroke-linecap: round; }
+.fl-arrow-good { fill: none; stroke: #e4ed95; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 8 6; }
+.fl-backpedal { opacity: 0; animation: fl-backpedal 9s ease-in-out infinite; }
+.fl-shuffle-path { opacity: 0; animation: fl-shuffle-path 9s ease-in-out infinite; }
+.fl-safety-player { animation: fl-safety-player 9s ease-in-out infinite; }
+.fl-safety-track { animation: fl-safety-ball 9s ease-in-out infinite; }
+.fl-cap-sa1 { animation: fl-cap-sa1 9s infinite; }
+.fl-cap-sa2 { animation: fl-cap-sa2 9s infinite; }
+.fl-cap-sa3 { animation: fl-cap-sa3 9s infinite; }
+@keyframes fl-safety-ball {
+  0% { transform: translate(300px, 132px) scale(1); opacity: 1; }
+  12% { transform: translate(200px, 110px) scale(2.2); }
+  22%, 50% { transform: translate(110px, 82px) scale(2); }
+  70% { transform: translate(92px, 76px) scale(1.2); }
+  86% { transform: translate(92px, 76px) scale(1); opacity: 1; }
+  92%, 100% { transform: translate(92px, 76px) scale(1); opacity: 0; }
+}
+@keyframes fl-backpedal { 0%, 22% { opacity: 0; } 26%, 46% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes fl-shuffle-path { 0%, 50% { opacity: 0; } 54%, 88% { opacity: 1; } 92%, 100% { opacity: 0; } }
+@keyframes fl-safety-player { 0%, 54% { transform: translate(0, 0); } 70%, 88% { transform: translate(-75px, -58px); } 96%, 100% { transform: translate(0, 0); } }
+@keyframes fl-cap-sa1 { 0%, 2% { opacity: 0; } 6%, 22% { opacity: 1; } 26%, 100% { opacity: 0; } }
+@keyframes fl-cap-sa2 { 0%, 24% { opacity: 0; } 28%, 46% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes fl-cap-sa3 { 0%, 50% { opacity: 0; } 54%, 88% { opacity: 1; } 92%, 100% { opacity: 0; } }
+
 /* Pause control and paused/still state (cards stay still until hovered or focused). */
 .fl-figure { margin: 0; display: grid; gap: 8px; justify-items: end; }
 .fl-figure .fl-anim { width: 100%; }
@@ -163,10 +241,15 @@
 /* The scoreboard flip is a one-off entrance, not a loop: frozen at its first frame the digits would be invisible. */
 .fl-paused .fl-digit, .fl-paused .fl-note { animation: none !important; }
 /* Still previews show a meaningful frame rather than the empty start of the loop. */
-.fl-anim-compact.fl-paused .fl-ball-track, .fl-anim-compact.fl-paused .fl-drop-track { animation-delay: -4.6s; }
+.fl-anim-compact.fl-paused .fl-ball-track, .fl-anim-compact.fl-paused .fl-drop-track, .fl-anim-compact.fl-paused .fl-erne-track, .fl-anim-compact.fl-paused .fl-erne-player { animation-delay: -4.6s; }
 .fl-anim-compact.fl-paused .fl-team, .fl-anim-compact.fl-paused .fl-dupr-marker, .fl-anim-compact.fl-paused .fl-dupr-fill,
   .fl-anim-compact.fl-paused .fl-pad-face, .fl-anim-compact.fl-paused .fl-pad-sweet, .fl-anim-compact.fl-paused .fl-pad-speed { animation-delay: -4.6s; }
 .fl-anim-compact.fl-paused .fl-bounce, .fl-anim-compact.fl-paused .fl-caption { animation-delay: -4.6s; }
+/* Safety preview: the crossed-out backpedal frame. */
+.fl-anim-compact.fl-paused .fl-backpedal, .fl-anim-compact.fl-paused .fl-safety-track, .fl-anim-compact.fl-paused .fl-safety-player,
+  .fl-anim-compact.fl-paused .fl-shuffle-path, .fl-anim-compact.fl-paused .fl-cap-sa1, .fl-anim-compact.fl-paused .fl-cap-sa2, .fl-anim-compact.fl-paused .fl-cap-sa3 { animation-delay: -3.3s; }
+/* Checklist preview: every step ticked. */
+.fl-anim-compact.fl-paused .fl-step-tick, .fl-anim-compact.fl-paused .fl-step-text { animation-delay: -8.5s; }
 
 /* Reduced motion: show the finished state, no movement. */
 @media (prefers-reduced-motion: reduce) {
@@ -181,4 +264,12 @@
   .fl-cap-d1 { opacity: 1; }
   .fl-pad-sweet { transform: scale(1.25); }
   .fl-cap-p1 { opacity: 1; }
+  .fl-erne-player { transform: translate(37px, 46px); }
+  .fl-erne-track { transform: translate(216px, 168px); }
+  .fl-cap-e3 { opacity: 1; }
+  .fl-step-tick { stroke-dashoffset: 0; }
+  .fl-step-text { opacity: 1; }
+  .fl-safety-player { transform: translate(-75px, -58px); }
+  .fl-safety-track { transform: translate(92px, 76px); }
+  .fl-shuffle-path, .fl-cap-sa3 { opacity: 1; }
 }

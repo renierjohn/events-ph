@@ -45,7 +45,8 @@ test('unknown FireLab slug shows the 404 page', async () => {
 test('firelab.json covers playing, scoring and shoes, each with its own animation', () => {
   expect(FIRELAB_ARTICLES.map(a => [a.slug, a.animation])).toEqual([
     ['how-to-play-pickleball', 'rally'], ['how-to-score-pickleball', 'scoring'], ['pickleball-shoes-guide', 'shoes'], ['pickleball-basic-strategy', 'strategy'], ['what-is-dupr-rating', 'dupr'],
-    ['does-paddle-matter-playing-style', 'paddle'],
+    ['does-paddle-matter-playing-style', 'paddle'], ['pickleball-terms-glossary', 'erne'],
+    ['start-pickleball-no-sports-background', 'starter'], ['pickleball-safety-avoid-injuries', 'safety'],
   ])
 })
 
@@ -62,9 +63,9 @@ test('article page shows its animation; list cards show a decorative preview', a
   cleanup()
   const { container } = render(<MemoryRouter initialEntries={['/firelab']}><App /></MemoryRouter>)
   await screen.findByRole('list', { name: 'FireLab guides' })
-  expect(container.querySelectorAll('.firelab-card .fl-anim[aria-hidden="true"]').length).toBe(6)
+  expect(container.querySelectorAll('.firelab-card .fl-anim[aria-hidden="true"]').length).toBe(9)
   // Card previews stay still until the card is hovered or focused (WCAG 2.2.2).
-  expect(container.querySelectorAll('.firelab-card .fl-anim.fl-paused').length).toBe(6)
+  expect(container.querySelectorAll('.firelab-card .fl-anim.fl-paused').length).toBe(9)
 })
 
 test('FireLab shows an error when the JSON fails to load', async () => {

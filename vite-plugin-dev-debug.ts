@@ -12,6 +12,7 @@
  *   GET    /__debug/jobs/:id/stream                SSE log
  *   POST   /__debug/jobs/:id/stop
  *   GET    /__debug/seo                            audit of dist/
+ *   GET    /__debug/boundary?q=place               OSM boundary polygon (Nominatim)
  */
 import { existsSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -123,6 +124,7 @@ function courtSummaries() {
       city: c.city,
       province: c.province,
       address: c.address,
+      coordinates: c.coordinates,
       thumbnail: c.thumbnail,
       images: c.images.length,
       complete: c.r2.complete,
@@ -131,6 +133,41 @@ function courtSummaries() {
       hasHours: !!c.hours,
     }))
     .sort((a, b) => a.province.localeCompare(b.province) || a.city.localeCompare(b.city) || a.name.localeCompare(b.name))
+}
+
+// Nominatim allows ~1 req/s and asks clients to cache; boundaries don't change during a session.
+const boundaries = new Map<string, { name: string; geojson: unknown }>()
+
+type NominatimHit = { display_name: string; category?: string; type?: string; addresstype?: string; geojson?: { type: string } }
+const CITY_LEVEL = new Set(['city', 'town', 'municipality'])
+
+async function searchBoundary(q: string): Promise<NominatimHit | undefined> {
+  const url = new URL('https://nominatim.openstreetmap.org/search')
+  url.search = new URLSearchParams({ q, format: 'jsonv2', polygon_geojson: '1', polygon_threshold: '0.0005', countrycodes: 'ph', limit: '10' }).toString()
+  const res = await fetch(url, { headers: { 'user-agent': 'courts-debug-tool/1.0', 'accept-language': 'en' } })
+  if (!res.ok) throw new HttpError(502, `Nominatim HTTP ${res.status}`)
+  const areas = ((await res.json()) as NominatimHit[]).filter((r) => r.geojson && /Polygon/.test(r.geojson.type))
+  // A building or park can also be a polygon; only an administrative boundary is a city/municipality outline.
+  // Prefer city/municipality outlines over provinces/regions with the same name ("Cebu" is both).
+  const admin = areas.filter((r) => r.category === 'boundary' && r.type === 'administrative')
+  return admin.find((r) => CITY_LEVEL.has(r.addresstype ?? '')) ?? admin[0] ?? areas.find((r) => r.category === 'place')
+}
+
+async function boundary(q: string) {
+  const key = q.toLowerCase()
+  const hit = boundaries.get(key)
+  if (hit) return hit
+  let found = await searchBoundary(q)
+  // OSM nests cities under regions, so "Cebu City, Cebu" can miss where "Cebu City" hits.
+  const head = q.split(',')[0].trim()
+  if (!found && head && head !== q) {
+    await new Promise((r) => setTimeout(r, 1100))
+    found = await searchBoundary(head)
+  }
+  if (!found) throw new HttpError(404, `No city boundary found for "${q}". Try a different spelling or add the region.`)
+  const out = { name: found.display_name, geojson: found.geojson }
+  boundaries.set(key, out)
+  return out
 }
 
 type JobRequest = {
@@ -355,6 +392,12 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     }
     if (parts.length === 3 && parts[2] === 'stream' && m === 'GET') return streamJob(parts[1], res)
     if (parts.length === 3 && parts[2] === 'stop' && m === 'POST') return send(res, 200, { stopped: stopJob(parts[1]) })
+  }
+
+  if (parts[0] === 'boundary' && parts.length === 1 && m === 'GET') {
+    const q = url.searchParams.get('q')?.trim()
+    if (!q) throw new HttpError(400, 'q is required')
+    return send(res, 200, await boundary(q))
   }
 
   if (parts[0] === 'seo' && m === 'GET') {

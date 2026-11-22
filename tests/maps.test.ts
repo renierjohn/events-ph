@@ -21,6 +21,13 @@ describe('isPickleball', () => {
   test('category match', () => expect(isPickleball('BGC Hub', 'Pickleball court')).toBe(true))
   test('rejects stores', () => expect(isPickleball("Toby's Sports", 'Sporting goods store')).toBe(false))
   test('name match with null category', () => expect(isPickleball('Pickleball Zone', null)).toBe(true))
+  test('dink in name', () => expect(isPickleball('The Dink House', 'Sports club')).toBe(true))
+  test('dinks/dinkers in name', () => expect(isPickleball('Dinkers Club Cebu', null)).toBe(true))
+  test('pickle in name', () => expect(isPickleball('Pickle Club Davao', 'Sports club')).toBe(true))
+  test('picklers in name', () => expect(isPickleball('Cebu Picklers', null)).toBe(true))
+  test('pickle food place', () => expect(isPickleball('The Pickle Jar', 'Restaurant')).toBe(false))
+  test('pickleball always wins', () => expect(isPickleball('Pickleball Cafe & Courts', 'Cafe')).toBe(true))
+  test('dink inside another word', () => expect(isPickleball('Kadinkan Store', null)).toBe(false))
 })
 
 describe('parseHours', () => {
