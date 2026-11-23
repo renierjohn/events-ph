@@ -8,7 +8,7 @@
  *   PUT    /__debug/courts/:slug/images/:file      raw image body, replaces in place
  *   DELETE /__debug/courts/:slug/images/:file
  *   POST   /__debug/courts/:slug/images/order      { files: string[] }
- *   POST   /__debug/jobs                           { kind: scrape|upload|delete, ... }
+ *   POST   /__debug/jobs                           { kind: scrape|upload|delete, ... } (scrape: list → candidates only, urls → save those places)
  *   GET    /__debug/jobs/:id/stream                SSE log
  *   POST   /__debug/jobs/:id/stop
  *   GET    /__debug/seo                            audit of dist/
@@ -177,10 +177,14 @@ type JobRequest = {
   max?: number
   images?: number
   keepAll?: boolean
+  list?: boolean
+  urls?: string[]
   slugs?: string[]
   slug?: string
   localOnly?: boolean
 }
+
+const isMapsPlaceUrl = (v: unknown) => typeof v === 'string' && /^https:\/\/www\.google\.[a-z.]+\/maps\/place\//.test(v)
 
 function jobArgs(r: JobRequest): string[] {
   const num = (v: unknown, name: string) => {
@@ -196,6 +200,12 @@ function jobArgs(r: JobRequest): string[] {
       if (r.max != null) a.push('--max', num(r.max, 'max'))
       if (r.images != null) a.push('--images', num(r.images, 'images'))
       if (r.keepAll) a.push('--keep-all')
+      if (r.list) a.push('--list')
+      if (r.urls != null) {
+        if (!Array.isArray(r.urls) || !r.urls.length || r.urls.length > 200) throw new HttpError(400, 'urls must list 1-200 places')
+        if (!r.urls.every(isMapsPlaceUrl)) throw new HttpError(400, 'urls must be Google Maps place links')
+        for (const u of r.urls) a.push('--url', u)
+      }
       return a
     }
     case 'upload': {

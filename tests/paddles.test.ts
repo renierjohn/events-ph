@@ -10,14 +10,14 @@ const dirs: string[] = []
 const file = () => { const dir = mkdtempSync(join(tmpdir(), 'events-paddles-')); dirs.push(dir); const path = join(dir, 'paddle.json'); writeFileSync(path, '[]\n'); return path }
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }) })
 
-test('catalog preserves all 101 supplied records and original numeric values', () => {
+test('catalog preserves all 137 supplied records and original numeric values', () => {
   const paddles = readPaddles('public/paddle.json')
-  expect(paddles).toHaveLength(101)
-  expect(new Set(paddles.map(p => p.brand)).size).toBe(11)
-  expect(new Set(paddles.map(p => p.id)).size).toBe(101)
+  expect(paddles).toHaveLength(137)
+  expect(new Set(paddles.map(p => p.brand)).size).toBe(16)
+  expect(new Set(paddles.map(p => p.id)).size).toBe(137)
   expect(paddles[0]).toMatchObject({ originalPrice: 5700000, exchangeRateToPhp: .002481, pricePhp: 14141.7, sourceUrl: 'https://sypik.com' })
   expect(paddles.find(p => p.model === 'Vợt Pickleball Kamito Radiant')?.specs).toContain('Length: 16.5"')
-  expect(paddles.at(-1)?.pricePhp).toBe(9602.06)
+  expect(paddles[100]?.pricePhp).toBe(9602.06)
 })
 
 test('add, edit and delete persist while preserving IDs and the supplied PHP price', () => {

@@ -1,6 +1,6 @@
 {
-  "total_paddles": 101,
-  "total_brands": 11,
+  "total_paddles": 137,
+  "total_brands": 16,
   "brand_images": {
     "Sypik": {
       "featured_model": "Sypik Triton 5 Pro Ultimate",
@@ -56,6 +56,31 @@
       "featured_model": "CRBN TruFoam Genesis",
       "image_url": "https://www.splashuwimaging.com/cdn/shop/files/pickleball_paddles_crbn1tfgncrbn_1_trufoam_genesis_10.png?v=1765530418",
       "source_page": "https://www.splashuwimaging.com/products/crbn-1-trufoam-genesis"
+    },
+    "Wika": {
+      "featured_model": "Wika Quang Duong Fire 16mm",
+      "image_url": "https://down-ph.img.susercontent.com/file/vn-11134207-81ztc-mk2vy33pov0n22",
+      "source_page": "https://shopee.ph/Wika-Fire-Quang-Duong-Pickleball-Paddle-WI-Core-Core-Technology-NFC-Chip-16mm-Super-Power-i.1712721497.45805622123"
+    },
+    "Facolos": {
+      "featured_model": "Facolos Pro Series Elite X 16mm",
+      "image_url": "https://facolos.au/cdn/shop/files/592_web_0000s_0004_pink.webp?v=1767868222&width=1946",
+      "source_page": "https://facolos.au/products/elite-x-paddle"
+    },
+    "Friday": {
+      "featured_model": "Friday Aura Pro 16mm",
+      "image_url": "https://down-ph.img.susercontent.com/file/ph-11134207-820li-mrgm046yddl153",
+      "source_page": "https://shopee.ph/Friday-Aura-Pro-Elongated-Metallic-Pickleball-Paddle-i.378724250.50565094731"
+    },
+    "Luzz": {
+      "featured_model": "Luzz Cannon Paddle",
+      "image_url": "https://luzzpickleball.com/cdn/shop/files/luzz-minions-cannon-set-1454928.jpg?v=1792984814&width=1206",
+      "source_page": "https://luzzpickleball.com/products/luzzpickleball-cannon-paddle-t700-carbon-friction-surface-thermoformed"
+    },
+    "Zocker": {
+      "featured_model": "Zocker Aspire x Phuc Huynh",
+      "image_url": "https://down-ph.img.susercontent.com/file/vn-11134207-81ztc-mnixzxdpsbuwaf",
+      "source_page": "https://shopee.ph/Zocker-Aspire-Signature-Phuc-Huynh-Pickleball-Paddle-NFC-Chip-Metallic-Border-Power-Control-i.1825820974.47160339459"
     }
   },
   "paddles": [
@@ -63,7 +88,7 @@
       "id": 1,
       "brand": "Sypik",
       "paddle_model": "Sypik Triton 5 Pro Ultimate (Sparkline / Risepink / Emberline / Dreamviolet / Chillmint / Multiverse / Gold)",
-      "original_price": 5700000.0,
+      "original_price": 5700000,
       "currency": "VND",
       "exchange_rate_to_php": 0.002481,
       "price_php": 14141.7,
@@ -80,7 +105,7 @@
       "id": 2,
       "brand": "Sypik",
       "paddle_model": "Sypik Avatar Ultimate Pro Tour (Nyro / Naya / Rava / Green)",
-      "original_price": 5700000.0,
+      "original_price": 5700000,
       "currency": "VND",
       "exchange_rate_to_php": 0.002481,
       "price_php": 14141.7,
@@ -97,7 +122,7 @@
       "id": 3,
       "brand": "Selkirk",
       "paddle_model": "Selkirk OMNI Pickleball Paddle",
-      "original_price": 1220.0,
+      "original_price": 1220,
       "currency": "MYR",
       "exchange_rate_to_php": 15.5648,
       "price_php": 18989.06,
@@ -131,7 +156,7 @@
       "id": 5,
       "brand": "Selkirk",
       "paddle_model": "LABS Project Boomstik Raw Carbon",
-      "original_price": 784.0,
+      "original_price": 784,
       "currency": "MYR",
       "exchange_rate_to_php": 15.5648,
       "price_php": 12202.8,
@@ -148,7 +173,7 @@
       "id": 6,
       "brand": "Selkirk",
       "paddle_model": "LABS Project 008",
-      "original_price": 285.0,
+      "original_price": 285,
       "currency": "MYR",
       "exchange_rate_to_php": 15.5648,
       "price_php": 4435.97,
@@ -165,7 +190,7 @@
       "id": 7,
       "brand": "Selkirk",
       "paddle_model": "AMPED Pro Air",
-      "original_price": 279.0,
+      "original_price": 279,
       "currency": "MYR",
       "exchange_rate_to_php": 15.5648,
       "price_php": 4342.58,
@@ -199,7 +224,7 @@
       "id": 9,
       "brand": "Selkirk",
       "paddle_model": "Boomstik ST with Sharktooth Groove Technology",
-      "original_price": 1415.0,
+      "original_price": 1415,
       "currency": "MYR",
       "exchange_rate_to_php": 15.5648,
       "price_php": 22024.19,
@@ -216,7 +241,7 @@
       "id": 10,
       "brand": "Selkirk",
       "paddle_model": "SLK Valkyrie",
-      "original_price": 314.0,
+      "original_price": 314,
       "currency": "MYR",
       "exchange_rate_to_php": 15.5648,
       "price_php": 4887.35,
@@ -233,7 +258,7 @@
       "id": 11,
       "brand": "Selkirk",
       "paddle_model": "LABS Project 007",
-      "original_price": 520.0,
+      "original_price": 520,
       "currency": "MYR",
       "exchange_rate_to_php": 15.5648,
       "price_php": 8093.7,
@@ -250,7 +275,7 @@
       "id": 12,
       "brand": "Selkirk",
       "paddle_model": "LUXX Control Air with InfiniGrit",
-      "original_price": 1120.0,
+      "original_price": 1120,
       "currency": "MYR",
       "exchange_rate_to_php": 15.5648,
       "price_php": 17432.58,
@@ -267,7 +292,7 @@
       "id": 13,
       "brand": "Selkirk",
       "paddle_model": "SLK GEO",
-      "original_price": 392.0,
+      "original_price": 392,
       "currency": "MYR",
       "exchange_rate_to_php": 15.5648,
       "price_php": 6101.4,
@@ -284,7 +309,7 @@
       "id": 14,
       "brand": "Selkirk",
       "paddle_model": "SLK HALO Control",
-      "original_price": 600.0,
+      "original_price": 600,
       "currency": "MYR",
       "exchange_rate_to_php": 15.5648,
       "price_php": 9338.88,
@@ -301,7 +326,7 @@
       "id": 15,
       "brand": "Selkirk",
       "paddle_model": "SLK HALO Power",
-      "original_price": 600.0,
+      "original_price": 600,
       "currency": "MYR",
       "exchange_rate_to_php": 15.5648,
       "price_php": 9338.88,
@@ -318,10 +343,10 @@
       "id": 16,
       "brand": "Selkirk",
       "paddle_model": "SLK Neo Fiberglass 14mm Widebody Bundle",
-      "original_price": 324.0,
+      "original_price": 324,
       "currency": "MYR",
       "exchange_rate_to_php": 15.5648,
-      "price_php": 5043.0,
+      "price_php": 5043,
       "specs": "Surface: Fiberglass; Thickness: 14mm; Shape: Widebody",
       "product_image_reference": "Selkirk Asia Paddles",
       "origin_source": "asia.selkirk.com",
@@ -335,7 +360,7 @@
       "id": 17,
       "brand": "Selkirk",
       "paddle_model": "SLK DAUNTLESS",
-      "original_price": 706.0,
+      "original_price": 706,
       "currency": "MYR",
       "exchange_rate_to_php": 15.5648,
       "price_php": 10988.75,
@@ -352,7 +377,7 @@
       "id": 18,
       "brand": "Selkirk",
       "paddle_model": "SLK Neo Raw Carbon 16mm Widebody Bundle",
-      "original_price": 485.0,
+      "original_price": 485,
       "currency": "MYR",
       "exchange_rate_to_php": 15.5648,
       "price_php": 7548.93,
@@ -420,7 +445,7 @@
       "id": 22,
       "brand": "SlamOpus",
       "paddle_model": "SlamOpus Apollon 1",
-      "original_price": 59.0,
+      "original_price": 59,
       "currency": "USD",
       "exchange_rate_to_php": 64.018,
       "price_php": 3777.06,
@@ -437,7 +462,7 @@
       "id": 23,
       "brand": "SlamOpus",
       "paddle_model": "SlamOpus CORE 3 16mm",
-      "original_price": 99.0,
+      "original_price": 99,
       "currency": "USD",
       "exchange_rate_to_php": 64.018,
       "price_php": 6337.78,
@@ -454,7 +479,7 @@
       "id": 24,
       "brand": "SlamOpus",
       "paddle_model": "SlamOpus CORE X Elongated 16mm",
-      "original_price": 169.0,
+      "original_price": 169,
       "currency": "USD",
       "exchange_rate_to_php": 64.018,
       "price_php": 10819.04,
@@ -471,7 +496,7 @@
       "id": 25,
       "brand": "Vole",
       "paddle_model": "VOLE PRONTO X (White / Red / Pink / Orange / Green / Blue)",
-      "original_price": 122.0,
+      "original_price": 122,
       "currency": "USD",
       "exchange_rate_to_php": 64.018,
       "price_php": 7810.2,
@@ -488,7 +513,7 @@
       "id": 26,
       "brand": "Vole",
       "paddle_model": "VOLE NO MAS X (Bolt / Galactic / Sol / Petrol / Lunar)",
-      "original_price": 164.0,
+      "original_price": 164,
       "currency": "USD",
       "exchange_rate_to_php": 64.018,
       "price_php": 10498.95,
@@ -505,7 +530,7 @@
       "id": 27,
       "brand": "Vole",
       "paddle_model": "VOLE FLORA X (Sunflower / Sakura / Rose / Hydrangea / Daisy)",
-      "original_price": 170.0,
+      "original_price": 170,
       "currency": "USD",
       "exchange_rate_to_php": 64.018,
       "price_php": 10883.06,
@@ -862,7 +887,7 @@
       "id": 48,
       "brand": "Kamito",
       "paddle_model": "Vợt Pickleball Kamito Alpha-X Her Power",
-      "original_price": 5200000.0,
+      "original_price": 5200000,
       "currency": "VND",
       "exchange_rate_to_php": 0.002481,
       "price_php": 12901.2,
@@ -879,7 +904,7 @@
       "id": 49,
       "brand": "Kamito",
       "paddle_model": "Vợt Pickleball Kamito Alpha-X (3 sao 16mm)",
-      "original_price": 5200000.0,
+      "original_price": 5200000,
       "currency": "VND",
       "exchange_rate_to_php": 0.002481,
       "price_php": 12901.2,
@@ -896,7 +921,7 @@
       "id": 50,
       "brand": "Kamito",
       "paddle_model": "Vợt Pickleball Kamito Dominus (14mm)",
-      "original_price": 5200000.0,
+      "original_price": 5200000,
       "currency": "VND",
       "exchange_rate_to_php": 0.002481,
       "price_php": 12901.2,
@@ -913,7 +938,7 @@
       "id": 51,
       "brand": "Kamito",
       "paddle_model": "Vợt Pickleball Kamito Dominus (16mm)",
-      "original_price": 5200000.0,
+      "original_price": 5200000,
       "currency": "VND",
       "exchange_rate_to_php": 0.002481,
       "price_php": 12901.2,
@@ -930,7 +955,7 @@
       "id": 52,
       "brand": "Kamito",
       "paddle_model": "Vợt Pickleball Kamito Alpha-X (14mm)",
-      "original_price": 5200000.0,
+      "original_price": 5200000,
       "currency": "VND",
       "exchange_rate_to_php": 0.002481,
       "price_php": 12901.2,
@@ -947,7 +972,7 @@
       "id": 53,
       "brand": "Kamito",
       "paddle_model": "Vợt Pickleball Kamito Genesis Wide Body (16mm)",
-      "original_price": 2550000.0,
+      "original_price": 2550000,
       "currency": "VND",
       "exchange_rate_to_php": 0.002481,
       "price_php": 6326.55,
@@ -964,7 +989,7 @@
       "id": 54,
       "brand": "Kamito",
       "paddle_model": "Vợt Pickleball Kamito Genesis (16mm)",
-      "original_price": 2399000.0,
+      "original_price": 2399000,
       "currency": "VND",
       "exchange_rate_to_php": 0.002481,
       "price_php": 5951.92,
@@ -981,7 +1006,7 @@
       "id": 55,
       "brand": "Kamito",
       "paddle_model": "Vợt Pickleball Kamito Genesis (14mm)",
-      "original_price": 1699000.0,
+      "original_price": 1699000,
       "currency": "VND",
       "exchange_rate_to_php": 0.002481,
       "price_php": 4215.22,
@@ -998,7 +1023,7 @@
       "id": 56,
       "brand": "Kamito",
       "paddle_model": "Vợt Pickleball Kamito Gamma (14mm)",
-      "original_price": 1399000.0,
+      "original_price": 1399000,
       "currency": "VND",
       "exchange_rate_to_php": 0.002481,
       "price_php": 3470.92,
@@ -1015,7 +1040,7 @@
       "id": 57,
       "brand": "Kamito",
       "paddle_model": "Vợt Pickleball Kamito Gamma II (16mm)",
-      "original_price": 2199000.0,
+      "original_price": 2199000,
       "currency": "VND",
       "exchange_rate_to_php": 0.002481,
       "price_php": 5455.72,
@@ -1032,7 +1057,7 @@
       "id": 58,
       "brand": "Kamito",
       "paddle_model": "Vợt Pickleball Kamito Alpha (16mm)",
-      "original_price": 2300000.0,
+      "original_price": 2300000,
       "currency": "VND",
       "exchange_rate_to_php": 0.002481,
       "price_php": 5706.3,
@@ -1049,7 +1074,7 @@
       "id": 59,
       "brand": "Kamito",
       "paddle_model": "Vợt Pickleball Kamito Alpha 2 (14mm)",
-      "original_price": 1699000.0,
+      "original_price": 1699000,
       "currency": "VND",
       "exchange_rate_to_php": 0.002481,
       "price_php": 4215.22,
@@ -1066,7 +1091,7 @@
       "id": 60,
       "brand": "Kamito",
       "paddle_model": "Vợt Pickleball Kamito Alpha 2 (16mm)",
-      "original_price": 2700000.0,
+      "original_price": 2700000,
       "currency": "VND",
       "exchange_rate_to_php": 0.002481,
       "price_php": 6698.7,
@@ -1083,7 +1108,7 @@
       "id": 61,
       "brand": "Kamito",
       "paddle_model": "Vợt Pickleball Kamito RX1",
-      "original_price": 2800000.0,
+      "original_price": 2800000,
       "currency": "VND",
       "exchange_rate_to_php": 0.002481,
       "price_php": 6946.8,
@@ -1100,7 +1125,7 @@
       "id": 62,
       "brand": "Kamito",
       "paddle_model": "Vợt Pickleball Kamito Tiamo",
-      "original_price": 999000.0,
+      "original_price": 999000,
       "currency": "VND",
       "exchange_rate_to_php": 0.002481,
       "price_php": 2478.52,
@@ -1117,7 +1142,7 @@
       "id": 63,
       "brand": "Kamito",
       "paddle_model": "Vợt Pickleball Kamito Radiant",
-      "original_price": 459000.0,
+      "original_price": 459000,
       "currency": "VND",
       "exchange_rate_to_php": 0.002481,
       "price_php": 1138.78,
@@ -1627,7 +1652,7 @@
       "id": 93,
       "brand": "Six Zero",
       "paddle_model": "Coral Pro 16mm",
-      "original_price": 240.0,
+      "original_price": 240,
       "currency": "AUD",
       "exchange_rate_to_php": 42.3607,
       "price_php": 10166.57,
@@ -1644,7 +1669,7 @@
       "id": 94,
       "brand": "Six Zero",
       "paddle_model": "Boulder Opal 14mm",
-      "original_price": 225.0,
+      "original_price": 225,
       "currency": "AUD",
       "exchange_rate_to_php": 42.3607,
       "price_php": 9531.16,
@@ -1661,7 +1686,7 @@
       "id": 95,
       "brand": "Six Zero",
       "paddle_model": "Double Black Diamond \"Gold\" Limited Edition 16mm",
-      "original_price": 225.0,
+      "original_price": 225,
       "currency": "AUD",
       "exchange_rate_to_php": 42.3607,
       "price_php": 9531.16,
@@ -1695,7 +1720,7 @@
       "id": 97,
       "brand": "Six Zero",
       "paddle_model": "Coral 16mm",
-      "original_price": 150.0,
+      "original_price": 150,
       "currency": "USD",
       "exchange_rate_to_php": 64.018,
       "price_php": 9602.7,
@@ -1774,6 +1799,618 @@
         "featured_model": "CRBN TruFoam Genesis",
         "image_url": "https://www.splashuwimaging.com/cdn/shop/files/pickleball_paddles_crbn1tfgncrbn_1_trufoam_genesis_10.png?v=1765530418",
         "source_page": "https://www.splashuwimaging.com/products/crbn-1-trufoam-genesis"
+      }
+    },
+    {
+      "id": 1,
+      "brand": "Wika",
+      "paddle_model": "Wika Quang Duong Fire Evolution 2 Edition",
+      "original_price": 3490000,
+      "currency": "VND",
+      "exchange_rate_to_php": 0.002481,
+      "price_php": 8658.69,
+      "specs": "Regular: 4,600,000 VND; Colors: Emerald / Pink / Silver; Series: QD Fire Evolution 2",
+      "product_image_reference": "Wika Pickleball Catalog",
+      "origin_source": "vinapaddle.com",
+      "brand_representative_image": {
+        "featured_model": "Wika Quang Duong Fire 16mm",
+        "image_url": "https://down-ph.img.susercontent.com/file/vn-11134207-81ztc-mk2vy33pov0n22",
+        "source_page": "https://shopee.ph/Wika-Fire-Quang-Duong-Pickleball-Paddle-WI-Core-Core-Technology-NFC-Chip-16mm-Super-Power-i.1712721497.45805622123"
+      }
+    },
+    {
+      "id": 2,
+      "brand": "Wika",
+      "paddle_model": "Wika Quang Duong Evolution Air 2 Edition",
+      "original_price": 3290000,
+      "currency": "VND",
+      "exchange_rate_to_php": 0.002481,
+      "price_php": 8162.49,
+      "specs": "Regular: 4,200,000 VND; Colors: Ocean / Bronze / Matcha Green; Series: QD Evolution Air 2",
+      "product_image_reference": "Wika Pickleball Catalog",
+      "origin_source": "vinapaddle.com",
+      "brand_representative_image": {
+        "featured_model": "Wika Quang Duong Fire 16mm",
+        "image_url": "https://down-ph.img.susercontent.com/file/vn-11134207-81ztc-mk2vy33pov0n22",
+        "source_page": "https://shopee.ph/Wika-Fire-Quang-Duong-Pickleball-Paddle-WI-Core-Core-Technology-NFC-Chip-16mm-Super-Power-i.1712721497.45805622123"
+      }
+    },
+    {
+      "id": 3,
+      "brand": "Wika",
+      "paddle_model": "Wika Control Pro",
+      "original_price": 3300000,
+      "currency": "VND",
+      "exchange_rate_to_php": 0.002481,
+      "price_php": 8187.3,
+      "specs": "Regular: 5,000,000 VND; Colors: Pink / Orange / Blue; Style: Control Pro",
+      "product_image_reference": "Wika Pickleball Catalog",
+      "origin_source": "vinapaddle.com",
+      "brand_representative_image": {
+        "featured_model": "Wika Quang Duong Fire 16mm",
+        "image_url": "https://down-ph.img.susercontent.com/file/vn-11134207-81ztc-mk2vy33pov0n22",
+        "source_page": "https://shopee.ph/Wika-Fire-Quang-Duong-Pickleball-Paddle-WI-Core-Core-Technology-NFC-Chip-16mm-Super-Power-i.1712721497.45805622123"
+      }
+    },
+    {
+      "id": 4,
+      "brand": "Wika",
+      "paddle_model": "Wika Quang Duong Fire Evolution 2 Sunwave Special Edition",
+      "original_price": 2790000,
+      "currency": "VND",
+      "exchange_rate_to_php": 0.002481,
+      "price_php": 6921.99,
+      "specs": "Special Edition; Series: QD Fire Evolution 2 Sunwave",
+      "product_image_reference": "Wika Pickleball Catalog",
+      "origin_source": "vinapaddle.com",
+      "brand_representative_image": {
+        "featured_model": "Wika Quang Duong Fire 16mm",
+        "image_url": "https://down-ph.img.susercontent.com/file/vn-11134207-81ztc-mk2vy33pov0n22",
+        "source_page": "https://shopee.ph/Wika-Fire-Quang-Duong-Pickleball-Paddle-WI-Core-Core-Technology-NFC-Chip-16mm-Super-Power-i.1712721497.45805622123"
+      }
+    },
+    {
+      "id": 5,
+      "brand": "Wika",
+      "paddle_model": "Wika Quang Duong Fire Edition",
+      "original_price": 2690000,
+      "currency": "VND",
+      "exchange_rate_to_php": 0.002481,
+      "price_php": 6673.89,
+      "specs": "Regular: 4,600,000 VND; Face: Carbon Gen 6 X911; Core: FIRECORE 16mm; Colors: Blue / Red / Yellow",
+      "product_image_reference": "Wika Pickleball Catalog",
+      "origin_source": "vinapaddle.com",
+      "brand_representative_image": {
+        "featured_model": "Wika Quang Duong Fire 16mm",
+        "image_url": "https://down-ph.img.susercontent.com/file/vn-11134207-81ztc-mk2vy33pov0n22",
+        "source_page": "https://shopee.ph/Wika-Fire-Quang-Duong-Pickleball-Paddle-WI-Core-Core-Technology-NFC-Chip-16mm-Super-Power-i.1712721497.45805622123"
+      }
+    },
+    {
+      "id": 6,
+      "brand": "Wika",
+      "paddle_model": "Wika Predator Elite",
+      "original_price": 2590000,
+      "currency": "VND",
+      "exchange_rate_to_php": 0.002481,
+      "price_php": 6425.79,
+      "specs": "Regular: 4,199,000 VND; Face: XK119 Ultra-Rough Carbon; Core: WLabCore (PP Honeycomb + EPP Foam); Shield Foam Rim",
+      "product_image_reference": "Wika Pickleball Catalog",
+      "origin_source": "vinapaddle.com",
+      "brand_representative_image": {
+        "featured_model": "Wika Quang Duong Fire 16mm",
+        "image_url": "https://down-ph.img.susercontent.com/file/vn-11134207-81ztc-mk2vy33pov0n22",
+        "source_page": "https://shopee.ph/Wika-Fire-Quang-Duong-Pickleball-Paddle-WI-Core-Core-Technology-NFC-Chip-16mm-Super-Power-i.1712721497.45805622123"
+      }
+    },
+    {
+      "id": 7,
+      "brand": "Wika",
+      "paddle_model": "Wika Quang Duong Evolution Air 2 Sunwave Special Edition",
+      "original_price": 2590000,
+      "currency": "VND",
+      "exchange_rate_to_php": 0.002481,
+      "price_php": 6425.79,
+      "specs": "Special Edition; Series: QD Evolution Air 2 Sunwave",
+      "product_image_reference": "Wika Pickleball Catalog",
+      "origin_source": "vinapaddle.com",
+      "brand_representative_image": {
+        "featured_model": "Wika Quang Duong Fire 16mm",
+        "image_url": "https://down-ph.img.susercontent.com/file/vn-11134207-81ztc-mk2vy33pov0n22",
+        "source_page": "https://shopee.ph/Wika-Fire-Quang-Duong-Pickleball-Paddle-WI-Core-Core-Technology-NFC-Chip-16mm-Super-Power-i.1712721497.45805622123"
+      }
+    },
+    {
+      "id": 8,
+      "brand": "Wika",
+      "paddle_model": "Wika Quang Duong Air Edition",
+      "original_price": 2390000,
+      "currency": "VND",
+      "exchange_rate_to_php": 0.002481,
+      "price_php": 5929.59,
+      "specs": "Regular: 4,200,000 VND; Thickness: 16mm; Colors: Blue / Red / Beige",
+      "product_image_reference": "Wika Pickleball Catalog",
+      "origin_source": "vinapaddle.com",
+      "brand_representative_image": {
+        "featured_model": "Wika Quang Duong Fire 16mm",
+        "image_url": "https://down-ph.img.susercontent.com/file/vn-11134207-81ztc-mk2vy33pov0n22",
+        "source_page": "https://shopee.ph/Wika-Fire-Quang-Duong-Pickleball-Paddle-WI-Core-Core-Technology-NFC-Chip-16mm-Super-Power-i.1712721497.45805622123"
+      }
+    },
+    {
+      "id": 9,
+      "brand": "Wika",
+      "paddle_model": "Wika Next X Edition",
+      "original_price": 2290000,
+      "currency": "VND",
+      "exchange_rate_to_php": 0.002481,
+      "price_php": 5681.49,
+      "specs": "Regular: 3,299,000 VND; Colors: Blue / Red; Series: Next X",
+      "product_image_reference": "Wika Pickleball Catalog",
+      "origin_source": "vinapaddle.com",
+      "brand_representative_image": {
+        "featured_model": "Wika Quang Duong Fire 16mm",
+        "image_url": "https://down-ph.img.susercontent.com/file/vn-11134207-81ztc-mk2vy33pov0n22",
+        "source_page": "https://shopee.ph/Wika-Fire-Quang-Duong-Pickleball-Paddle-WI-Core-Core-Technology-NFC-Chip-16mm-Super-Power-i.1712721497.45805622123"
+      }
+    },
+    {
+      "id": 10,
+      "brand": "Wika",
+      "paddle_model": "Wika Bao Duong Bao Fire Evolution 2",
+      "original_price": 2190000,
+      "currency": "VND",
+      "exchange_rate_to_php": 0.002481,
+      "price_php": 5433.39,
+      "specs": "Regular: 2,899,000 VND; Colors: Teal / Orange / Pink",
+      "product_image_reference": "Wika Pickleball Catalog",
+      "origin_source": "vinapaddle.com",
+      "brand_representative_image": {
+        "featured_model": "Wika Quang Duong Fire 16mm",
+        "image_url": "https://down-ph.img.susercontent.com/file/vn-11134207-81ztc-mk2vy33pov0n22",
+        "source_page": "https://shopee.ph/Wika-Fire-Quang-Duong-Pickleball-Paddle-WI-Core-Core-Technology-NFC-Chip-16mm-Super-Power-i.1712721497.45805622123"
+      }
+    },
+    {
+      "id": 11,
+      "brand": "Facolos",
+      "paddle_model": "Facolos Pro Series - Elite X Elongated Edition (14mm / 16mm)",
+      "original_price": 4500000,
+      "currency": "VND",
+      "exchange_rate_to_php": 0.002481,
+      "price_php": 11164.5,
+      "specs": "Face: Multidirectional T700 Raw Carbon; Core: ElasticPP Honeycomb + EVA Edge Wall; Weight: 8.3 oz; Length: 16.5\"; Width: 7.5\"; Grip: 5.5\" x 4.3\"",
+      "product_image_reference": "Facolos Pro Series",
+      "origin_source": "facolospickleball.com",
+      "brand_representative_image": {
+        "featured_model": "Facolos Pro Series Elite X 16mm",
+        "image_url": "https://facolos.au/cdn/shop/files/592_web_0000s_0004_pink.webp?v=1767868222&width=1946",
+        "source_page": "https://facolos.au/products/elite-x-paddle"
+      }
+    },
+    {
+      "id": 12,
+      "brand": "Facolos",
+      "paddle_model": "Facolos Pro Series - Hybrid Pro (16mm)",
+      "original_price": 3500000,
+      "currency": "VND",
+      "exchange_rate_to_php": 0.002481,
+      "price_php": 8683.5,
+      "specs": "Thickness: 16mm; Shape: Hybrid; Series: Pro Series",
+      "product_image_reference": "Facolos Pro Series",
+      "origin_source": "facolospickleball.com",
+      "brand_representative_image": {
+        "featured_model": "Facolos Pro Series Elite X 16mm",
+        "image_url": "https://facolos.au/cdn/shop/files/592_web_0000s_0004_pink.webp?v=1767868222&width=1946",
+        "source_page": "https://facolos.au/products/elite-x-paddle"
+      }
+    },
+    {
+      "id": 13,
+      "brand": "Facolos",
+      "paddle_model": "Facolos Pro Elite 14mm",
+      "original_price": 149,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 9538.68,
+      "specs": "Face: Toray Carbon Fiber; Core: 14mm PP Honeycomb; Weight: 7.9 oz; Length: 16.5\"; Width: 7.5\"; Grip: 5.5\" x 4.25\"",
+      "product_image_reference": "Facolos Pro Elite Page",
+      "origin_source": "facolospickleball.com",
+      "brand_representative_image": {
+        "featured_model": "Facolos Pro Series Elite X 16mm",
+        "image_url": "https://facolos.au/cdn/shop/files/592_web_0000s_0004_pink.webp?v=1767868222&width=1946",
+        "source_page": "https://facolos.au/products/elite-x-paddle"
+      }
+    },
+    {
+      "id": 14,
+      "brand": "Facolos",
+      "paddle_model": "Facolos Pro Elite 16mm",
+      "original_price": 149,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 9538.68,
+      "specs": "Face: Toray Carbon Fiber; Core: 16mm PP Honeycomb; Weight: 8.3 oz; Length: 16.5\"; Width: 7.5\"; Grip: 5.5\" x 4.3\"",
+      "product_image_reference": "Facolos Pro Elite Page",
+      "origin_source": "facolospickleball.com",
+      "brand_representative_image": {
+        "featured_model": "Facolos Pro Series Elite X 16mm",
+        "image_url": "https://facolos.au/cdn/shop/files/592_web_0000s_0004_pink.webp?v=1767868222&width=1946",
+        "source_page": "https://facolos.au/products/elite-x-paddle"
+      }
+    },
+    {
+      "id": 15,
+      "brand": "Friday",
+      "paddle_model": "Friday Aura Pro Tour (Elongated / M Elongated 16mm)",
+      "original_price": 189,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 12099.4,
+      "specs": "Gen 4 Foam Core; Durable Grit; Thickness: 16mm; Shape: Elongated",
+      "product_image_reference": "Friday Pickleball Catalog",
+      "origin_source": "fridaypickle.com",
+      "brand_representative_image": {
+        "featured_model": "Friday Aura Pro 16mm",
+        "image_url": "https://down-ph.img.susercontent.com/file/ph-11134207-820li-mrgm046yddl153",
+        "source_page": "https://shopee.ph/Friday-Aura-Pro-Elongated-Metallic-Pickleball-Paddle-i.378724250.50565094731"
+      }
+    },
+    {
+      "id": 16,
+      "brand": "Friday",
+      "paddle_model": "Friday Aura Pro (Elongated / Hybrid / Widebody 16mm)",
+      "original_price": 169,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 10819.04,
+      "specs": "Gen 4 Full-Foam (EPP + EVA + ElasTECH Perimeter Weighting); Double-Thermoformed; Full Carbon Fiber Face; USAP PBCoR .43 Certified",
+      "product_image_reference": "Friday Aura Pro Page",
+      "origin_source": "fridaypickle.com",
+      "brand_representative_image": {
+        "featured_model": "Friday Aura Pro 16mm",
+        "image_url": "https://down-ph.img.susercontent.com/file/ph-11134207-820li-mrgm046yddl153",
+        "source_page": "https://shopee.ph/Friday-Aura-Pro-Elongated-Metallic-Pickleball-Paddle-i.378724250.50565094731"
+      }
+    },
+    {
+      "id": 17,
+      "brand": "Friday",
+      "paddle_model": "Friday Aura (Elongated / Hybrid / Widebody 16mm)",
+      "original_price": 129,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 8258.32,
+      "specs": "Gen 4 Dual-Density EPP & EVA Foam Core; Thickness: 16mm; Shapes: Elongated / Hybrid / Widebody",
+      "product_image_reference": "Friday Pickleball Catalog",
+      "origin_source": "fridaypickle.com",
+      "brand_representative_image": {
+        "featured_model": "Friday Aura Pro 16mm",
+        "image_url": "https://down-ph.img.susercontent.com/file/ph-11134207-820li-mrgm046yddl153",
+        "source_page": "https://shopee.ph/Friday-Aura-Pro-Elongated-Metallic-Pickleball-Paddle-i.378724250.50565094731"
+      }
+    },
+    {
+      "id": 18,
+      "brand": "Friday",
+      "paddle_model": "Friday Fever 102 (Standard / Elongated 16mm)",
+      "original_price": 102,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 6529.84,
+      "specs": "Gen 3 Power Series; Thickness: 16mm; Shapes: Standard / Elongated",
+      "product_image_reference": "Friday Pickleball Catalog",
+      "origin_source": "fridaypickle.com",
+      "brand_representative_image": {
+        "featured_model": "Friday Aura Pro 16mm",
+        "image_url": "https://down-ph.img.susercontent.com/file/ph-11134207-820li-mrgm046yddl153",
+        "source_page": "https://shopee.ph/Friday-Aura-Pro-Elongated-Metallic-Pickleball-Paddle-i.378724250.50565094731"
+      }
+    },
+    {
+      "id": 19,
+      "brand": "Friday",
+      "paddle_model": "Friday Fever 16mm (Standard / Elongated)",
+      "original_price": 99,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 6337.78,
+      "specs": "Gen 3 Power Series; Thickness: 16mm; Shapes: Standard / Elongated",
+      "product_image_reference": "Friday Pickleball Catalog",
+      "origin_source": "fridaypickle.com",
+      "brand_representative_image": {
+        "featured_model": "Friday Aura Pro 16mm",
+        "image_url": "https://down-ph.img.susercontent.com/file/ph-11134207-820li-mrgm046yddl153",
+        "source_page": "https://shopee.ph/Friday-Aura-Pro-Elongated-Metallic-Pickleball-Paddle-i.378724250.50565094731"
+      }
+    },
+    {
+      "id": 20,
+      "brand": "Friday",
+      "paddle_model": "Friday Original",
+      "original_price": 69,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 4417.24,
+      "specs": "Gen 2 Thermoformed; Face: Abrasive Carbon Fiber; Core: 16mm (8mm cell) PP Honeycomb with Foam-Injected Walls; Weight: 8.2 oz; Length: 16.5\"; Width: 7.5\"",
+      "product_image_reference": "Friday Original Page",
+      "origin_source": "fridaypickle.com",
+      "brand_representative_image": {
+        "featured_model": "Friday Aura Pro 16mm",
+        "image_url": "https://down-ph.img.susercontent.com/file/ph-11134207-820li-mrgm046yddl153",
+        "source_page": "https://shopee.ph/Friday-Aura-Pro-Elongated-Metallic-Pickleball-Paddle-i.378724250.50565094731"
+      }
+    },
+    {
+      "id": 21,
+      "brand": "Luzz",
+      "paddle_model": "Luzz Inferno2 M1 Dawn",
+      "original_price": 191.2,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 12240.24,
+      "specs": "Regular: $239.00; Thickness: 16mm; Style: All-Court; USAP & UPA-A Certified",
+      "product_image_reference": "Luzz Pickleball Catalog",
+      "origin_source": "luzzpickleball.com",
+      "brand_representative_image": {
+        "featured_model": "Luzz Cannon Paddle",
+        "image_url": "https://luzzpickleball.com/cdn/shop/files/luzz-minions-cannon-set-1454928.jpg?v=1792984814&width=1206",
+        "source_page": "https://luzzpickleball.com/products/luzzpickleball-cannon-paddle-t700-carbon-friction-surface-thermoformed"
+      }
+    },
+    {
+      "id": 22,
+      "brand": "Luzz",
+      "paddle_model": "Luzz Pro 4 Tornazo",
+      "original_price": 183.2,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 11728.1,
+      "specs": "Regular: $229.00; Thickness: 16mm; Style: All-Court; USAP & UPA-A Certified",
+      "product_image_reference": "Luzz Pickleball Catalog",
+      "origin_source": "luzzpickleball.com",
+      "brand_representative_image": {
+        "featured_model": "Luzz Cannon Paddle",
+        "image_url": "https://luzzpickleball.com/cdn/shop/files/luzz-minions-cannon-set-1454928.jpg?v=1792984814&width=1206",
+        "source_page": "https://luzzpickleball.com/products/luzzpickleball-cannon-paddle-t700-carbon-friction-surface-thermoformed"
+      }
+    },
+    {
+      "id": 23,
+      "brand": "Luzz",
+      "paddle_model": "Luzz Cannon XPP M1 Paddle",
+      "original_price": 179,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 11459.22,
+      "specs": "Thickness: 16mm; Style: Power; Elongated; USAP & UPA-A Certified",
+      "product_image_reference": "Luzz Pickleball Catalog",
+      "origin_source": "luzzpickleball.com",
+      "brand_representative_image": {
+        "featured_model": "Luzz Cannon Paddle",
+        "image_url": "https://luzzpickleball.com/cdn/shop/files/luzz-minions-cannon-set-1454928.jpg?v=1792984814&width=1206",
+        "source_page": "https://luzzpickleball.com/products/luzzpickleball-cannon-paddle-t700-carbon-friction-surface-thermoformed"
+      }
+    },
+    {
+      "id": 24,
+      "brand": "Luzz",
+      "paddle_model": "Luzz Inferno Frozen Paddle",
+      "original_price": 175.2,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 11215.95,
+      "specs": "Regular: $219.00; Thickness: 16mm; Style: Control; USAP & UPA-A Certified",
+      "product_image_reference": "Luzz Pickleball Catalog",
+      "origin_source": "luzzpickleball.com",
+      "brand_representative_image": {
+        "featured_model": "Luzz Cannon Paddle",
+        "image_url": "https://luzzpickleball.com/cdn/shop/files/luzz-minions-cannon-set-1454928.jpg?v=1792984814&width=1206",
+        "source_page": "https://luzzpickleball.com/products/luzzpickleball-cannon-paddle-t700-carbon-friction-surface-thermoformed"
+      }
+    },
+    {
+      "id": 25,
+      "brand": "Luzz",
+      "paddle_model": "Luzz Pro 4 Inferno",
+      "original_price": 151.2,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 9679.52,
+      "specs": "Regular: $189.00; Thickness: 16mm; Style: Power; USAP & UPA-A Certified",
+      "product_image_reference": "Luzz Pickleball Catalog",
+      "origin_source": "luzzpickleball.com",
+      "brand_representative_image": {
+        "featured_model": "Luzz Cannon Paddle",
+        "image_url": "https://luzzpickleball.com/cdn/shop/files/luzz-minions-cannon-set-1454928.jpg?v=1792984814&width=1206",
+        "source_page": "https://luzzpickleball.com/products/luzzpickleball-cannon-paddle-t700-carbon-friction-surface-thermoformed"
+      }
+    },
+    {
+      "id": 26,
+      "brand": "Luzz",
+      "paddle_model": "Luzz ProBladz 2",
+      "original_price": 135.2,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 8655.23,
+      "specs": "Regular: $169.00; Thickness: 14mm; Style: Speed with adjustable edge weights; USAP & UPA-A Certified",
+      "product_image_reference": "Luzz Pickleball Catalog",
+      "origin_source": "luzzpickleball.com",
+      "brand_representative_image": {
+        "featured_model": "Luzz Cannon Paddle",
+        "image_url": "https://luzzpickleball.com/cdn/shop/files/luzz-minions-cannon-set-1454928.jpg?v=1792984814&width=1206",
+        "source_page": "https://luzzpickleball.com/products/luzzpickleball-cannon-paddle-t700-carbon-friction-surface-thermoformed"
+      }
+    },
+    {
+      "id": 27,
+      "brand": "Luzz",
+      "paddle_model": "Luzz Glider 2026 Hybrid Paddle",
+      "original_price": 95.2,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 6094.51,
+      "specs": "Regular: $119.00; Face: 984-Aero Grit; Core: 16mm PP Honeycomb; Weight: 7.94 oz; Size: 16.34\" x 7.48\"; NFC Chip; USAP & UPA-A Certified",
+      "product_image_reference": "Luzz Glider 2026 Page",
+      "origin_source": "luzzpickleball.com",
+      "brand_representative_image": {
+        "featured_model": "Luzz Cannon Paddle",
+        "image_url": "https://luzzpickleball.com/cdn/shop/files/luzz-minions-cannon-set-1454928.jpg?v=1792984814&width=1206",
+        "source_page": "https://luzzpickleball.com/products/luzzpickleball-cannon-paddle-t700-carbon-friction-surface-thermoformed"
+      }
+    },
+    {
+      "id": 28,
+      "brand": "Luzz",
+      "paddle_model": "Luzz Cannon Paddle",
+      "original_price": 87.2,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 5582.37,
+      "specs": "Regular: $109.00; Face: T700 Carbon Friction; Thickness: 16mm; Thermoformed; USAP & UPA-A Certified",
+      "product_image_reference": "Luzz Cannon Page",
+      "origin_source": "luzzpickleball.com",
+      "brand_representative_image": {
+        "featured_model": "Luzz Cannon Paddle",
+        "image_url": "https://luzzpickleball.com/cdn/shop/files/luzz-minions-cannon-set-1454928.jpg?v=1792984814&width=1206",
+        "source_page": "https://luzzpickleball.com/products/luzzpickleball-cannon-paddle-t700-carbon-friction-surface-thermoformed"
+      }
+    },
+    {
+      "id": 29,
+      "brand": "Luzz",
+      "paddle_model": "Luzz Glider 2024 Hybrid Paddle",
+      "original_price": 87.2,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 5582.37,
+      "specs": "Regular: $109.00; Thickness: 16mm; Style: Control Hybrid; USAP Certified",
+      "product_image_reference": "Luzz Pickleball Catalog",
+      "origin_source": "luzzpickleball.com",
+      "brand_representative_image": {
+        "featured_model": "Luzz Cannon Paddle",
+        "image_url": "https://luzzpickleball.com/cdn/shop/files/luzz-minions-cannon-set-1454928.jpg?v=1792984814&width=1206",
+        "source_page": "https://luzzpickleball.com/products/luzzpickleball-cannon-paddle-t700-carbon-friction-surface-thermoformed"
+      }
+    },
+    {
+      "id": 30,
+      "brand": "Zocker",
+      "paddle_model": "Zocker Aspire x Phuc Huynh Signature (13mm / 16mm)",
+      "original_price": 199.95,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 12800.4,
+      "specs": "Face: Japanese T700 Carbon; Core: Hot-pressed Honeycomb; Weight: 230g (~8.1 oz); NFC Chip; Metallic Border",
+      "product_image_reference": "Zocker Paddles Collection",
+      "origin_source": "zocker.ca",
+      "brand_representative_image": {
+        "featured_model": "Zocker Aspire x Phuc Huynh",
+        "image_url": "https://down-ph.img.susercontent.com/file/vn-11134207-81ztc-mnixzxdpsbuwaf",
+        "source_page": "https://shopee.ph/Zocker-Aspire-Signature-Phuc-Huynh-Pickleball-Paddle-NFC-Chip-Metallic-Border-Power-Control-i.1825820974.47160339459"
+      }
+    },
+    {
+      "id": 31,
+      "brand": "Zocker",
+      "paddle_model": "Zocker Power One [UPA Approved]",
+      "original_price": 199.95,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 12800.4,
+      "specs": "Style: Power; UPA Approved",
+      "product_image_reference": "Zocker Paddles Collection",
+      "origin_source": "zocker.ca",
+      "brand_representative_image": {
+        "featured_model": "Zocker Aspire x Phuc Huynh",
+        "image_url": "https://down-ph.img.susercontent.com/file/vn-11134207-81ztc-mnixzxdpsbuwaf",
+        "source_page": "https://shopee.ph/Zocker-Aspire-Signature-Phuc-Huynh-Pickleball-Paddle-NFC-Chip-Metallic-Border-Power-Control-i.1825820974.47160339459"
+      }
+    },
+    {
+      "id": 32,
+      "brand": "Zocker",
+      "paddle_model": "Zocker Pro Control",
+      "original_price": 199.95,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 12800.4,
+      "specs": "Style: Control; Pro Series",
+      "product_image_reference": "Zocker Paddles Collection",
+      "origin_source": "zocker.ca",
+      "brand_representative_image": {
+        "featured_model": "Zocker Aspire x Phuc Huynh",
+        "image_url": "https://down-ph.img.susercontent.com/file/vn-11134207-81ztc-mnixzxdpsbuwaf",
+        "source_page": "https://shopee.ph/Zocker-Aspire-Signature-Phuc-Huynh-Pickleball-Paddle-NFC-Chip-Metallic-Border-Power-Control-i.1825820974.47160339459"
+      }
+    },
+    {
+      "id": 33,
+      "brand": "Zocker",
+      "paddle_model": "Zocker HP06 Pro Series Power",
+      "original_price": 149.95,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 9599.5,
+      "specs": "Style: Power; Series: HP06 Pro",
+      "product_image_reference": "Zocker Paddles Collection",
+      "origin_source": "zocker.ca",
+      "brand_representative_image": {
+        "featured_model": "Zocker Aspire x Phuc Huynh",
+        "image_url": "https://down-ph.img.susercontent.com/file/vn-11134207-81ztc-mnixzxdpsbuwaf",
+        "source_page": "https://shopee.ph/Zocker-Aspire-Signature-Phuc-Huynh-Pickleball-Paddle-NFC-Chip-Metallic-Border-Power-Control-i.1825820974.47160339459"
+      }
+    },
+    {
+      "id": 34,
+      "brand": "Zocker",
+      "paddle_model": "Zocker HP07 Pro Series Balance",
+      "original_price": 149.95,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 9599.5,
+      "specs": "Style: All-Court Balance; Series: HP07 Pro",
+      "product_image_reference": "Zocker Paddles Collection",
+      "origin_source": "zocker.ca",
+      "brand_representative_image": {
+        "featured_model": "Zocker Aspire x Phuc Huynh",
+        "image_url": "https://down-ph.img.susercontent.com/file/vn-11134207-81ztc-mnixzxdpsbuwaf",
+        "source_page": "https://shopee.ph/Zocker-Aspire-Signature-Phuc-Huynh-Pickleball-Paddle-NFC-Chip-Metallic-Border-Power-Control-i.1825820974.47160339459"
+      }
+    },
+    {
+      "id": 35,
+      "brand": "Zocker",
+      "paddle_model": "Zocker HP05 Pro Series Control",
+      "original_price": 149.95,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 9599.5,
+      "specs": "Style: Control; Series: HP05 Pro",
+      "product_image_reference": "Zocker Paddles Collection",
+      "origin_source": "zocker.ca",
+      "brand_representative_image": {
+        "featured_model": "Zocker Aspire x Phuc Huynh",
+        "image_url": "https://down-ph.img.susercontent.com/file/vn-11134207-81ztc-mnixzxdpsbuwaf",
+        "source_page": "https://shopee.ph/Zocker-Aspire-Signature-Phuc-Huynh-Pickleball-Paddle-NFC-Chip-Metallic-Border-Power-Control-i.1825820974.47160339459"
+      }
+    },
+    {
+      "id": 36,
+      "brand": "Zocker",
+      "paddle_model": "Zocker Happy HP02 Gen 2",
+      "original_price": 99.95,
+      "currency": "USD",
+      "exchange_rate_to_php": 64.018,
+      "price_php": 6398.6,
+      "specs": "Face: 3-Layer T700 Carbon; Core: 16mm TightCell Honeycomb; EdgeShield PE-X; Weight: 230g; Size: 41.7cm x 19cm; NFC Chip",
+      "product_image_reference": "Zocker HP02 Gen 2 Page",
+      "origin_source": "zocker.ca",
+      "brand_representative_image": {
+        "featured_model": "Zocker Aspire x Phuc Huynh",
+        "image_url": "https://down-ph.img.susercontent.com/file/vn-11134207-81ztc-mnixzxdpsbuwaf",
+        "source_page": "https://shopee.ph/Zocker-Aspire-Signature-Phuc-Huynh-Pickleball-Paddle-NFC-Chip-Metallic-Border-Power-Control-i.1825820974.47160339459"
       }
     }
   ]

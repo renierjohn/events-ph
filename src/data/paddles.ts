@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { paddleBrandImageDir, type Paddle } from '../types/paddle.ts'
+import type { Paddle } from '../types/paddle.ts'
 
 /** The catalog has no ratings: feature its first entry per brand, preserving source order. */
 export function selectFeaturedPaddles(paddles: Paddle[], limit = 6): Paddle[] {
@@ -20,20 +20,7 @@ function isPaddle(value: unknown): value is Paddle {
     && !!p.id && !!p.brand && !!p.model && (p.exchangeRateToPhp as number) > 0
 }
 
-export function paddleSourceUrl(source: string): string | null {
-  try {
-    const url = new URL(source)
-    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.href : null
-  } catch { return null }
-}
-
-export function paddleImageSrc(paddle: Paddle): string | null {
-  if (!/^[a-z0-9][a-z0-9-]{0,199}$/.test(paddle.id)) return null
-  const image = paddle.image
-  if (!image || typeof image !== 'object' || typeof image.file !== 'string' || !/^[a-f0-9]{10}\.webp$/.test(image.file)) return null
-  const expected = [paddle.id, paddleBrandImageDir(paddle.brand)].map(dir => `/paddles/${dir}/${image.file}`)
-  return expected.find(src => src === image.src) ?? null
-}
+export { paddleImageSrc, paddleSourceUrl } from './paddleImage.ts'
 
 export function usePaddles() {
   const [state, setState] = useState<{ paddles: Paddle[] | null; error: boolean }>({ paddles: null, error: false })

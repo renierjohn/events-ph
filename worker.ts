@@ -1,4 +1,6 @@
 import { routeRequest } from './worker-route.ts'
+import { paddleShareMetaFor, paddleShareQuery } from './src/data/paddleShare.ts'
+import type { Paddle } from './src/types/paddle.ts'
 
 interface Env {
   STATIC: Fetcher
@@ -41,6 +43,62 @@ async function serveR2(env: Env, key: string, req: Request): Promise<Response> {
     headers.set('content-type', key.endsWith('.webp') ? 'image/webp' : 'application/json; charset=utf-8')
   if (!('body' in obj)) return new Response(null, { status: 304, headers })
   return new Response(req.method === 'HEAD' ? null : (obj as R2ObjectBody).body, { headers })
+}
+
+const SITE_URL = 'https://events-ph.com'
+const PADDLES_TTL_MS = 5 * 60_000
+let paddleCache: { at: number; paddles: Paddle[] } | null = null
+
+async function loadPaddles(env: Env, origin: string): Promise<Paddle[] | null> {
+  if (paddleCache && Date.now() - paddleCache.at < PADDLES_TTL_MS) return paddleCache.paddles
+  try {
+    const obj = await env.ASSETS.get('paddle.json')
+    // Preview builds ship the catalog in dist/ instead of R2.
+    const data: unknown = obj ? await obj.json() : await (await staticFile(env, origin, '/paddle.json')).json()
+    if (!Array.isArray(data)) return null
+    paddleCache = { at: Date.now(), paddles: data as Paddle[] }
+    return paddleCache.paddles
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Crawlers (Facebook, X, Messenger) don't run JS, so a filtered /paddles?brand=X link gets share tags written here:
+ * title/description from the filters and the first result's image. Canonical stays /paddles.
+ */
+async function servePaddles(env: Env, origin: string, url: URL): Promise<Response> {
+  const page = await staticFile(env, origin, '/paddles.html')
+  const query = paddleShareQuery(url.searchParams)
+  if (!page.ok || !query) return page
+  const paddles = await loadPaddles(env, origin)
+  const meta = paddles && paddleShareMetaFor(paddles, url.searchParams)
+  if (!meta) return page
+  const image = meta.image.startsWith('http') ? meta.image : SITE_URL + meta.image
+  const shareUrl = `${SITE_URL}/paddles?${meta.query}`
+  const set = (content: string) => ({ element: (el: Element) => { el.setAttribute('content', content) } })
+  const drop = { element: (el: Element) => { el.remove() } }
+  const headers = new Headers(page.headers)
+  headers.set('cache-control', SHORT)
+  return new HTMLRewriter()
+    .on('title', { element: el => { el.setInnerContent(meta.title) } })
+    .on('meta[name="description"]', set(meta.description))
+    .on('meta[property="og:title"]', set(meta.title))
+    .on('meta[property="og:description"]', set(meta.description))
+    .on('meta[property="og:url"]', set(shareUrl))
+    .on('meta[property="og:image"]', set(image))
+    .on('meta[property="og:image:secure_url"]', set(image))
+    .on('meta[property="og:image:alt"]', set(meta.imageAlt))
+    // The banner's size/type no longer describe the paddle image.
+    .on('meta[property="og:image:type"]', drop)
+    .on('meta[property="og:image:width"]', drop)
+    .on('meta[property="og:image:height"]', drop)
+    .on('meta[name="twitter:card"]', set('summary_large_image'))
+    .on('meta[name="twitter:title"]', set(meta.title))
+    .on('meta[name="twitter:description"]', set(meta.description))
+    .on('meta[name="twitter:image"]', set(image))
+    .on('meta[name="twitter:image:alt"]', set(meta.imageAlt))
+    .transform(new Response(page.body, { status: page.status, headers }))
 }
 
 async function serveCourt(env: Env, origin: string, slug: string): Promise<Response> {
@@ -86,6 +144,7 @@ export default {
 
     if (pathname === '/courts/') return Response.redirect(`${origin}/courts`, 301)
     if (pathname === '/paddles/') return Response.redirect(`${origin}/paddles${url.search}`, 301)
+    if (pathname === '/paddles') return servePaddles(env, origin, url)
     // Prebuilt crawler pages; filters live in the query string, so /paddles?brand=X shares one canonical page.
     const path = pathname === '/' ? '/home.html' : pathname === '/courts' ? '/courts/index.html' : pathname === '/paddles' ? '/paddles.html' : pathname
     const res = await staticFile(env, origin, path === pathname ? path + url.search : path)

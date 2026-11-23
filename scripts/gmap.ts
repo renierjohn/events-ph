@@ -6,6 +6,8 @@
  *   bun run scrape:courts "Cebu City, Cebu" --in "Mandaue, Cebu" --max 10
  *   bun run scrape:courts --login                 # sign in to Google once; later runs reuse the profile
  *   bun run scrape:courts --refresh [slug ...]    # re-scrape courts you already have (all when no slug)
+ *   bun run scrape:courts "Taguig, Metro Manila" --list --max 20   # print results as `@candidate {json}`, save nothing
+ *   bun run scrape:courts "Taguig, Metro Manila" --url "<link>" [--url "<link>" ...]   # save confirmed places; skip saved/deleted
  *   flags: --max N (20) --images N (6) --query "pickleball court" --headful --keep-all
  *
  * No Google sign-in is needed. The browser sends a normal desktop Chrome user agent: Playwright's default one
@@ -34,6 +36,7 @@ import {
 import { browserChannel, refreshCourt } from './lib/refresh.ts'
 import { isValidSlug, uniqueSlug } from './lib/slug.ts'
 import { toWebpUnder } from './lib/webp.ts'
+import type { Candidate } from '../src/debug/gmapCandidates.ts'
 
 export const COURTS_DIR = fileURLToPath(new URL('../public/courts', import.meta.url))
 
@@ -48,6 +51,8 @@ const { values, positionals } = parseArgs({
     'keep-all': { type: 'boolean', default: false },
     login: { type: 'boolean', default: false },
     refresh: { type: 'boolean', default: false },
+    list: { type: 'boolean', default: false },
+    url: { type: 'string', multiple: true },
   },
 })
 
@@ -167,6 +172,7 @@ async function scrapePlace(
   page: Page,
   href: string,
   known?: Pick<Court, 'placeId' | 'coordinates'>,
+  photos = true,
 ): Promise<Scraped | null> {
   await page.goto(href.includes('hl=') ? href : href + (href.includes('?') ? '&' : '?') + 'hl=en', {
     waitUntil: 'domcontentloaded',
@@ -221,7 +227,7 @@ async function scrapePlace(
   })
   if (!d.name) return null
 
-  const photoUrls = await collectPhotos(page)
+  const photoUrls = photos ? await collectPhotos(page) : []
   return {
     placeId,
     name: d.name,
@@ -355,26 +361,169 @@ async function refresh(slugs: string[]) {
   console.log(`done: ${ok}/${targets.length} refreshed. Upload with \`bun run r2:courts upload\`.`)
 }
 
-async function main() {
+type Known = { index: ReturnType<typeof readIndex>; known: Map<string, string>; knownIds: Map<string, string> }
+
+/** Courts already saved (slug <-> placeId); also clears folders left by an interrupted run. */
+function loadKnown(): Known {
   mkdirSync(COURTS_DIR, { recursive: true })
-  const deleted = loadDeleted()
-  let index = readIndex(COURTS_DIR)
+  const index = readIndex(COURTS_DIR)
   const known = new Map<string, string>() // slug -> placeId
-  const knownIds = new Set<string>()
+  const knownIds = new Map<string, string>() // placeId -> slug
   for (const x of index) {
     const metaPath = join(COURTS_DIR, x.slug, 'meta.json')
     if (!existsSync(metaPath)) continue
     const m = JSON.parse(readFileSync(metaPath, 'utf8')) as Court
     known.set(m.slug, m.placeId)
-    knownIds.add(m.placeId)
+    knownIds.set(m.placeId, m.slug)
   }
-  // Remove leftovers of an interrupted run (folder without meta.json).
   for (const name of readdirSync(COURTS_DIR, { withFileTypes: true })) {
     if (name.isDirectory() && !existsSync(join(COURTS_DIR, name.name, 'meta.json'))) {
       rmSync(join(COURTS_DIR, name.name), { recursive: true, force: true })
     }
   }
+  return { index, known, knownIds }
+}
 
+async function saveScraped(k: Known, s: Scraped, slug: string): Promise<number> {
+  const dir = join(COURTS_DIR, slug)
+  rmSync(dir, { recursive: true, force: true })
+  mkdirSync(dir, { recursive: true })
+  const images = await downloadPhotos(s.photoUrls, dir, slug)
+  const { photoUrls: _drop, ...rest } = s
+  void _drop
+  const court: Court = {
+    slug,
+    ...rest,
+    city,
+    province,
+    thumbnail: images[0]?.src ?? null,
+    images,
+    scrapedAt: new Date().toISOString(),
+    r2: { complete: false, files: {} },
+  }
+  writeFileSync(join(dir, 'meta.json'), JSON.stringify(court, null, 2) + '\n')
+  // Index only after meta.json exists, so an interrupted run never lists a half-scraped court.
+  k.index = mergeIndex(k.index, [toIndexItem(court)])
+  writeIndex(COURTS_DIR, k.index)
+  k.known.set(slug, s.placeId)
+  k.knownIds.set(s.placeId, slug)
+  return images.length
+}
+
+/** Name from a /maps/place/<Name>/ link, used when a place is not scraped. */
+const nameFromLink = (href: string) => {
+  const m = href.match(/\/maps\/place\/([^/]+)/)
+  try {
+    return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : href
+  } catch {
+    return m![1]
+  }
+}
+
+const emit = (c: Candidate) => console.log(`@candidate ${JSON.stringify(c)}`)
+
+/** --list: print every search result as `@candidate {json}` without saving anything. */
+async function list() {
+  const k = loadKnown()
+  const deleted = loadDeleted()
+  const ctx = await openBrowser(!values.headful)
+  const page = ctx.pages()[0] ?? (await ctx.newPage())
+  try {
+    const links = await collectResultLinks(page, max)
+    console.log(`found ${links.length} results for "${values.query} in ${searchPlace}"`)
+    for (const href of links) {
+      const pid = parsePlaceId(href)
+      const base = { url: href, placeId: pid, name: nameFromLink(href), category: null, address: null, rating: null, reviews: null }
+      if (pid && k.knownIds.has(pid)) {
+        emit({ ...base, pickleball: true, status: 'saved', slug: k.knownIds.get(pid) })
+        continue
+      }
+      if (pid && isDeleted(deleted, { placeId: pid })) {
+        emit({ ...base, pickleball: false, status: 'deleted' })
+        continue
+      }
+      let s: Scraped | null = null
+      try {
+        s = await scrapePlace(page, href, undefined, false)
+      } catch (e) {
+        emit({ ...base, pickleball: false, status: 'error', error: (e as Error).message.split('\n')[0] })
+        continue
+      }
+      if (!s) {
+        emit({ ...base, pickleball: false, status: 'error', error: 'no name/coords/place id' })
+        continue
+      }
+      const slug = k.knownIds.get(s.placeId)
+      emit({
+        url: href,
+        placeId: s.placeId,
+        name: s.name,
+        category: s.category,
+        address: s.address,
+        rating: s.rating,
+        reviews: s.reviews,
+        pickleball: isPickleball(s.name, s.category),
+        status: slug ? 'saved' : isDeleted(deleted, { placeId: s.placeId }) ? 'deleted' : 'new',
+        ...(slug ? { slug } : {}),
+      })
+      await jitter()
+    }
+  } finally {
+    await ctx.close()
+  }
+  console.log('done: listed. Save each valid court.')
+}
+
+type SaveResult = { url: string; state: 'saved' | 'skipped' | 'failed'; slug?: string; msg?: string }
+/** One `@result {json}` line per --url, so the debug page can match outcomes to places. */
+const result = (r: SaveResult) => {
+  console.log(r.state === 'saved' && r.msg !== 'already saved' ? `+ ${r.slug} saved` : `- ${r.state} ${r.url.slice(0, 80)}: ${r.msg ?? r.slug}`)
+  console.log(`@result ${JSON.stringify(r)}`)
+}
+
+/** Save one place you confirmed. Skips it when it is already saved or was deleted. */
+async function saveOne(page: Page, k: Known, deleted: ReturnType<typeof loadDeleted>, url: string): Promise<SaveResult> {
+  const pid = parsePlaceId(url)
+  if (pid && k.knownIds.has(pid)) return { url, state: 'saved', slug: k.knownIds.get(pid), msg: 'already saved' }
+  if (pid && isDeleted(deleted, { placeId: pid })) return { url, state: 'skipped', msg: 'deleted' }
+  const s = await scrapePlace(page, url)
+  if (!s) return { url, state: 'failed', msg: 'no name/coords/place id' }
+  if (k.knownIds.has(s.placeId)) return { url, state: 'saved', slug: k.knownIds.get(s.placeId), msg: 'already saved' }
+  const slug = uniqueSlug(s.name, city, s.placeId, k.known)
+  if (isDeleted(deleted, { slug, placeId: s.placeId })) return { url, state: 'skipped', msg: 'deleted' }
+  warnIfThin(s)
+  const photos = await saveScraped(k, s, slug)
+  return { url, state: 'saved', slug, msg: `${photos} photos` }
+}
+
+/** --url (repeatable): save the places you confirmed, one browser for all of them. */
+async function saveUrls(urls: string[]) {
+  const k = loadKnown()
+  const deleted = loadDeleted()
+  const ctx = await openBrowser(!values.headful)
+  const page = ctx.pages()[0] ?? (await ctx.newPage())
+  let saved = 0
+  try {
+    for (const [i, url] of urls.entries()) {
+      let r: SaveResult
+      try {
+        r = await saveOne(page, k, deleted, url)
+      } catch (e) {
+        r = { url, state: 'failed', msg: (e as Error).message.split('\n')[0] }
+      }
+      result(r)
+      if (r.state === 'saved' && r.msg !== 'already saved') saved++
+      if (i < urls.length - 1) await jitter()
+    }
+  } finally {
+    await ctx.close()
+  }
+  console.log(`done: ${saved} saved of ${urls.length}`)
+}
+
+async function main() {
+  const k = loadKnown()
+  const deleted = loadDeleted()
   const ctx = await openBrowser(!values.headful)
   const page = ctx.pages()[0] ?? (await ctx.newPage())
   let added = 0
@@ -385,7 +534,7 @@ async function main() {
     for (const href of links) {
       if (added >= max) break
       const pid = parsePlaceId(href)
-      if (pid && knownIds.has(pid)) {
+      if (pid && k.knownIds.has(pid)) {
         console.log(`- skip ${pid}: already scraped (use --refresh to update)`)
         continue
       }
@@ -404,7 +553,7 @@ async function main() {
         console.log(`- skip ${href.slice(0, 80)}: no name/coords/place id`)
         continue
       }
-      if (knownIds.has(s.placeId)) {
+      if (k.knownIds.has(s.placeId)) {
         console.log(`- skip ${s.name}: already scraped (use --refresh to update)`)
         continue
       }
@@ -413,42 +562,22 @@ async function main() {
         console.log(`- skip ${s.name}: not pickleball (${s.category ?? 'no category'})`)
         continue
       }
-      const slug = uniqueSlug(s.name, city, s.placeId, known)
+      const slug = uniqueSlug(s.name, city, s.placeId, k.known)
       if (isDeleted(deleted, { slug, placeId: s.placeId })) {
         console.log(`- skip ${s.name}: deleted`)
         continue
       }
-      const dir = join(COURTS_DIR, slug)
-      rmSync(dir, { recursive: true, force: true })
-      mkdirSync(dir, { recursive: true })
-      const images = await downloadPhotos(s.photoUrls, dir, slug)
-      const { photoUrls: _drop, ...rest } = s
-      void _drop
-      const court: Court = {
-        slug,
-        ...rest,
-        city,
-        province,
-        thumbnail: images[0]?.src ?? null,
-        images,
-        scrapedAt: new Date().toISOString(),
-        r2: { complete: false, files: {} },
-      }
-      writeFileSync(join(dir, 'meta.json'), JSON.stringify(court, null, 2) + '\n')
-      // Index only after meta.json exists, so an interrupted run never lists a half-scraped court.
-      index = mergeIndex(index, [toIndexItem(court)])
-      writeIndex(COURTS_DIR, index)
-      known.set(slug, s.placeId)
-      knownIds.add(s.placeId)
+      console.log(`+ ${slug} (${await saveScraped(k, s, slug)} photos)`)
       added++
-      console.log(`+ ${slug} (${images.length} photos)`)
       await jitter()
     }
   } finally {
     await ctx.close()
   }
-  console.log(`done: ${added} added, ${index.length} in index`)
+  console.log(`done: ${added} added, ${k.index.length} in index`)
 }
 
 if (values.refresh) await refresh(positionals)
+else if (values.list) await list()
+else if (values.url?.length) await saveUrls(values.url)
 else await main()

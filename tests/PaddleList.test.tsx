@@ -49,3 +49,13 @@ test('filter groups start collapsed unless they have an active filter', async ()
   const open = () => [...container.querySelectorAll<HTMLDetailsElement>('details.paddle-facet')].filter(d => d.open).map(d => d.querySelector('summary span')?.textContent)
   expect(open()).toEqual(['Level'])
 })
+
+test('share links and head tags follow the active filters', async () => {
+  renderPage('/paddles?thickness=16mm')
+  expect(await screen.findByText('1 paddle found')).toBeTruthy()
+  const share = screen.getByRole('group', { name: 'Share results' })
+  const fb = within(share).getByRole('link', { name: /Facebook/ }).getAttribute('href')!
+  expect(decodeURIComponent(fb)).toContain('https://events-ph.com/paddles?thickness=16mm')
+  expect(document.title).toBe('1 Pickleball Paddle: 16mm | Events PH')
+  expect(document.head.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe('https://events-ph.com/paddles?thickness=16mm')
+})

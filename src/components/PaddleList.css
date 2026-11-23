@@ -79,14 +79,15 @@
   .paddle-directory .paddle-source { font-size: .72rem; padding-top: 8px; }
   .paddle-zoom-hint { font-size: .6rem; padding: 3px 7px; }
 }
-/* Share bar at the bottom of the filters panel: compact icon buttons that fit the 260px sidebar. */
-.paddle-facets-share { gap: 6px; margin: 0; padding: 14px 18px 18px; border-top: 1px solid var(--line); }
-.paddle-facets-share .share-label { flex-basis: 100%; margin: 0 0 2px; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.paddle-facets-share .share-btn { min-height: 36px; height: 36px; padding: 0 10px; gap: 5px; font-size: .75rem; }
-.paddle-facets-share a.share-btn { width: 36px; padding: 0; justify-content: center; }
-.paddle-facets-share a.share-btn span { display: none; }
-.paddle-facets-share .share-btn svg { width: 16px; height: 16px; }
-.paddle-facets-share .share-status { font-size: .72rem; }
+/* Share bar beside the result count: compact icon buttons; the URL carries the active filters. */
+.results-bar .paddle-results-share { flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin: 0; }
+.paddle-results-share .share-label { margin: 0 2px 0 0; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.paddle-results-share .share-btn { min-height: 34px; height: 34px; padding: 0 10px; gap: 5px; font-size: .75rem; }
+.paddle-results-share a.share-btn { width: 34px; padding: 0; justify-content: center; }
+.paddle-results-share a.share-btn span { display: none; }
+.paddle-results-share .share-btn svg { width: 16px; height: 16px; }
+.paddle-results-share .share-status { flex-basis: 100%; text-align: right; font-size: .72rem; }
+.paddle-results-share .share-status:empty { display: none; }
 /* Click-to-zoom on paddle images */
 .paddle-zoom-trigger { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 8px; }
 .paddle-zoom-trigger img { transition: transform .25s ease; }

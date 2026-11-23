@@ -30,11 +30,16 @@ export function editDistance(a: string, b: string, max = 3): number {
 const allowed = (word: string) => (word.length <= 4 ? 1 : word.length <= 7 ? 2 : 3)
 
 /**
- * Suggest a corrected query, or null.
+ * Suggest a corrected court search, or null.
  * 1. Dictionary (public/misspell.json): whole-query match, then multi-word phrases, then single words.
  * 2. Fuzzy fallback: words that match nothing are replaced by the closest word in court names, cities and provinces.
  */
 export function suggestCorrection(query: string, courts: CourtIndexItem[], dictionary: Misspelling[]): string | null {
+  return suggestFrom(query, courts.map(c => `${c.name} ${c.city} ${c.province}`), dictionary)
+}
+
+/** Same as suggestCorrection, with the fuzzy fallback drawn from any searchable texts (e.g. paddle brand, model, specs). */
+export function suggestFrom(query: string, texts: string[], dictionary: Misspelling[]): string | null {
   const original = query.trim().replace(/\s+/g, ' ')
   if (!original) return null
   const entries = [...dictionary].sort((a, b) => b.misspelling.length - a.misspelling.length)
@@ -50,8 +55,8 @@ export function suggestCorrection(query: string, courts: CourtIndexItem[], dicti
     }
   }
 
-  const haystacks = courts.map(c => fold(`${c.name} ${c.city} ${c.province}`))
-  const vocabulary = [...new Set(courts.flatMap(c => words(`${c.name} ${c.city} ${c.province}`)))].filter(w => w.length >= 3)
+  const haystacks = texts.map(fold)
+  const vocabulary = [...new Set(texts.flatMap(words))].filter(w => w.length >= 3)
   const tokens = corrected.split(' ')
   const fixed = tokens.map(token => {
     const word = fold(token)
@@ -62,8 +67,8 @@ export function suggestCorrection(query: string, courts: CourtIndexItem[], dicti
       if (distance <= allowed(word) && (!best || distance < best.distance)) best = { word: candidate, distance }
     }
     if (!best) return token
-    // Use the casing the courts use (e.g. "Dumaguete"), not the folded vocabulary word.
-    const source = courts.map(c => `${c.name} ${c.city} ${c.province}`).join(' ').split(/[^\p{L}\p{N}]+/u).find(w => fold(w) === best!.word)
+    // Use the casing the data uses (e.g. "Dumaguete"), not the folded vocabulary word.
+    const source = texts.join(' ').split(/[^\p{L}\p{N}]+/u).find(w => fold(w) === best!.word)
     return source ?? best.word
   })
   const result = fixed.join(' ')

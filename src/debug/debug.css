@@ -71,6 +71,7 @@
 .dbg-badge-error { background: #fee2e2; color: #b91c1c; }
 .dbg-badge-warn { background: #fef3c7; color: #92400e; }
 .dbg-badge-info { background: #e0f2fe; color: #075985; }
+.dbg-badge-ok { background: #dcfce7; color: #166534; }
 .dbg-seo details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: .55rem .8rem; margin-bottom: .5rem; }
 .dbg-seo summary { cursor: pointer; display: flex; gap: .6rem; align-items: center; font-weight: 500; }
 .dbg-seo ul { margin: .5rem 0 0; padding-left: 1rem; }
@@ -154,3 +155,7 @@
 .dbg-citymap input:not([type="checkbox"]) { flex: 1; min-width: 220px; font: inherit; padding: .55rem .75rem; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--text); }
 .dbg-citymap-map { height: 320px; border: 1px solid var(--line-strong); border-radius: var(--radius); z-index: 0; }
 .dbg-citymap-result { display: grid; gap: .5rem; }
+.dbg-group { margin-top: 1rem; }
+.dbg-group h3 { display: inline; font-size: 1rem; margin: 0; }
+.dbg-candidate { display: inline-flex; gap: .6rem; align-items: flex-start; }
+.dbg-candidate input { margin-top: .25rem; }

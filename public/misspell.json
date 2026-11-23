@@ -1,19 +1,147 @@
 [
   {
+    "misspelling": "6zero",
+    "correction": "Six Zero"
+  },
+  {
+    "misspelling": "amlang",
+    "correction": "Amlan"
+  },
+  {
+    "misspelling": "antipollo",
+    "correction": "Antipolo"
+  },
+  {
+    "misspelling": "antipulo",
+    "correction": "Antipolo"
+  },
+  {
+    "misspelling": "aronax",
+    "correction": "Arronax"
+  },
+  {
+    "misspelling": "arrinax",
+    "correction": "Arronax"
+  },
+  {
+    "misspelling": "arronex",
+    "correction": "Arronax"
+  },
+  {
     "misspelling": "baccong",
     "correction": "Bacong"
+  },
+  {
+    "misspelling": "bacollod",
+    "correction": "Bacolod"
+  },
+  {
+    "misspelling": "bacolood",
+    "correction": "Bacolod"
+  },
+  {
+    "misspelling": "bacolud",
+    "correction": "Bacolod"
+  },
+  {
+    "misspelling": "bacung",
+    "correction": "Bacong"
+  },
+  {
+    "misspelling": "bakolod",
+    "correction": "Bacolod"
   },
   {
     "misspelling": "bakong",
     "correction": "Bacong"
   },
   {
+    "misspelling": "balencia",
+    "correction": "Valencia"
+  },
+  {
     "misspelling": "bgc",
     "correction": "Taguig"
   },
   {
+    "misspelling": "bohool",
+    "correction": "Bohol"
+  },
+  {
+    "misspelling": "bohul",
+    "correction": "Bohol"
+  },
+  {
     "misspelling": "bonifacio global city",
     "correction": "Taguig"
+  },
+  {
+    "misspelling": "buenavesta",
+    "correction": "Buenavista"
+  },
+  {
+    "misspelling": "bunavista",
+    "correction": "Buenavista"
+  },
+  {
+    "misspelling": "cabon",
+    "correction": "carbon"
+  },
+  {
+    "misspelling": "camito",
+    "correction": "Kamito"
+  },
+  {
+    "misspelling": "carbin",
+    "correction": "carbon"
+  },
+  {
+    "misspelling": "carbn",
+    "correction": "CRBN"
+  },
+  {
+    "misspelling": "carbom",
+    "correction": "carbon"
+  },
+  {
+    "misspelling": "cbrn",
+    "correction": "CRBN"
+  },
+  {
+    "misspelling": "cebo",
+    "correction": "Cebu"
+  },
+  {
+    "misspelling": "cebuu",
+    "correction": "Cebu"
+  },
+  {
+    "misspelling": "cianta",
+    "correction": "Cainta"
+  },
+  {
+    "misspelling": "consolacio",
+    "correction": "Consolacion"
+  },
+  {
+    "misspelling": "consolasyon",
+    "correction": "Consolacion"
+  },
+  {
+    "misspelling": "corela",
+    "correction": "Corella"
+  },
+  {
+    "misspelling": "corrella",
+    "correction": "Corella"
+  },
+  {
+    "misspelling": "crbon",
+    "correction": "CRBN"
+  },
+  {
+    "misspelling": "dabaw",
+    "correction": "Davao"
   },
   {
     "misspelling": "dauen",
@@ -24,8 +152,28 @@
     "correction": "Dauin"
   },
   {
+    "misspelling": "davau",
+    "correction": "Davao"
+  },
+  {
+    "misspelling": "davo",
+    "correction": "Davao"
+  },
+  {
+    "misspelling": "davoa",
+    "correction": "Davao"
+  },
+  {
     "misspelling": "dawin",
     "correction": "Dauin"
+  },
+  {
+    "misspelling": "dawis",
+    "correction": "Dauis"
+  },
+  {
+    "misspelling": "dgte",
+    "correction": "Dumaguete"
   },
   {
     "misspelling": "duma",
@@ -48,24 +196,292 @@
     "correction": "Dumaguete"
   },
   {
+    "misspelling": "dumaguite",
+    "correction": "Dumaguete"
+  },
+  {
+    "misspelling": "dumagute",
+    "correction": "Dumaguete"
+  },
+  {
+    "misspelling": "dumguete",
+    "correction": "Dumaguete"
+  },
+  {
+    "misspelling": "elogated",
+    "correction": "elongated"
+  },
+  {
+    "misspelling": "elongate",
+    "correction": "elongated"
+  },
+  {
+    "misspelling": "elongeted",
+    "correction": "elongated"
+  },
+  {
+    "misspelling": "enlongated",
+    "correction": "elongated"
+  },
+  {
+    "misspelling": "facolo",
+    "correction": "Facolos"
+  },
+  {
+    "misspelling": "facoloss",
+    "correction": "Facolos"
+  },
+  {
+    "misspelling": "fakolos",
+    "correction": "Facolos"
+  },
+  {
+    "misspelling": "fiber glass",
+    "correction": "fiberglass"
+  },
+  {
+    "misspelling": "fiberglas",
+    "correction": "fiberglass"
+  },
+  {
+    "misspelling": "fibreglass",
+    "correction": "fiberglass"
+  },
+  {
+    "misspelling": "firday",
+    "correction": "Friday"
+  },
+  {
     "misspelling": "fort bonifacio",
     "correction": "Taguig"
+  },
+  {
+    "misspelling": "frankin",
+    "correction": "Franklin"
+  },
+  {
+    "misspelling": "franklen",
+    "correction": "Franklin"
+  },
+  {
+    "misspelling": "franklyn",
+    "correction": "Franklin"
+  },
+  {
+    "misspelling": "friady",
+    "correction": "Friday"
+  },
+  {
+    "misspelling": "gear box",
+    "correction": "Gearbox"
+  },
+  {
+    "misspelling": "gearbok",
+    "correction": "Gearbox"
+  },
+  {
+    "misspelling": "gerbox",
+    "correction": "Gearbox"
+  },
+  {
+    "misspelling": "gimaras",
+    "correction": "Guimaras"
+  },
+  {
+    "misspelling": "guimares",
+    "correction": "Guimaras"
+  },
+  {
+    "misspelling": "honecomb",
+    "correction": "honeycomb"
+  },
+  {
+    "misspelling": "honey comb",
+    "correction": "honeycomb"
+  },
+  {
+    "misspelling": "honeycome",
+    "correction": "honeycomb"
+  },
+  {
+    "misspelling": "igacos",
+    "correction": "Samal"
+  },
+  {
+    "misspelling": "ilo ilo",
+    "correction": "Iloilo"
+  },
+  {
+    "misspelling": "ilolo",
+    "correction": "Iloilo"
+  },
+  {
+    "misspelling": "iloylo",
+    "correction": "Iloilo"
+  },
+  {
+    "misspelling": "jola",
+    "correction": "JOOLA"
+  },
+  {
+    "misspelling": "joolah",
+    "correction": "JOOLA"
+  },
+  {
+    "misspelling": "joolla",
+    "correction": "JOOLA"
+  },
+  {
+    "misspelling": "jula",
+    "correction": "JOOLA"
+  },
+  {
+    "misspelling": "kainta",
+    "correction": "Cainta"
+  },
+  {
+    "misspelling": "kameto",
+    "correction": "Kamito"
+  },
+  {
+    "misspelling": "kamitto",
+    "correction": "Kamito"
+  },
+  {
+    "misspelling": "kevler",
+    "correction": "kevlar"
+  },
+  {
+    "misspelling": "kevlr",
+    "correction": "kevlar"
+  },
+  {
+    "misspelling": "konsolacion",
+    "correction": "Consolacion"
+  },
+  {
+    "misspelling": "lapulapu",
+    "correction": "Lapu Lapu"
+  },
+  {
+    "misspelling": "lus",
+    "correction": "Luzz"
+  },
+  {
+    "misspelling": "luz",
+    "correction": "Luzz"
+  },
+  {
+    "misspelling": "mabinai",
+    "correction": "Mabinay"
+  },
+  {
+    "misspelling": "mactan",
+    "correction": "Lapu Lapu"
+  },
+  {
+    "misspelling": "mandaui",
+    "correction": "Mandaue"
+  },
+  {
+    "misspelling": "mandawe",
+    "correction": "Mandaue"
+  },
+  {
+    "misspelling": "mandue",
+    "correction": "Mandaue"
   },
   {
     "misspelling": "manilla",
     "correction": "Manila"
   },
   {
+    "misspelling": "manjoyod",
+    "correction": "Manjuyod"
+  },
+  {
     "misspelling": "metro manilla",
     "correction": "Metro Manila"
+  },
+  {
+    "misspelling": "ncr",
+    "correction": "Metro Manila"
+  },
+  {
+    "misspelling": "neg occ",
+    "correction": "Negros Occidental"
   },
   {
     "misspelling": "neg or",
     "correction": "Negros Oriental"
   },
   {
+    "misspelling": "negor",
+    "correction": "Negros Oriental"
+  },
+  {
+    "misspelling": "negros occ",
+    "correction": "Negros Occidental"
+  },
+  {
+    "misspelling": "negros occidenta",
+    "correction": "Negros Occidental"
+  },
+  {
+    "misspelling": "negros orient",
+    "correction": "Negros Oriental"
+  },
+  {
     "misspelling": "negros orienta",
     "correction": "Negros Oriental"
+  },
+  {
+    "misspelling": "paddel",
+    "correction": "paddle"
+  },
+  {
+    "misspelling": "paddels",
+    "correction": "paddle"
+  },
+  {
+    "misspelling": "padel",
+    "correction": "paddle"
+  },
+  {
+    "misspelling": "padle",
+    "correction": "paddle"
+  },
+  {
+    "misspelling": "padles",
+    "correction": "paddle"
+  },
+  {
+    "misspelling": "pangalao",
+    "correction": "Panglao"
+  },
+  {
+    "misspelling": "panglaw",
+    "correction": "Panglao"
+  },
+  {
+    "misspelling": "panglo",
+    "correction": "Panglao"
+  },
+  {
+    "misspelling": "peddle",
+    "correction": "paddle"
+  },
+  {
+    "misspelling": "pickball",
+    "correction": "pickleball"
+  },
+  {
+    "misspelling": "pickeball",
+    "correction": "pickleball"
+  },
+  {
+    "misspelling": "pickelbal",
+    "correction": "pickleball"
   },
   {
     "misspelling": "pickelball",
@@ -80,8 +496,64 @@
     "correction": "pickleball"
   },
   {
+    "misspelling": "pickleabll",
+    "correction": "pickleball"
+  },
+  {
+    "misspelling": "picklebal",
+    "correction": "pickleball"
+  },
+  {
+    "misspelling": "picklebol",
+    "correction": "pickleball"
+  },
+  {
+    "misspelling": "pickleboll",
+    "correction": "pickleball"
+  },
+  {
+    "misspelling": "picleball",
+    "correction": "pickleball"
+  },
+  {
+    "misspelling": "pikelball",
+    "correction": "pickleball"
+  },
+  {
+    "misspelling": "piklball",
+    "correction": "pickleball"
+  },
+  {
     "misspelling": "pikleball",
     "correction": "pickleball"
+  },
+  {
+    "misspelling": "risal",
+    "correction": "Rizal"
+  },
+  {
+    "misspelling": "sebu",
+    "correction": "Cebu"
+  },
+  {
+    "misspelling": "selkerk",
+    "correction": "Selkirk"
+  },
+  {
+    "misspelling": "selkir",
+    "correction": "Selkirk"
+  },
+  {
+    "misspelling": "selkirck",
+    "correction": "Selkirk"
+  },
+  {
+    "misspelling": "selkrik",
+    "correction": "Selkirk"
+  },
+  {
+    "misspelling": "sellkirk",
+    "correction": "Selkirk"
   },
   {
     "misspelling": "sibolan",
@@ -92,11 +564,155 @@
     "correction": "Sibulan"
   },
   {
+    "misspelling": "sikihor",
+    "correction": "Siquijor"
+  },
+  {
+    "misspelling": "sipik",
+    "correction": "Sypik"
+  },
+  {
+    "misspelling": "siquihor",
+    "correction": "Siquijor"
+  },
+  {
+    "misspelling": "siquijur",
+    "correction": "Siquijor"
+  },
+  {
+    "misspelling": "siquior",
+    "correction": "Siquijor"
+  },
+  {
+    "misspelling": "six 0",
+    "correction": "Six Zero"
+  },
+  {
+    "misspelling": "sixzero",
+    "correction": "Six Zero"
+  },
+  {
+    "misspelling": "slam opus",
+    "correction": "SlamOpus"
+  },
+  {
+    "misspelling": "slamopos",
+    "correction": "SlamOpus"
+  },
+  {
+    "misspelling": "slamoppus",
+    "correction": "SlamOpus"
+  },
+  {
+    "misspelling": "sypic",
+    "correction": "Sypik"
+  },
+  {
+    "misspelling": "sypick",
+    "correction": "Sypik"
+  },
+  {
+    "misspelling": "sypiik",
+    "correction": "Sypik"
+  },
+  {
+    "misspelling": "t 700",
+    "correction": "T700"
+  },
+  {
+    "misspelling": "t-700",
+    "correction": "T700"
+  },
+  {
+    "misspelling": "tagbilaren",
+    "correction": "Tagbilaran"
+  },
+  {
+    "misspelling": "tagbiliran",
+    "correction": "Tagbilaran"
+  },
+  {
+    "misspelling": "tagbilran",
+    "correction": "Tagbilaran"
+  },
+  {
     "misspelling": "tagig",
+    "correction": "Taguig"
+  },
+  {
+    "misspelling": "tagiug",
     "correction": "Taguig"
   },
   {
     "misspelling": "taguik",
     "correction": "Taguig"
+  },
+  {
+    "misspelling": "tanhay",
+    "correction": "Tanjay"
+  },
+  {
+    "misspelling": "tanjai",
+    "correction": "Tanjay"
+  },
+  {
+    "misspelling": "termoformed",
+    "correction": "thermoformed"
+  },
+  {
+    "misspelling": "thermo formed",
+    "correction": "thermoformed"
+  },
+  {
+    "misspelling": "thermoform",
+    "correction": "thermoformed"
+  },
+  {
+    "misspelling": "thermoformd",
+    "correction": "thermoformed"
+  },
+  {
+    "misspelling": "valensya",
+    "correction": "Valencia"
+  },
+  {
+    "misspelling": "valenzia",
+    "correction": "Valencia"
+  },
+  {
+    "misspelling": "volle",
+    "correction": "Vole"
+  },
+  {
+    "misspelling": "vollee",
+    "correction": "Vole"
+  },
+  {
+    "misspelling": "wica",
+    "correction": "Wika"
+  },
+  {
+    "misspelling": "wikka",
+    "correction": "Wika"
+  },
+  {
+    "misspelling": "zamboangita",
+    "correction": "Zamboanguita"
+  },
+  {
+    "misspelling": "zambuanguita",
+    "correction": "Zamboanguita"
+  },
+  {
+    "misspelling": "zocket",
+    "correction": "Zocker"
+  },
+  {
+    "misspelling": "zoker",
+    "correction": "Zocker"
+  },
+  {
+    "misspelling": "zokker",
+    "correction": "Zocker"
   }
 ]

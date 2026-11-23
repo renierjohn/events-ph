@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, expect, test } from 'vitest'
 import { readMisspellings, removeMisspelling, saveMisspelling } from '../scripts/lib/misspell.ts'
 import { filterCourts } from '../src/data/courts.ts'
-import { editDistance, suggestCorrection } from '../src/data/misspell.ts'
+import { editDistance, suggestCorrection, suggestFrom } from '../src/data/misspell.ts'
 import type { CourtIndexItem } from '../src/types/court.ts'
 
 const court = (slug: string, name: string, city: string, province: string): CourtIndexItem => ({ slug, name, city, province, rating: 4, reviews: 1, coordinates: { lat: 0, lng: 0 }, thumbnail: null, address: null })
@@ -62,4 +62,18 @@ test('misspell.json storage validates, rejects duplicates, edits and deletes', (
 
 test('the published dictionary is valid', () => {
   expect(readMisspellings('public/misspell.json').length).toBeGreaterThan(10)
+})
+
+test('paddle search uses the dictionary, then fuzzy matches brand and model words with their casing', () => {
+  const texts = ['JOOLA Perseus 16mm elongated carbon', 'Selkirk Vanguard Power Air hybrid']
+  const paddleDictionary = [{ misspelling: 'jola', correction: 'JOOLA' }]
+  expect(suggestFrom('jola perseus', texts, paddleDictionary)).toBe('JOOLA perseus')
+  expect(suggestFrom('selkrik vanguard', texts, [])).toBe('Selkirk vanguard')
+  expect(suggestFrom('joola', texts, paddleDictionary)).toBeNull()
+})
+
+test('public misspell.json has no correction that maps back onto another misspelling', () => {
+  const entries = readMisspellings('public/misspell.json')
+  const typos = new Set(entries.map(e => e.misspelling.toLowerCase()))
+  expect(entries.filter(e => typos.has(e.correction.toLowerCase()))).toEqual([])
 })

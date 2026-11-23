@@ -1,19 +1,32 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { paddleImageSrc, paddleSourceUrl, usePaddles } from '../data/paddles.ts'
-import { FACETS, facetCounts, indexPaddles, matches, type FacetKey, type FacetSelection, type IndexedPaddle } from '../data/paddleFacets.ts'
+import { FACETS, facetCounts, indexPaddles, matches, type FacetKey, type IndexedPaddle } from '../data/paddleFacets.ts'
+import { filterPaddles, PADDLES_DEFAULT_IMAGE, paddleShareMeta, parseSelection, parseSort, SORTS } from '../data/paddleShare.ts'
 import { SITE_NAME, SITE_URL } from '../data/seo.ts'
+import { suggestFrom, useMisspellings } from '../data/misspell.ts'
 import { ShareBar } from '../components/ShareBar.tsx'
 import { ImageZoom } from '../components/ImageZoom.tsx'
 import '../components/PaddleList.css'
 
 const PAGE_SIZE = 24
 const php = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 })
-const SORTS = { relevance: 'Brand: A–Z', 'price-asc': 'Price: low to high', 'price-desc': 'Price: high to low', name: 'Model: A–Z' } as const
-type Sort = keyof typeof SORTS
 const CARD_FACETS: FacetKey[] = ['thickness', 'shape', 'weight', 'feel']
 
 const COLLAPSED = 6
+const DEFAULT_TITLE = `Pickleball Paddles: Compare Prices & Specs | ${SITE_NAME}`
+const abs = (path: string) => (path.startsWith('http') ? path : SITE_URL + path)
+
+/** Updates a head tag's content, creating it when the prebuilt page didn't ship one. */
+function setHeadMeta(attr: 'name' | 'property', key: string, content: string) {
+  let tag = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`)
+  if (!tag) {
+    tag = document.createElement('meta')
+    tag.setAttribute(attr, key)
+    document.head.appendChild(tag)
+  }
+  tag.setAttribute('content', content)
+}
 
 function FacetGroup({ label, values, selected, onToggle }: { label: string; values: { value: string; count: number }[]; selected: string[]; onToggle: (value: string) => void }) {
   const [expanded, setExpanded] = useState(false)
@@ -73,29 +86,56 @@ function PaddleResult({ entry }: { entry: IndexedPaddle }) {
 
 export default function PaddleList() {
   const { paddles, error, retry } = usePaddles()
+  const misspellings = useMisspellings()
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
-  const sort: Sort = (params.get('sort') ?? '') in SORTS ? params.get('sort') as Sort : 'relevance'
-  const selection = useMemo(() => Object.fromEntries(FACETS.map(({ key }) => [key, params.getAll(key)])) as FacetSelection, [params])
+  const sort = parseSort(params)
+  const selection = useMemo(() => parseSelection(params), [params])
   const [limit, setLimit] = useState({ key: '', count: PAGE_SIZE })
   const [filtersOpen, setFiltersOpen] = useState(false)
-  useEffect(() => { document.title = `Pickleball Paddles: Compare Prices & Specs | ${SITE_NAME}` }, [])
-  useEffect(() => {
-    if (paddles) document.querySelector('meta[name="description"]')?.setAttribute('content', `Compare ${paddles.length} pickleball paddles sold in the Philippines by brand, core thickness, shape, weight and feel, with estimated prices in PHP.`)
-  }, [paddles])
 
   const entries = useMemo(() => indexPaddles(paddles ?? []), [paddles])
   const counts = useMemo(() => facetCounts(entries, q, selection), [entries, q, selection])
-  const results = useMemo(() => {
-    const found = entries.filter(entry => matches(entry, q, selection))
-    const by = {
-      relevance: (a: IndexedPaddle, b: IndexedPaddle) => a.paddle.brand.localeCompare(b.paddle.brand),
-      'price-asc': (a: IndexedPaddle, b: IndexedPaddle) => a.paddle.pricePhp - b.paddle.pricePhp,
-      'price-desc': (a: IndexedPaddle, b: IndexedPaddle) => b.paddle.pricePhp - a.paddle.pricePhp,
-      name: (a: IndexedPaddle, b: IndexedPaddle) => a.paddle.model.localeCompare(b.paddle.model),
-    }[sort]
-    return found.sort(by)
-  }, [entries, q, selection, sort])
+  const results = useMemo(() => filterPaddles(entries, q, selection, sort), [entries, q, selection, sort])
+
+  // Share link + head tags follow the active filters; the worker writes the same tags for crawlers (see worker.ts).
+  const share = useMemo(() => {
+    const meta = paddles ? paddleShareMeta(results, params) : null
+    const url = meta?.query ? `${SITE_URL}/paddles?${meta.query}` : `${SITE_URL}/paddles`
+    return {
+      url,
+      title: meta?.title ?? DEFAULT_TITLE,
+      shareTitle: meta ? meta.title.replace(` | ${SITE_NAME}`, '') : 'Compare pickleball paddles in the Philippines',
+      description: meta?.description ?? `Compare ${paddles ? `${paddles.length} ` : ''}pickleball paddles sold in the Philippines by brand, core thickness, shape, weight and feel, with estimated prices in PHP.`,
+      image: abs(meta?.image ?? PADDLES_DEFAULT_IMAGE),
+      imageAlt: meta?.imageAlt ?? DEFAULT_TITLE,
+    }
+  }, [paddles, results, params])
+  useEffect(() => {
+    document.title = share.title
+    setHeadMeta('name', 'description', share.description)
+    setHeadMeta('property', 'og:title', share.title)
+    setHeadMeta('property', 'og:description', share.description)
+    setHeadMeta('property', 'og:url', share.url)
+    setHeadMeta('property', 'og:image', share.image)
+    setHeadMeta('property', 'og:image:secure_url', share.image)
+    setHeadMeta('property', 'og:image:alt', share.imageAlt)
+    setHeadMeta('name', 'twitter:card', 'summary_large_image')
+    setHeadMeta('name', 'twitter:title', share.title)
+    setHeadMeta('name', 'twitter:description', share.description)
+    setHeadMeta('name', 'twitter:image', share.image)
+    setHeadMeta('name', 'twitter:image:alt', share.imageAlt)
+  }, [share])
+
+  // "Did you mean": only offered when the corrected search finds more paddles than what was typed.
+  const texts = useMemo(() => entries.map(e => `${e.paddle.brand} ${e.paddle.model} ${e.text}`), [entries])
+  const correction = useMemo(() => {
+    if (!q.trim() || !entries.length) return null
+    const suggestion = suggestFrom(q, texts, misspellings)
+    if (!suggestion) return null
+    const count = entries.filter(entry => matches(entry, suggestion, selection)).length
+    return count > results.length ? { text: suggestion, count } : null
+  }, [entries, texts, q, selection, misspellings, results.length])
 
   const key = params.toString()
   const shownCount = limit.key === key ? limit.count : PAGE_SIZE
@@ -135,11 +175,11 @@ export default function PaddleList() {
               <FacetGroup key={facet} label={label} values={counts[facet]} selected={selection[facet] ?? []} onToggle={value => toggle(facet, value)} />
             ))}
             <p className="paddle-facets-note">Features are read from each brand’s published specs. Paddles without a listed spec don’t appear under that filter.</p>
-            <ShareBar className="paddle-facets-share" url={`${SITE_URL}/paddles`} title="Compare pickleball paddles in the Philippines" label="Share this page" />
             <div className="paddle-facets-apply"><button type="button" className="btn btn-primary" onClick={() => setFiltersOpen(false)}>Show {results.length} paddle{results.length === 1 ? '' : 's'}</button></div>
           </aside>
           <section className="paddle-results-col" aria-label="Paddle results">
-            <div className="results-bar"><p aria-live="polite" aria-atomic="true">{results.length} paddle{results.length === 1 ? '' : 's'}{filtered ? ' found' : ''}</p></div>
+            <div className="results-bar"><p aria-live="polite" aria-atomic="true">{results.length} paddle{results.length === 1 ? '' : 's'}{filtered ? ' found' : ''}</p><ShareBar className="paddle-results-share" url={share.url} title={share.shareTitle} label={filtered ? 'Share results' : 'Share'} /></div>
+            {correction && <p className="did-you-mean" role="status">Did you mean <button type="button" onClick={() => setQuery(correction.text)}>{correction.text}</button>? <span className="muted">{correction.count} paddle{correction.count === 1 ? '' : 's'}</span></p>}
             {active.length > 0 && <ul className="paddle-active" aria-label="Active filters">{active.map(({ facet, label, value }) => <li key={`${facet}-${value}`}><button type="button" onClick={() => toggle(facet, value)} aria-label={`Remove filter ${label}: ${value}`}>{value} <span aria-hidden="true">×</span></button></li>)}</ul>}
             {results.length === 0 ? <div className="empty-state"><span className="empty-symbol" aria-hidden="true">⌕</span><h2>No paddles found</h2><p>Try fewer keywords or remove a filter.</p><button type="button" className="btn btn-primary" onClick={clear}>Clear filters</button></div>
               : <div className="paddle-grid">{results.slice(0, shownCount).map(entry => <PaddleResult key={entry.paddle.id} entry={entry} />)}</div>}
