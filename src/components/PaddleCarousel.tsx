@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { Paddle } from '../types/paddle.ts'
-import { paddleImageSrc, paddleSourceUrl, selectFeaturedPaddles } from '../data/paddles.ts'
+import { paddleImageSrc, selectFeaturedPaddles } from '../data/paddles.ts'
 import { Link } from 'react-router'
 import './PaddleCarousel.css'
 
@@ -123,14 +123,12 @@ export default function PaddleCarousel({ paddles, error, onRetry }: { paddles: P
             onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) { event.preventDefault(); advance(event.key === 'ArrowRight' ? 1 : -1) } }}
             onScroll={() => { const dimensions = trackGeometry(track.current, count); if (dimensions) position.current = Math.max(0, Math.min(dimensions.last, Math.round(dimensions.element.scrollLeft / dimensions.step))) }}>
             {featured.map((paddle, index) => {
-              const source = paddleSourceUrl(paddle.sourceUrl)
               return <div key={paddle.id} className="paddle-card" role="listitem" style={{ '--paddle-tint': palette[index][0], '--paddle-ink': palette[index][1] } as CSSProperties}>
                 <div className="paddle-visual"><span className="paddle-brand">{paddle.brand}</span><span className="paddle-number" aria-hidden="true">0{index + 1}</span><PaddleVisual paddle={paddle} index={index} /></div>
                 <div className="paddle-card-body"><h3>{paddle.model}</h3><p className="paddle-price">{new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 2 }).format(paddle.pricePhp)} <span>est.</span></p>
                   <p className="paddle-specs">{paddle.specs || paddle.productReference || 'Explore the brand for paddle details.'}</p>
                   {paddle.specs && paddle.productReference && <p className="paddle-reference">{paddle.productReference}</p>}
-                  {paddle.image && paddleSourceUrl(paddle.image.pageUrl || paddle.image.sourceUrl) && <a className="paddle-image-source" href={paddleSourceUrl(paddle.image.pageUrl || paddle.image.sourceUrl)!} target="_blank" rel="noopener noreferrer" aria-label={`Buy Here: ${paddle.model} (opens in a new tab)`}>Buy Here <span aria-hidden="true">↗</span></a>}
-                  {source ? <a className="paddle-source" href={source} target="_blank" rel="noopener noreferrer" aria-label={`Explore ${paddle.brand} source (opens in a new tab)`}>Explore {paddle.brand} <span aria-hidden="true">↗</span></a> : <span className="paddle-source-unavailable">Source unavailable</span>}
+                  <Link className="paddle-source" to={`/paddles?${new URLSearchParams({ brand: paddle.brand.trim() })}`} aria-label={`Explore ${paddle.brand} paddles`}>Explore {paddle.brand} <span aria-hidden="true">→</span></Link>
                 </div>
               </div>
             })}

@@ -236,10 +236,9 @@ export const HOME_DESCRIPTION =
 export function homePage(template: string, items: CourtIndexItem[], paddles: Paddle[] = []): string {
   const featuredPaddles = selectFeaturedPaddles(paddles)
   const paddleList = featuredPaddles.map(paddle => {
-    const source = paddleSourceUrl(paddle.sourceUrl)
     const price = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(paddle.pricePhp)
     const image = paddleImageSrc(paddle)
-    return `<li><h3>${esc(paddle.model)}</h3>${image ? `<img src="${esc(image)}" alt="${esc(paddle.model)}" width="260" height="210">` : ''}<p>${esc(paddle.brand)} · ${esc(price)} PHP estimate</p>${source ? `<a href="${esc(source)}" target="_blank" rel="noopener noreferrer">Explore ${esc(paddle.brand)}</a>` : ''}</li>`
+    return `<li><h3>${esc(paddle.model)}</h3>${image ? `<img src="${esc(image)}" alt="${esc(paddle.model)}" width="260" height="210">` : ''}<p>${esc(paddle.brand)} · ${esc(price)} PHP estimate</p><a href="/paddles?${esc(new URLSearchParams({ brand: paddle.brand.trim() }).toString())}">Explore ${esc(paddle.brand)}</a></li>`
   }).join('')
   const body =
     `<main><h1>Find a Pickleball Court in the Philippines</h1><p>${esc(HOME_DESCRIPTION)}</p>` +

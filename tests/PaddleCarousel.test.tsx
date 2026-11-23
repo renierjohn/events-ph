@@ -25,7 +25,7 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers() })
 
-it('renders six distinct brands in source order with prices and safe source links', () => {
+it('renders six distinct brands in source order with prices and brand-filtered paddle links', () => {
   const { container } = render(<PaddleCarousel paddles={catalog} error={false} onRetry={vi.fn()} />)
   const cards = container.querySelectorAll('.paddle-card')
   expect(cards).toHaveLength(6)
@@ -34,8 +34,9 @@ it('renders six distinct brands in source order with prices and safe source link
   expect(screen.getByText(/₱6,000/)).toBeTruthy()
   expect(screen.getAllByRole('link').filter(link => link.getAttribute('href') !== '/paddles')).toHaveLength(6)
   expect(screen.getByRole('link', { name: 'Compare all paddles →' }).getAttribute('href')).toBe('/paddles')
-  expect(screen.getAllByRole('link')[0].getAttribute('rel')).toContain('noopener')
-  expect(screen.getAllByRole('link')[0].getAttribute('target')).toBe('_blank')
+  const explore = screen.getByRole('link', { name: 'Explore Acme paddles' })
+  expect(explore.getAttribute('href')).toBe('/paddles?brand=Acme')
+  expect(explore.getAttribute('target')).toBeNull()
 })
 
 it('advances one card every four seconds, wraps, and pauses on hover', () => {
@@ -108,7 +109,7 @@ it('shows loading, empty and retry states, and never links to an unsafe URL', ()
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
   expect(retry).toHaveBeenCalledOnce()
   rerender(<PaddleCarousel paddles={[{ ...catalog[0], sourceUrl: 'javascript:alert(1)' }]} error={false} onRetry={retry} />)
-  expect(screen.queryAllByRole('link').map(link => link.getAttribute('href'))).toEqual(['/paddles'])
+  expect(screen.queryAllByRole('link').map(link => link.getAttribute('href'))).toEqual(['/paddles?brand=Acme', '/paddles'])
 })
 
 it('shows an imported image and falls back to artwork if the file fails to load', () => {
