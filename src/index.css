@@ -789,3 +789,7 @@ button.chip-map { min-height: 44px; }
   .filters-fields:not([data-open]) { display: none; }
   .filter-nearby { order: 0; width: 100%; justify-content: center; }
 }
+
+/* freecomments.io widgets: pad the review form, hide the "Powered by" footer and its links. */
+#free-reviews .fr-form { padding: 1rem; }
+:is(#free-comments, #free-reviews) div:has(> a[href*="freecomments.io"] > img) { display: none !important; }

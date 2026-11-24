@@ -1,6 +1,7 @@
 import { createElement, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import FireLabAnimation from '../components/FireLabAnimation.tsx'
+import { FreeComments } from '../components/FreeComments.tsx'
 import { fireLabTitle, useFireLab, type FireLabArticle, type FireLabNode } from '../data/firelab.ts'
 import { usePageMeta } from '../data/pageMeta.ts'
 import { SITE_URL } from '../data/seo.ts'
@@ -33,6 +34,7 @@ function Article({ article, all }: { article: FireLabArticle; all: FireLabArticl
         <Toc sections={article.sections} />
         <article className="legal-body" aria-label={article.title}>{article.sections.map((section, index) => <section id={section.id} key={section.id} tabIndex={-1}><h2><span className="legal-section-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{section.title}</h2>{section.content.map(renderNode)}</section>)}</article>
       </div>
+      <FreeComments />
       {more.length > 0 && (
         <nav className="legal-related firelab-more" aria-label="More FireLab guides">
           <p>More from FireLab</p>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { CourtActions } from '../components/CourtActions.tsx'
+import { FreeComments, FreeReviews } from '../components/FreeComments.tsx'
 import { Gallery } from '../components/Gallery.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { NearbyCard } from '../components/NearbyCard.tsx'
@@ -75,6 +76,7 @@ export default function CourtDetail() {
             ) : (
               <div className="gal-empty" aria-hidden="true"><img className="card-img-logo" src="/logo.png" alt="" width={96} height={96} /></div>
             )}
+            <FreeComments />
           </div>
           <aside className="court-side">
             <button ref={opButton} type="button" className="btn btn-outline op-cta op-cta-court" onClick={op.openMatch}><Icon name="play" />Create OP Match</button>
@@ -134,6 +136,7 @@ export default function CourtDetail() {
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
             />
+            <FreeReviews />
           </aside>
         </div>}
       </section>
