@@ -1,4 +1,4 @@
-export type Route = { kind: 'r2'; key: string } | { kind: 'court'; slug: string } | { kind: 'legal'; page: 'privacy' | 'terms' } | { kind: 'firelab'; slug: string | null } | { kind: 'static' }
+export type Route = { kind: 'r2'; key: string } | { kind: 'court'; slug: string } | { kind: 'legal'; page: 'privacy' | 'terms' } | { kind: 'firelab'; slug: string | null } | { kind: 'compare-image' } | { kind: 'static' }
 
 const SLUG = '[a-z0-9][a-z0-9-]*'
 const R2_FILE = new RegExp(`^/courts/(?:index\\.json|${SLUG}/[\\w-]+\\.(?:json|webp))$`)
@@ -9,6 +9,7 @@ export function routeRequest(pathname: string): Route {
   if (pathname.includes('..')) return { kind: 'static' }
   if (pathname === '/misspell.json') return { kind: 'r2', key: 'misspell.json' }
   if (pathname === '/paddle.json') return { kind: 'r2', key: 'paddle.json' }
+  if (pathname === '/og/paddle-compare.png') return { kind: 'compare-image' }
   if (/^\/paddles\/[a-z0-9][a-z0-9-]{0,199}\/[a-f0-9]{10}\.webp$/.test(pathname)) return { kind: 'r2', key: pathname.slice(1) }
   if (pathname === '/privacy' || pathname === '/privacy/') return { kind: 'legal', page: 'privacy' }
   if (pathname === '/terms' || pathname === '/terms/') return { kind: 'legal', page: 'terms' }

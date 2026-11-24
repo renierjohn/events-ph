@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { paddleImageSrc, paddleSourceUrl, usePaddles } from '../data/paddles.ts'
 import { FACETS, facetCounts, indexPaddles, matches, type FacetKey, type IndexedPaddle } from '../data/paddleFacets.ts'
@@ -7,6 +7,9 @@ import { SITE_NAME, SITE_URL } from '../data/seo.ts'
 import { suggestFrom, useMisspellings } from '../data/misspell.ts'
 import { ShareBar } from '../components/ShareBar.tsx'
 import { ImageZoom } from '../components/ImageZoom.tsx'
+import { PaddleCompare } from '../components/PaddleCompare.tsx'
+import { COMPARE_COLORS, COMPARE_MAX, COMPARE_MIN, COMPARE_PARAM, comparePaddles, compareShareMeta, parseCompare, paddleName } from '../data/paddleCompare.ts'
+import type { Paddle } from '../types/paddle.ts'
 import '../components/PaddleList.css'
 
 const PAGE_SIZE = 24
@@ -56,7 +59,9 @@ function FacetGroup({ label, values, selected, onToggle }: { label: string; valu
   )
 }
 
-function PaddleResult({ entry }: { entry: IndexedPaddle }) {
+type Selectable = { selected: boolean; disabled: boolean; onToggle: () => void }
+
+function PaddleResult({ entry, select }: { entry: IndexedPaddle; select?: Selectable }) {
   const { paddle, facets } = entry
   const [failed, setFailed] = useState(false)
   const [zoomed, setZoomed] = useState(false)
@@ -64,7 +69,10 @@ function PaddleResult({ entry }: { entry: IndexedPaddle }) {
   const source = paddleSourceUrl(paddle.sourceUrl)
   const chips = CARD_FACETS.flatMap(key => facets[key]).slice(0, 6)
   return (
-    <article className="paddle-result">
+    <article className={`paddle-result${select ? ' selectable' : ''}${select?.selected ? ' selected' : ''}`}>
+      {select && <button type="button" className="paddle-select" aria-pressed={select.selected} disabled={select.disabled} onClick={select.onToggle} aria-label={`${select.selected ? 'Remove' : 'Add'} ${paddle.brand} ${paddle.model} ${select.selected ? 'from' : 'to'} comparison`}>
+        <span className="paddle-select-box" aria-hidden="true" />{select.selected ? 'Selected' : select.disabled ? `Max ${COMPARE_MAX} paddles` : 'Select to compare'}
+      </button>}
       <div className="paddle-result-visual">{src && !failed
         ? <button type="button" className="paddle-zoom-trigger" aria-haspopup="dialog" aria-label={`Zoom image: ${paddle.brand} ${paddle.model}`} onClick={() => setZoomed(true)}>
             <img src={src} alt={paddle.model} width={240} height={200} loading="lazy" onError={() => setFailed(true)} />
@@ -93,13 +101,54 @@ export default function PaddleList() {
   const selection = useMemo(() => parseSelection(params), [params])
   const [limit, setLimit] = useState({ key: '', count: PAGE_SIZE })
   const [filtersOpen, setFiltersOpen] = useState(false)
+  // Compare: pick 2–3 paddles in selection mode, Confirm writes ?compare=a,b,c and shows the result above the grid.
+  const [selecting, setSelecting] = useState(false)
+  const [picked, setPicked] = useState<string[]>([])
+  const scrollToCompare = useRef(false)
+  // Mobile: once the filter row scrolls under the header, the Compare button pins just below it.
+  const actionsRef = useRef<HTMLDivElement>(null)
+  const [compareStuck, setCompareStuck] = useState(false)
+  const compareIds = useMemo(() => parseCompare(params), [params])
+  const comparison = useMemo(() => (paddles && compareIds.length ? comparePaddles(paddles, compareIds) : null), [paddles, compareIds])
 
   const entries = useMemo(() => indexPaddles(paddles ?? []), [paddles])
   const counts = useMemo(() => facetCounts(entries, q, selection), [entries, q, selection])
   const results = useMemo(() => filterPaddles(entries, q, selection, sort), [entries, q, selection, sort])
 
-  // Share link + head tags follow the active filters; the worker writes the same tags for crawlers (see worker.ts).
+  useEffect(() => {
+    const mobile = window.matchMedia?.('(max-width: 860px)')
+    let frame = 0
+    const check = () => {
+      frame = 0
+      const el = actionsRef.current
+      if (!el || !mobile?.matches) { setCompareStuck(false); return }
+      const topbar = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h')) || 0
+      setCompareStuck(el.getBoundingClientRect().top < topbar)
+    }
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(check) }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); cancelAnimationFrame(frame) }
+  }, [])
+
+  // Mobile bottom sheet: keep the page behind it from scrolling; Escape closes it.
+  useEffect(() => {
+    if (!filtersOpen || !window.matchMedia?.('(max-width: 860px)').matches) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setFiltersOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey) }
+  }, [filtersOpen])
+
+  // Share link + head tags follow the active filters (or the comparison); the worker writes the same tags for crawlers (see worker.ts).
+  const compareShare = useMemo(() => {
+    if (!comparison) return null
+    const meta = compareShareMeta(comparison, SITE_NAME)
+    return { url: `${SITE_URL}/paddles?${meta.query}`, title: meta.title, shareTitle: meta.shareTitle, description: meta.description, image: abs(meta.image), imageAlt: meta.imageAlt }
+  }, [comparison])
   const share = useMemo(() => {
+    if (compareShare) return compareShare
     const meta = paddles ? paddleShareMeta(results, params) : null
     const url = meta?.query ? `${SITE_URL}/paddles?${meta.query}` : `${SITE_URL}/paddles`
     return {
@@ -110,7 +159,7 @@ export default function PaddleList() {
       image: abs(meta?.image ?? PADDLES_DEFAULT_IMAGE),
       imageAlt: meta?.imageAlt ?? DEFAULT_TITLE,
     }
-  }, [paddles, results, params])
+  }, [paddles, results, params, compareShare])
   useEffect(() => {
     document.title = share.title
     setHeadMeta('name', 'description', share.description)
@@ -120,12 +169,17 @@ export default function PaddleList() {
     setHeadMeta('property', 'og:image', share.image)
     setHeadMeta('property', 'og:image:secure_url', share.image)
     setHeadMeta('property', 'og:image:alt', share.imageAlt)
+    if (compareShare) {
+      setHeadMeta('property', 'og:image:type', 'image/png')
+      setHeadMeta('property', 'og:image:width', '1200')
+      setHeadMeta('property', 'og:image:height', '630')
+    }
     setHeadMeta('name', 'twitter:card', 'summary_large_image')
     setHeadMeta('name', 'twitter:title', share.title)
     setHeadMeta('name', 'twitter:description', share.description)
     setHeadMeta('name', 'twitter:image', share.image)
     setHeadMeta('name', 'twitter:image:alt', share.imageAlt)
-  }, [share])
+  }, [share, compareShare])
 
   // "Did you mean": only offered when the corrected search finds more paddles than what was typed.
   const texts = useMemo(() => entries.map(e => `${e.paddle.brand} ${e.paddle.model} ${e.text}`), [entries])
@@ -155,20 +209,40 @@ export default function PaddleList() {
   })
   const clear = () => update(next => { next.delete('q'); for (const { key: facet } of FACETS) next.delete(facet) })
 
+  const byId = useMemo(() => new Map((paddles ?? []).map(p => [p.id, p])), [paddles])
+  const pickedPaddles = picked.map(id => byId.get(id)).filter((p): p is Paddle => !!p)
+  const startCompare = () => {
+    if (selecting) { setSelecting(false); return }
+    setPicked(comparison ? comparison.items.map(p => p.id) : [])
+    setSelecting(true)
+  }
+  const togglePick = (id: string) => setPicked(list => (list.includes(id) ? list.filter(x => x !== id) : list.length >= COMPARE_MAX ? list : [...list, id]))
+  const confirmCompare = () => {
+    if (pickedPaddles.length < COMPARE_MIN) return
+    update(next => next.set(COMPARE_PARAM, pickedPaddles.map(p => p.id).join(',')))
+    setSelecting(false)
+    scrollToCompare.current = true
+  }
+  const closeCompare = () => update(next => next.delete(COMPARE_PARAM))
+
   return (
-    <main className="wrap directory paddle-directory">
+    <main className={`wrap directory paddle-directory${selecting ? ' selecting' : ''}`}>
       <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">Home</Link><span aria-hidden="true">/</span><span aria-current="page">Paddles</span></nav>
       <div className="directory-heading"><div><p className="eyebrow">FIND YOUR NEXT PADDLE</p><h1>Pickleball Paddles</h1><p className="lead">Compare {paddles?.length ?? ''} paddles by core thickness, shape, weight and feel. Prices are estimated in PHP.</p></div><span className="directory-badge" aria-hidden="true">PICK<br />YOURS ↗</span></div>
 
       <div className="filters">
         <label className="filter-field filter-search"><span>Search paddles</span><input type="search" placeholder="Brand, model, or spec (e.g. 16mm carbon)" value={q} onChange={e => setQuery(e.target.value)} /></label>
         <label className="filter-field"><span id="paddle-sort-label">Sort by</span><select aria-labelledby="paddle-sort-label" value={sort} onChange={e => update(next => { if (e.target.value === 'relevance') next.delete('sort'); else next.set('sort', e.target.value) })}>{Object.entries(SORTS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+        <div className="paddle-filter-actions" ref={actionsRef}>
+        <button type="button" className={`btn btn-outline paddle-compare-toggle${compareStuck ? ' stuck' : ''}`} aria-pressed={selecting} disabled={!paddles?.length} onClick={startCompare}>{selecting ? 'Cancel compare' : 'Compare'}</button>
         <button type="button" className="btn btn-outline paddle-filter-toggle" aria-expanded={filtersOpen} aria-controls="paddle-facets" onClick={() => setFiltersOpen(open => !open)}>Advanced Search{active.length ? ` (${active.length})` : ''}<span className="paddle-filter-caret" aria-hidden="true" /></button>
+        </div>
       </div>
 
       {error ? <div className="empty-state" role="alert"><h2>We couldn’t load the paddles</h2><p>Please check your connection and try again.</p><button type="button" className="btn btn-primary" onClick={retry}>Try again</button></div>
         : paddles === null ? <p className="loading-state" role="status">Loading paddles…</p>
         : <div className="paddle-layout">
+          {filtersOpen && <button type="button" className="paddle-facets-backdrop" aria-label="Close advanced search" onClick={() => setFiltersOpen(false)} />}
           <aside id="paddle-facets" className={`paddle-facets${filtersOpen ? ' open' : ''}`} aria-label="Advanced search">
             <div className="paddle-facets-head"><h2>Advanced Search{active.length > 0 && <span className="paddle-facets-badge">{active.length}</span>}</h2>{filtered && <button type="button" className="paddle-clear" onClick={clear}>Clear all</button>}</div>
             {FACETS.map(({ key: facet, label }) => counts[facet].length > 0 && (
@@ -179,10 +253,20 @@ export default function PaddleList() {
           </aside>
           <section className="paddle-results-col" aria-label="Paddle results">
             <div className="results-bar"><p aria-live="polite" aria-atomic="true">{results.length} paddle{results.length === 1 ? '' : 's'}{filtered ? ' found' : ''}</p><ShareBar className="paddle-results-share" url={share.url} title={share.shareTitle} label={filtered ? 'Share results' : 'Share'} /></div>
+            {comparison && !selecting && <div ref={el => { if (el && scrollToCompare.current) { scrollToCompare.current = false; el.scrollIntoView?.({ behavior: 'smooth', block: 'start' }) } }}><PaddleCompare result={comparison} shareUrl={share.url} shareTitle={share.shareTitle} onEdit={startCompare} onClose={closeCompare} /></div>}
+            {selecting && <p className="did-you-mean" role="status">Select {COMPARE_MIN}–{COMPARE_MAX} paddles to compare, then press <strong>Confirm</strong>. Your picks stay selected while you search and filter.</p>}
             {correction && <p className="did-you-mean" role="status">Did you mean <button type="button" onClick={() => setQuery(correction.text)}>{correction.text}</button>? <span className="muted">{correction.count} paddle{correction.count === 1 ? '' : 's'}</span></p>}
             {active.length > 0 && <ul className="paddle-active" aria-label="Active filters">{active.map(({ facet, label, value }) => <li key={`${facet}-${value}`}><button type="button" onClick={() => toggle(facet, value)} aria-label={`Remove filter ${label}: ${value}`}>{value} <span aria-hidden="true">×</span></button></li>)}</ul>}
             {results.length === 0 ? <div className="empty-state"><span className="empty-symbol" aria-hidden="true">⌕</span><h2>No paddles found</h2><p>Try fewer keywords or remove a filter.</p><button type="button" className="btn btn-primary" onClick={clear}>Clear filters</button></div>
-              : <div className="paddle-grid">{results.slice(0, shownCount).map(entry => <PaddleResult key={entry.paddle.id} entry={entry} />)}</div>}
+              : <div className="paddle-grid">{results.slice(0, shownCount).map(entry => <PaddleResult key={entry.paddle.id} entry={entry} select={selecting ? { selected: picked.includes(entry.paddle.id), disabled: !picked.includes(entry.paddle.id) && picked.length >= COMPARE_MAX, onToggle: () => togglePick(entry.paddle.id) } : undefined} />)}</div>}
+            {selecting && <div className="compare-tray" role="region" aria-label="Paddles to compare">
+              <p className="compare-tray-count">{pickedPaddles.length} of {COMPARE_MAX} selected<span>{pickedPaddles.length < COMPARE_MIN ? `Pick at least ${COMPARE_MIN - pickedPaddles.length} more` : 'Ready to compare'}</span></p>
+              {pickedPaddles.length > 0 && <ul className="compare-tray-picks">{pickedPaddles.map((p, i) => <li key={p.id}><button type="button" onClick={() => togglePick(p.id)} aria-label={`Remove ${paddleName(p)} from comparison`}><span>{paddleName(p)}</span><i style={{ background: COMPARE_COLORS[i] }} aria-hidden="true" /><span aria-hidden="true">×</span></button></li>)}</ul>}
+              <div className="compare-tray-actions">
+                <button type="button" className="btn" onClick={() => setSelecting(false)}>Cancel</button>
+                <button type="button" className="btn btn-primary" disabled={pickedPaddles.length < COMPARE_MIN} onClick={confirmCompare}>Confirm ({pickedPaddles.length})</button>
+              </div>
+            </div>}
             {results.length > shownCount && <div className="load-more"><button type="button" className="btn btn-outline btn-lg" onClick={() => setLimit({ key, count: shownCount + PAGE_SIZE })}>Load More</button><span className="muted small">Showing {shownCount} of {results.length}</span></div>}
           </section>
         </div>}

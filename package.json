@@ -14,6 +14,7 @@
     "r2:paddles": "bun scripts/r2-paddles.ts",
     "r2:misspell": "bun scripts/r2-misspell.ts",
     "paddles:summary": "bun scripts/paddle-summary.ts",
+    "paddles:compare": "bun scripts/paddlenano.ts",
     "scrape:paddle-images": "bun scripts/scrape-paddle-images.ts",
     "delete:court": "bun scripts/delete-court.ts",
     "worker:dev": "bun run build:preview && wrangler dev --port 8100 --local",

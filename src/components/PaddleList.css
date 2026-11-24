@@ -34,6 +34,7 @@
 .paddle-facet-more { margin: 4px 8px 0; padding: 0; min-height: 32px; background: none; border: 0; color: var(--accent); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
 .paddle-facet-more:hover { text-decoration: underline; text-underline-offset: 3px; }
 .paddle-facets-apply { display: none; }
+.paddle-facets-backdrop { display: none; }
 .paddle-facets-note { margin: 0; padding: 14px 18px; color: var(--muted); font-size: .72rem; line-height: 1.5; }
 .paddle-active { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 14px; }
 .paddle-active button { font: inherit; font-size: .8rem; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--text); border-radius: 999px; padding: 6px 12px; min-height: 36px; cursor: pointer; }
@@ -57,9 +58,14 @@
   .paddle-layout { grid-template-columns: 1fr; gap: 14px; }
   .paddle-grid { gap: 12px; }
   .paddle-active { margin-bottom: 10px; }
-  .paddle-facets { position: static; max-height: none; overflow: visible; display: none; }
-  .paddle-facets-head { top: var(--topbar-h, 120px); border-radius: 16px 16px 0 0; }
-  .paddle-facets-apply { border-radius: 0 0 16px 16px; }
+  /* Advanced Search: fixed button at the bottom of the screen; opens a bottom sheet (collapsed by default). */
+  .paddle-directory { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+  .filters .paddle-filter-toggle { position: fixed; left: 16px; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 40; justify-content: center; background: var(--surface); box-shadow: 0 6px 20px rgb(0 0 0 / .18); }
+  .filters .paddle-filter-toggle .paddle-filter-caret { transform: rotate(-135deg) translateY(-2px); } /* sheet opens upward */
+  .filters .paddle-filter-toggle[aria-expanded="true"], .paddle-directory.selecting .filters .paddle-filter-toggle { display: none; }
+  .paddle-facets { position: fixed; inset: auto 0 0; z-index: 60; max-height: 85vh; max-height: 85dvh; overflow-y: auto; display: none; border-radius: 16px 16px 0 0; box-shadow: 0 -8px 30px rgb(0 0 0 / .2); }
+  .paddle-facets-backdrop { display: block; position: fixed; inset: 0; z-index: 55; border: 0; padding: 0; background: rgb(0 0 0 / .4); cursor: pointer; }
+  .paddle-facets-head { top: 0; border-radius: 16px 16px 0 0; }
   .paddle-facets.open { display: block; }
   .paddle-facets-apply { display: block; position: sticky; bottom: 0; padding: 12px 18px; background: var(--surface); border-top: 1px solid var(--line); }
   .paddle-facets-apply .btn { width: 100%; min-height: 48px; }

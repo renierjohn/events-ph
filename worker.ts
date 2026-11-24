@@ -1,5 +1,7 @@
 import { routeRequest } from './worker-route.ts'
-import { paddleShareMetaFor, paddleShareQuery } from './src/data/paddleShare.ts'
+import { paddleShareMetaFor, paddleShareQuery, PADDLE_SITE_NAME } from './src/data/paddleShare.ts'
+import { comparePaddles, compareShareMeta, parseCompare } from './src/data/paddleCompare.ts'
+import { compareChartPng, IMAGE_H, IMAGE_W } from './src/data/paddleCompareImage.ts'
 import type { Paddle } from './src/types/paddle.ts'
 
 interface Env {
@@ -63,42 +65,70 @@ async function loadPaddles(env: Env, origin: string): Promise<Paddle[] | null> {
   }
 }
 
+type ShareTags = { title: string; description: string; url: string; image: string; imageAlt: string; png?: boolean }
+
 /**
  * Crawlers (Facebook, X, Messenger) don't run JS, so a filtered /paddles?brand=X link gets share tags written here:
  * title/description from the filters and the first result's image. Canonical stays /paddles.
+ * A /paddles?compare=a,b,c link gets the comparison summary and its score chart (/og/paddle-compare.png).
  */
 async function servePaddles(env: Env, origin: string, url: URL): Promise<Response> {
   const page = await staticFile(env, origin, '/paddles.html')
+  const compareIds = parseCompare(url.searchParams)
   const query = paddleShareQuery(url.searchParams)
-  if (!page.ok || !query) return page
+  if (!page.ok || (!query && !compareIds.length)) return page
   const paddles = await loadPaddles(env, origin)
-  const meta = paddles && paddleShareMetaFor(paddles, url.searchParams)
-  if (!meta) return page
-  const image = meta.image.startsWith('http') ? meta.image : SITE_URL + meta.image
-  const shareUrl = `${SITE_URL}/paddles?${meta.query}`
+  if (!paddles) return page
+  let tags: ShareTags | null = null
+  const result = compareIds.length ? comparePaddles(paddles, compareIds) : null
+  if (result) {
+    const m = compareShareMeta(result, PADDLE_SITE_NAME)
+    tags = { title: m.title, description: m.description, url: `${SITE_URL}/paddles?${m.query}`, image: SITE_URL + m.image, imageAlt: m.imageAlt, png: true }
+  } else if (query) {
+    const meta = paddleShareMetaFor(paddles, url.searchParams)
+    if (meta) tags = { title: meta.title, description: meta.description, url: `${SITE_URL}/paddles?${meta.query}`, image: meta.image.startsWith('http') ? meta.image : SITE_URL + meta.image, imageAlt: meta.imageAlt }
+  }
+  if (!tags) return page
+  const t = tags
   const set = (content: string) => ({ element: (el: Element) => { el.setAttribute('content', content) } })
   const drop = { element: (el: Element) => { el.remove() } }
   const headers = new Headers(page.headers)
   headers.set('cache-control', SHORT)
   return new HTMLRewriter()
-    .on('title', { element: el => { el.setInnerContent(meta.title) } })
-    .on('meta[name="description"]', set(meta.description))
-    .on('meta[property="og:title"]', set(meta.title))
-    .on('meta[property="og:description"]', set(meta.description))
-    .on('meta[property="og:url"]', set(shareUrl))
-    .on('meta[property="og:image"]', set(image))
-    .on('meta[property="og:image:secure_url"]', set(image))
-    .on('meta[property="og:image:alt"]', set(meta.imageAlt))
-    // The banner's size/type no longer describe the paddle image.
-    .on('meta[property="og:image:type"]', drop)
-    .on('meta[property="og:image:width"]', drop)
-    .on('meta[property="og:image:height"]', drop)
+    .on('title', { element: el => { el.setInnerContent(t.title) } })
+    .on('meta[name="description"]', set(t.description))
+    .on('meta[property="og:title"]', set(t.title))
+    .on('meta[property="og:description"]', set(t.description))
+    .on('meta[property="og:url"]', set(t.url))
+    .on('meta[property="og:image"]', set(t.image))
+    .on('meta[property="og:image:secure_url"]', set(t.image))
+    .on('meta[property="og:image:alt"]', set(t.imageAlt))
+    // The banner's size/type no longer describe a paddle photo; the compare chart has a known size.
+    .on('meta[property="og:image:type"]', t.png ? set('image/png') : drop)
+    .on('meta[property="og:image:width"]', t.png ? set(String(IMAGE_W)) : drop)
+    .on('meta[property="og:image:height"]', t.png ? set(String(IMAGE_H)) : drop)
     .on('meta[name="twitter:card"]', set('summary_large_image'))
-    .on('meta[name="twitter:title"]', set(meta.title))
-    .on('meta[name="twitter:description"]', set(meta.description))
-    .on('meta[name="twitter:image"]', set(image))
-    .on('meta[name="twitter:image:alt"]', set(meta.imageAlt))
+    .on('meta[name="twitter:title"]', set(t.title))
+    .on('meta[name="twitter:description"]', set(t.description))
+    .on('meta[name="twitter:image"]', set(t.image))
+    .on('meta[name="twitter:image:alt"]', set(t.imageAlt))
     .transform(new Response(page.body, { status: page.status, headers }))
+}
+
+/** 1200×630 PNG score chart for /paddles?compare=… share previews; cached at the edge for a day. */
+async function serveCompareImage(env: Env, origin: string, req: Request, url: URL, ctx: ExecutionContext): Promise<Response> {
+  const ids = parseCompare(new URLSearchParams({ compare: url.searchParams.get('ids') ?? '' }))
+  const cacheKey = new Request(`${origin}/og/paddle-compare.png?ids=${ids.join(',')}`)
+  const cache = (caches as unknown as { default: Cache }).default
+  const hit = await cache.match(cacheKey)
+  if (hit) return req.method === 'HEAD' ? new Response(null, hit) : hit
+  const paddles = await loadPaddles(env, origin)
+  const result = paddles && comparePaddles(paddles, ids)
+  if (!result) return new Response('Not found', { status: 404, headers: { 'x-robots-tag': 'noindex' } })
+  const png = await compareChartPng(result)
+  const res = new Response(png, { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400', 'x-robots-tag': 'noindex' } })
+  ctx.waitUntil(cache.put(cacheKey, res.clone()))
+  return req.method === 'HEAD' ? new Response(null, res) : res
 }
 
 async function serveCourt(env: Env, origin: string, slug: string): Promise<Response> {
@@ -116,7 +146,7 @@ async function serveCourt(env: Env, origin: string, slug: string): Promise<Respo
 }
 
 export default {
-  async fetch(req: Request, env: Env): Promise<Response> {
+  async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(req.url)
     const { origin, pathname } = url
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405 })
@@ -141,6 +171,7 @@ export default {
       return res
     }
     if (route.kind === 'court') return serveCourt(env, origin, route.slug)
+    if (route.kind === 'compare-image') return serveCompareImage(env, origin, req, url, ctx)
 
     if (pathname === '/courts/') return Response.redirect(`${origin}/courts`, 301)
     if (pathname === '/paddles/') return Response.redirect(`${origin}/paddles${url.search}`, 301)
