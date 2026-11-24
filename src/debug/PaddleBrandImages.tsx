@@ -36,8 +36,8 @@ export default function PaddleBrandImages({ paddles, disabled, onBusyChange, onS
   }
   const brands = summarizeBrands(paddles)
   return (
-    <section className="dbg-panel dbg-paddle-brands" aria-labelledby="paddle-brand-images">
-      <h2 id="paddle-brand-images">Brand images</h2>
+    <details className="dbg-panel dbg-paddle-brands">
+      <summary><h2>Brand images</h2> <span className="muted small">{brands.filter(b => b.image).length}/{brands.length} brands have an image</span></summary>
       <p className="muted small">Each brand shares one image (from <code>brand_images</code>) across its paddles. Paddles with their own image keep it unless you replace them.</p>
       <label className="dbg-paddle-replace"><input type="checkbox" checked={replaceCustom} disabled={locked} onChange={(e) => setReplaceCustom(e.target.checked)} /> Also replace paddles that have their own image</label>
       <div className="dbg-table-wrap">
@@ -65,6 +65,6 @@ export default function PaddleBrandImages({ paddles, disabled, onBusyChange, onS
           })}</tbody>
         </table>
       </div>
-    </section>
+    </details>
   )
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Court } from '../types/court.ts'
+import type { R2Snapshot } from './paddleSync.ts'
 import type { Paddle, PaddleImageCandidate, PaddleInput } from '../types/paddle.ts'
 import type { Misspelling } from '../types/misspell.ts'
 import type { Boundary } from './geo.ts'
@@ -19,7 +20,16 @@ export type CourtSummary = {
   hasHours: boolean
 }
 
-export type Job = { id: string; kind: 'scrape' | 'upload' | 'delete' | 'paddle-upload' | 'paddle-import' | 'misspell-upload'; status: string; lines: string[] }
+type PaddlePrice = { originalPrice: number; currency: string; exchangeRateToPhp: number; pricePhp: number; specs: string }
+export type PaddleCsvCandidate = { id: string; brand: string; model: string; score: number; pricePhp: number; originalPrice: number; currency: string }
+export type PaddleCsvReport = {
+  applied: boolean
+  changes: { line: number; kind: 'update' | 'add'; id: string; brand: string; model: string; csvModel: string; picked?: boolean; auto?: number; candidates?: PaddleCsvCandidate[]; before: PaddlePrice | null; after: PaddlePrice }[]
+  skipped: { line: number; brand: string; model: string; reason: string; candidates?: PaddleCsvCandidate[] }[]
+  rates: Record<string, number>
+  paddles?: Paddle[]
+}
+export type Job = { id: string; kind: 'scrape' | 'upload' | 'delete' | 'paddle-upload' | 'paddle-summary' | 'misspell-upload'; status: string; lines: string[] }
 
 export type Issue = { level: 'error' | 'warn' | 'info'; code: string; msg: string }
 // Mirrors scripts/lib/seo-audit.ts (that file imports node:fs, so it can't be imported here).
@@ -48,6 +58,8 @@ const imageHeaders = (file: Blob, extra: Record<string, string> = {}) => ({
 
 export const api = {
   paddles: () => call<Paddle[]>('/paddles'),
+  paddlesR2: () => call<R2Snapshot>('/paddles-r2'),
+  importPaddleCsv: (csv: string, options: { apply: boolean; exclude?: number[]; matches?: Record<string, string> }) => call<PaddleCsvReport>('/paddle-csv', json('POST', { csv, ...options })),
   createPaddle: (input: PaddleInput) => call<Paddle>('/paddles', json('POST', input)),
   updatePaddle: (id: string, input: PaddleInput) => call<Paddle>(`/paddles/${encodeURIComponent(id)}`, json('PUT', input)),
   deletePaddle: (id: string) => call<{ deleted: string }>(`/paddles/${encodeURIComponent(id)}`, json('DELETE', {})),

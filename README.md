@@ -130,7 +130,7 @@ bun run scrape:paddle-images --id <paddle-id> --save-first  # explicitly import 
 ```sh
 bun run r2:paddles --dry-run  # validate without changing R2
 bun run r2:paddles           # upload/verify images first, then paddle.json
-bun run paddles:import       # convert a raw catalog (brand_images + paddles) and import brand images
+bun run paddles:summary      # write public/paddle-summary.json ({ id, specs }) for the paddle-compare model
 bun run r2:misspell          # publish public/misspell.json ("Did you mean" on /courts)
 ```
 

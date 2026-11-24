@@ -68,7 +68,7 @@ export function readPaddles(path: string): Paddle[] {
   if (!existsSync(path)) return []
   try {
     const value: unknown = JSON.parse(readFileSync(path, 'utf8'))
-    if (isRawPaddleCatalog(value)) throw new Error('public/paddle.json is a raw catalog (brand_images + paddles). Run `bun run paddles:import` or click "Convert catalog" in /debug/paddle')
+    if (isRawPaddleCatalog(value)) throw new Error('public/paddle.json is a raw catalog (brand_images + paddles). Convert it to a Paddle[] array first')
     if (!Array.isArray(value)) throw new Error('Expected an array')
     const ids = new Set<string>()
     return value.map((entry: unknown) => {

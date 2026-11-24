@@ -2,7 +2,6 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, test } from 'vitest'
-import { convertRawPaddleCatalog } from '../scripts/lib/paddleCatalog.ts'
 import { addPaddle, applyBrandImage, editPaddle, readPaddles, setBrandImage, setPaddleImage, writePaddles } from '../scripts/lib/paddles.ts'
 import { paddleImageSrc } from '../src/data/paddles.ts'
 import { paddleBrandImageDir } from '../src/types/paddle.ts'
@@ -19,31 +18,26 @@ const raw = {
     { id: 3, brand: 'Solo', paddle_model: 'Solo X', original_price: 1, currency: 'PHP', exchange_rate_to_php: 1, price_php: 1, specs: '', product_image_reference: '', origin_source: '' },
   ],
 }
+const base = { originalPrice: 250, currency: 'USD', exchangeRateToPhp: 58, pricePhp: 14500, specs: '', productReference: '', sourceUrl: '' }
+const paddleFixture = [
+  { id: 'coral-pro-16mm', brand: 'Six Zero', model: 'Coral Pro 16mm', ...base, specs: 'Carbon' },
+  { id: 'coral-pro-16mm-2', brand: 'Six Zero', model: 'Coral Pro 16mm', ...base },
+  { id: 'solo-x', brand: 'Solo', model: 'Solo X', ...base, originalPrice: 1, currency: 'PHP', exchangeRateToPhp: 1, pricePhp: 1 },
+]
 const dirs: string[] = []
 const file = () => { const dir = mkdtempSync(join(tmpdir(), 'events-brand-')); dirs.push(dir); return join(dir, 'paddle.json') }
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }) })
 const image = (brand: string, file = 'aabbccddee.webp') => ({ file, src: `/paddles/${paddleBrandImageDir(brand)}/${file}`, sourceUrl: 'https://cdn.example.com/coral.png' })
 
-test('converts a raw catalog into paddles with unique slug IDs and brand image sources', () => {
-  const { paddles, brandImages } = convertRawPaddleCatalog(raw)
-  expect(paddles.map(p => p.id)).toEqual(['coral-pro-16mm', 'coral-pro-16mm-2', 'solo-x'])
-  expect(paddles[0]).toMatchObject({ brand: 'Six Zero', model: 'Coral Pro 16mm', originalPrice: 250, currency: 'USD', exchangeRateToPhp: 58, pricePhp: 14500, productReference: 'Catalog', sourceUrl: 'https://sixzeropickleball.com' })
-  expect(paddles[2].sourceUrl).toBe('')
-  expect(brandImages).toEqual([
-    { brand: 'Six Zero', featuredModel: 'Coral', imageUrl: 'https://cdn.example.com/coral.png', pageUrl: 'https://example.com/coral' },
-    { brand: 'Solo', featuredModel: 'X', imageUrl: null, pageUrl: 'https://solo.com' },
-  ])
-})
-
-test('readPaddles explains how to convert a raw catalog', () => {
+test('readPaddles rejects a raw catalog', () => {
   const path = file()
   writeFileSync(path, JSON.stringify(raw))
-  expect(() => readPaddles(path)).toThrow(/raw catalog.*paddles:import/)
+  expect(() => readPaddles(path)).toThrow(/raw catalog/)
 })
 
 test('brand image is shared by the brand, keeps own images unless replaced, and is removable', () => {
   const path = file()
-  writePaddles(path, convertRawPaddleCatalog(raw).paddles)
+  writePaddles(path, structuredClone(paddleFixture))
   setPaddleImage(path, 'coral-pro-16mm-2', { file: '1122334455.webp', src: '/paddles/coral-pro-16mm-2/1122334455.webp', sourceUrl: '' })
   let paddles = setBrandImage(path, 'six zero', image('Six Zero'))
   expect(paddles[0].image?.src).toBe('/paddles/brand-six-zero/aabbccddee.webp')
@@ -62,7 +56,7 @@ test('brand image is shared by the brand, keeps own images unless replaced, and 
 
 test('changing brand drops the old brand image so the catalog stays valid', () => {
   const path = file()
-  writePaddles(path, convertRawPaddleCatalog(raw).paddles)
+  writePaddles(path, structuredClone(paddleFixture))
   setBrandImage(path, 'Six Zero', image('Six Zero'))
   const [paddle] = readPaddles(path)
   const { id, image: _image, ...input } = paddle

@@ -37,6 +37,8 @@ import { isValidSlug } from './scripts/lib/slug.ts'
 import { toWebpUnder } from './scripts/lib/webp.ts'
 import { addPaddle, applyBrandImage, editPaddle, removePaddle, readPaddles, setBrandImage, setPaddleImage, PaddleError } from './scripts/lib/paddles.ts'
 import { downloadPaddleImage, importBrandImage, importPaddleImage } from './scripts/lib/paddleImages.ts'
+import { importPaddleCsv } from './scripts/lib/paddleCsv.ts'
+import { getObject, listKeys } from './scripts/lib/r2.ts'
 import { MisspellError, readMisspellings, removeMisspelling, saveMisspelling } from './scripts/lib/misspell.ts'
 import { defaultPaddleImageQuery, GoogleImageSearchError, searchGooglePaddleImages } from './scripts/lib/googlePaddleImages.ts'
 
@@ -218,7 +220,7 @@ function jobArgs(r: JobRequest): string[] {
       return [r.slug, '--yes', ...(r.localOnly ? ['--local-only'] : [])]
     }
     case 'paddle-upload':
-    case 'paddle-import':
+    case 'paddle-summary':
     case 'misspell-upload':
       return []
     default:
@@ -259,7 +261,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   if (denied) throw new HttpError(403, denied)
   // Jobs rewrite meta.json/index.json; an edit now would be overwritten when the job finishes.
   const busy = runningJob()
-  if (busy && ['courts', 'paddles', 'paddle-brands', 'misspell'].includes(parts[0]) && m !== 'GET') throw new HttpError(409, `wait for the ${busy.kind} job to finish`)
+  if (busy && ['courts', 'paddles', 'paddle-brands', 'paddle-csv', 'misspell'].includes(parts[0]) && m !== 'GET') throw new HttpError(409, `wait for the ${busy.kind} job to finish`)
 
   if (parts[0] === 'misspell') {
     if (parts.length === 1 && m === 'GET') return send(res, 200, readMisspellings(MISSPELL))
@@ -288,6 +290,24 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     }
   }
 
+  // What R2 currently serves, for the per-paddle sync status in /debug/paddle. Read-only.
+  if (parts[0] === 'paddles-r2' && parts.length === 1 && m === 'GET') {
+    try {
+      const [catalog, imageKeys] = await Promise.all([getObject('paddle.json'), listKeys('paddles/')])
+      const remote: unknown = catalog ? JSON.parse(catalog.toString('utf8')) : null
+      if (remote !== null && !Array.isArray(remote)) throw new Error('R2 paddle.json is not an array')
+      return send(res, 200, { remote, imageKeys, checkedAt: new Date().toISOString() })
+    } catch (error) { throw new HttpError(502, (error as Error).message) }
+  }
+  // CSV price/spec update: preview (apply=false) or write (apply=true).
+  if (parts[0] === 'paddle-csv' && parts.length === 1 && m === 'POST') {
+    const body = await readJson<{ csv?: unknown; apply?: unknown; exclude?: unknown; matches?: unknown }>(req)
+    if (typeof body.csv !== 'string' || !body.csv.trim()) throw new HttpError(400, 'csv is required')
+    if (body.exclude !== undefined && (!Array.isArray(body.exclude) || !body.exclude.every(Number.isInteger))) throw new HttpError(400, 'exclude must list line numbers')
+    if (body.matches !== undefined && (!body.matches || typeof body.matches !== 'object' || Array.isArray(body.matches) || !Object.entries(body.matches).every(([line, id]) => /^\d+$/.test(line) && typeof id === 'string'))) throw new HttpError(400, 'matches must map line numbers to paddle IDs')
+    if (body.apply === true && paddleImageOperations) throw new HttpError(409, 'Wait for the image import to finish')
+    return send(res, 200, await importPaddleCsv(PADDLES, body.csv, { apply: body.apply === true, exclude: body.exclude as number[] | undefined, matches: body.matches as Record<string, string> | undefined }))
+  }
   if (parts[0] === 'paddles') {
     const paddle = parts[1] ? readPaddles(PADDLES).find(p => p.id === parts[1]) : undefined
     if (parts.length > 1 && !paddle) throw new HttpError(404, 'Paddle not found')

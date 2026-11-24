@@ -21,7 +21,9 @@ it('searches a concise query and imports the selected full image with source met
   const onSaved = vi.fn()
   render(<PaddleImageEditor paddle={paddle} disabled={false} onSaved={onSaved} onClose={vi.fn()} />)
   expect(document.activeElement).toBe(screen.getByRole('heading', { name: /Images for Acme/ }))
-  expect((screen.getByLabelText('Image search query') as HTMLInputElement).value).toBe('Acme Control pickleball paddle')
+  const input = screen.getByLabelText('Image search query') as HTMLInputElement
+  expect(input.value).toBe('')
+  expect(input.placeholder).toBe(paddle.model)
   fireEvent.click(screen.getByRole('button', { name: 'Search Google Images' }))
   expect(await screen.findByAltText('Acme Control paddle')).toBeTruthy()
   expect(screen.getByRole('link', { name: 'Image source' }).getAttribute('href')).toBe(saved.image.pageUrl)
@@ -39,7 +41,7 @@ it('offers a local upload after a blocked Google search and sends raw image byte
   expect((await screen.findByRole('alert')).textContent).toContain('CAPTCHA')
   expect(screen.getByText(/Upload a local image or import a direct image URL/)).toBeTruthy()
   const google = screen.getByRole('link', { name: 'Open Google Images' })
-  expect(google.getAttribute('href')).toBe('https://www.google.com/search?udm=2&q=Acme%20Control%20pickleball%20paddle')
+  expect(google.getAttribute('href')).toBe(`https://www.google.com/search?udm=2&q=${encodeURIComponent(paddle.model)}`)
   expect(google.getAttribute('target')).toBe('_blank')
   blocked = false
   const file = new File(['image'], 'paddle.png', { type: 'image/png' })
@@ -71,7 +73,14 @@ it('locks image actions while the catalog is uploading', () => {
   expect((screen.getByRole('button', { name: 'Remove image' }) as HTMLButtonElement).disabled).toBe(true)
 })
 
-it('does not repeat a brand already present in the model query', () => {
+it('searches the paddle model when the query box is empty, or the typed query', async () => {
   render(<PaddleImageEditor paddle={{ ...paddle, model: 'Acme Control (Red / Blue)' }} disabled={false} onSaved={vi.fn()} onClose={vi.fn()} />)
-  expect((screen.getByLabelText('Image search query') as HTMLInputElement).value).toBe('Acme Control pickleball paddle')
+  const input = screen.getByLabelText('Image search query') as HTMLInputElement
+  expect(input.placeholder).toBe('Acme Control (Red / Blue)')
+  expect(screen.getByRole('link', { name: 'Open Google Images' }).getAttribute('href')).toContain(encodeURIComponent('Acme Control (Red / Blue)'))
+  fireEvent.click(screen.getByRole('button', { name: 'Search Google Images' }))
+  await waitFor(() => expect(fetch).toHaveBeenCalledWith('/__debug/paddles/one/images/search', expect.objectContaining({ body: JSON.stringify({ query: 'Acme Control (Red / Blue)' }) })))
+  fireEvent.change(input, { target: { value: 'acme red paddle' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Search Google Images' }))
+  await waitFor(() => expect(fetch).toHaveBeenLastCalledWith('/__debug/paddles/one/images/search', expect.objectContaining({ body: JSON.stringify({ query: 'acme red paddle' }) })))
 })

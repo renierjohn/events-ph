@@ -6,16 +6,11 @@ import { api } from './api.ts'
 type Nav = { position: number; total: number; onPrevious?: () => void; onNext?: () => void }
 type Props = { paddle: Paddle; disabled: boolean; onSaved: (paddle: Paddle) => void; onClose: () => void; onBusyChange?: (busy: boolean) => void; nav?: Nav }
 
-function defaultQuery(paddle: Paddle) {
-  const brand = paddle.brand.trim()
-  const model = paddle.model.split(/[(/,;|]/)[0].trim()
-  const product = model.toLowerCase().startsWith(brand.toLowerCase()) ? model : `${brand} ${model}`
-  return /pickleball paddle/i.test(product) ? product : `${product} pickleball paddle`
-}
-
 export default function PaddleImageEditor({ paddle, disabled, onSaved, onClose, onBusyChange, nav }: Props) {
   const heading = useRef<HTMLHeadingElement>(null)
-  const [query, setQuery] = useState(() => defaultQuery(paddle))
+  const [query, setQuery] = useState('')
+  // An empty box searches the paddle model, which is also the placeholder.
+  const searchQuery = query.trim() || paddle.model
   const [imageUrl, setImageUrl] = useState('')
   const [results, setResults] = useState<PaddleImageCandidate[] | null>(null)
   const [busy, setBusy] = useState(false)
@@ -74,9 +69,9 @@ export default function PaddleImageEditor({ paddle, disabled, onSaved, onClose, 
       </div></div> : <p className="muted">No image selected.</p>}
       {error && <div className="dbg-error" role="alert"><p>{error}</p><p>Upload a local image or import a direct image URL below if search is unavailable.</p></div>}
       <p role="status" aria-live="polite">{message}</p>
-      <form className="dbg-form" onSubmit={(e) => { e.preventDefault(); void perform('Searching Google Images…', async () => { setResults(null); const response = await api.searchPaddleImages(paddle.id, query.trim()); setResults(response.results); setMessage(`${response.results.length} image results. Choose an image to import.`) }) }}>
-        <label>Image search query<input required disabled={locked} value={query} onChange={(e) => setQuery(e.target.value)} /></label>
-        <div className="dbg-row"><button className="btn" disabled={locked}>Search Google Images</button><a href={`https://www.google.com/search?udm=2&q=${encodeURIComponent(query.trim())}`} target="_blank" rel="noopener noreferrer">Open Google Images</a></div>
+      <form className="dbg-form" onSubmit={(e) => { e.preventDefault(); void perform('Searching Google Images…', async () => { setResults(null); const response = await api.searchPaddleImages(paddle.id, searchQuery); setResults(response.results); setMessage(`${response.results.length} image results. Choose an image to import.`) }) }}>
+        <label>Image search query<input disabled={locked} value={query} placeholder={paddle.model} onChange={(e) => setQuery(e.target.value)} /></label>
+        <div className="dbg-row"><button className="btn" disabled={locked}>Search Google Images</button><a href={`https://www.google.com/search?udm=2&q=${encodeURIComponent(searchQuery)}`} target="_blank" rel="noopener noreferrer">Open Google Images</a></div>
       </form>
       {results !== null && <div className="dbg-paddle-image-results">{results.length === 0 ? <p>No images found. Try a shorter brand and model query, or upload a local image.</p> : results.map((candidate, index) => {
         const source = paddleSourceUrl(candidate.pageUrl || candidate.imageUrl)

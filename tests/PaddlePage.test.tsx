@@ -19,7 +19,7 @@ beforeEach(() => {
     if (method === 'POST') records.push({ ...data, id: 'two' })
     if (method === 'PUT') records[0] = { ...data, id: 'one' }
     if (method === 'DELETE') records = records.filter((item) => !url.endsWith(`/${item.id}`))
-    return { ok: true, json: async () => method === 'GET' ? records : method === 'DELETE' ? { deleted: 'one' } : records.at(-1) }
+    return { ok: true, json: async () => method === 'GET' ? [...records] : method === 'DELETE' ? { deleted: 'one' } : records.at(-1) }
   }))
   vi.stubGlobal('EventSource', class {
     onmessage = null
@@ -32,10 +32,15 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn()
 })
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+/** Brand groups start collapsed; open them all once the catalog has loaded. */
+async function renderPage() {
+  render(<PaddlePage />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Expand all' }))
+}
 
 describe('paddle editor', () => {
   it('opens focused image tools, locks catalog upload while importing, and updates the paddle preview', async () => {
-    render(<PaddlePage />)
+    await renderPage()
     await screen.findByText('Control')
     fireEvent.click(screen.getByRole('button', { name: 'Images for Acme Control' }))
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Images for Acme Control' }))
@@ -50,7 +55,7 @@ describe('paddle editor', () => {
   })
 
   it('focuses and reveals the editor when opened without stealing focus while typing', async () => {
-    render(<PaddlePage />)
+    await renderPage()
     await screen.findByText('Control')
     fireEvent.click(screen.getByRole('button', { name: 'Edit Acme Control' }))
     const heading = screen.getByRole('heading', { name: 'Edit paddle' })
@@ -67,7 +72,7 @@ describe('paddle editor', () => {
   })
 
   it('clears the uploading announcement when an upload job fails', async () => {
-    render(<PaddlePage />)
+    await renderPage()
     await screen.findByText('Control')
     fireEvent.click(screen.getByRole('button', { name: 'Upload to R2' }))
     await waitFor(() => expect(endUpload).toBeTypeOf('function'))
@@ -78,7 +83,7 @@ describe('paddle editor', () => {
   })
 
   it('filters paddles and preserves the supplied PHP price when editing other prices', async () => {
-    render(<PaddlePage />)
+    await renderPage()
     await screen.findByText('Control')
     fireEvent.change(screen.getByLabelText('Search paddles'), { target: { value: 'no match' } })
     expect(screen.queryByText('Control')).toBeNull()
@@ -92,7 +97,7 @@ describe('paddle editor', () => {
   })
 
   it('adds a paddle with an explicitly calculated PHP price', async () => {
-    render(<PaddlePage />)
+    await renderPage()
     await screen.findByText('Control')
     fireEvent.click(screen.getByRole('button', { name: 'Add paddle' }))
     fireEvent.change(screen.getByLabelText('Brand'), { target: { value: 'New' } })
@@ -107,7 +112,7 @@ describe('paddle editor', () => {
   })
 
   it('requires confirmation to delete a paddle', async () => {
-    render(<PaddlePage />)
+    await renderPage()
     await screen.findByText('Control')
     fireEvent.click(screen.getByRole('button', { name: 'Delete Acme Control' }))
     expect(writes).toEqual([])
@@ -120,7 +125,7 @@ describe('paddle editor', () => {
   })
 
   it('locks editing during upload and shows the final upload result', async () => {
-    render(<PaddlePage />)
+    await renderPage()
     await screen.findByText('Control')
     fireEvent.click(screen.getByRole('button', { name: 'Upload to R2' }))
     await waitFor(() => expect(endUpload).toBeTypeOf('function'))
@@ -141,10 +146,27 @@ describe('paddle editor', () => {
   })
 })
 
+describe('brand groups', () => {
+  it('start collapsed, open per brand, and open automatically while searching', async () => {
+    records = [{ ...paddle }, { ...paddle, id: 'three', brand: 'Zen', model: 'Spin' }]
+    render(<PaddlePage />)
+    const acme = await screen.findByRole('button', { name: /Acme/ })
+    expect(acme.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByText('Control')).toBeNull()
+    fireEvent.click(acme)
+    expect(screen.getByText('Control')).toBeTruthy()
+    expect(screen.queryByText('Spin')).toBeNull()
+    fireEvent.change(screen.getByLabelText('Search paddles'), { target: { value: 'spin' } })
+    expect(screen.getByText('Spin')).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('Search paddles'), { target: { value: '' } })
+    expect(screen.queryByText('Spin')).toBeNull()
+  })
+})
+
 describe('image editor navigation', () => {
   it('moves to the previous and next paddle in the filtered table order', async () => {
     records = [{ ...paddle }, { ...paddle, id: 'two', model: 'Power' }, { ...paddle, id: 'three', brand: 'Zen', model: 'Spin' }]
-    render(<PaddlePage />)
+    await renderPage()
     await screen.findByText('Power')
     fireEvent.click(screen.getByRole('button', { name: 'Images for Acme Control' }))
     expect(screen.getByRole('heading', { name: 'Images for Acme Control' })).toBeTruthy()
