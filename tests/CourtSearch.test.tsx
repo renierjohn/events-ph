@@ -63,14 +63,22 @@ describe('CourtSearch', () => {
     fireEvent.keyDown(box, { key: 'Enter' })
     expect(screen.getByTestId('where').textContent).toBe('/courts/bgc-hub')
   })
-  test('Enter with no highlight searches the list; Escape closes', () => {
+  test('Enter with no highlight opens the search results page; Escape closes', () => {
     renderSearch()
     const box = screen.getByRole('combobox')
     fireEvent.change(box, { target: { value: 'cebu' } })
     fireEvent.keyDown(box, { key: 'Escape' })
     expect(screen.queryAllByRole('option')).toHaveLength(0)
     fireEvent.keyDown(box, { key: 'Enter' })
-    expect(screen.getByTestId('where').textContent).toBe('/courts?q=cebu')
+    expect(screen.getByTestId('where').textContent).toBe('/search?q=cebu')
+  })
+  test('no matches offers a "Search for" row that opens the results page', () => {
+    renderSearch()
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'zzzz' } })
+    const option = screen.getByRole('option')
+    expect(option.textContent).toContain('Search for “zzzz”')
+    fireEvent.click(option)
+    expect(screen.getByTestId('where').textContent).toBe('/search?q=zzzz')
   })
   test('placeholder icon when a court has no photo', () => {
     renderSearch()
@@ -102,14 +110,14 @@ describe('CourtSearch with paddles', () => {
     fireEvent.click(opts[2])
     expect(screen.getByTestId('where').textContent).toBe('/paddles?q=OMNI%20Pickleball%20Paddle')
   })
-  test('Enter searches paddles when only paddles match, courts otherwise', () => {
+  test('Enter always opens the search results page; empty Enter browses courts', () => {
     renderWithPaddles()
     const box = screen.getByRole('combobox')
     fireEvent.change(box, { target: { value: 'selkirk' } })
     fireEvent.keyDown(box, { key: 'Enter' })
-    expect(screen.getByTestId('where').textContent).toBe('/paddles?q=selkirk')
-    fireEvent.change(box, { target: { value: 'cebu' } })
+    expect(screen.getByTestId('where').textContent).toBe('/search?q=selkirk')
+    fireEvent.change(box, { target: { value: '  ' } })
     fireEvent.keyDown(box, { key: 'Enter' })
-    expect(screen.getByTestId('where').textContent).toBe('/courts?q=cebu')
+    expect(screen.getByTestId('where').textContent).toBe('/courts')
   })
 })

@@ -3,8 +3,8 @@ import { join } from 'node:path'
 import type { Court, CourtIndexItem } from '../../src/types/court.ts'
 
 export function toIndexItem(c: Court): CourtIndexItem {
-  const { slug, name, rating, reviews, city, province, coordinates, thumbnail, address } = c
-  return { slug, name, rating, reviews, city, province, coordinates, thumbnail, address }
+  const { slug, name, rating, reviews, city, province, coordinates, thumbnail, address, hours } = c
+  return { slug, name, rating, reviews, city, province, coordinates, thumbnail, address, ...(hours ? { hours } : {}) }
 }
 
 export function mergeIndex(existing: CourtIndexItem[], added: CourtIndexItem[]): CourtIndexItem[] {

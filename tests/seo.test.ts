@@ -89,6 +89,7 @@ describe('share image tags', () => {
       'max-image-preview:large',
     ]) expect(html).toContain(tag)
     expect(html).toContain('"@type":"SearchAction"')
+    expect(html).toContain('"urlTemplate":"https://events-ph.com/search?q={search_term_string}"')
     expect(html).toContain('"width":1200,"height":630')
   })
 

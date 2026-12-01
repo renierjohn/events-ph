@@ -262,7 +262,7 @@ export function homePage(template: string, items: CourtIndexItem[], paddles: Pad
           description: HOME_DESCRIPTION,
           inLanguage: 'en-PH',
           image: imageObject(HOME_IMAGE, `Pickleball Courts in the Philippines | ${SITE_NAME}`),
-          potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/courts?q={search_term_string}` }, 'query-input': 'required name=search_term_string' },
+          potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/search?q={search_term_string}` }, 'query-input': 'required name=search_term_string' },
         },
         { '@context': 'https://schema.org', '@type': 'Organization', name: SITE_NAME, url: `${SITE_URL}/`, logo: `${SITE_URL}/icon-512.png` },
       ],

@@ -2,14 +2,21 @@ import { useId, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { suggestCourts, useCourts } from '../data/courts.ts'
 import { paddleImageSrc, suggestPaddles, usePaddles } from '../data/paddles.ts'
+import { suggestSubqueries } from '../data/courtQuery.ts'
+import { suggestPaddleSearches } from '../data/paddleQuery.ts'
+import { manilaClock } from '../data/hours.ts'
 
-type Option = { key: string; group: 'Courts' | 'Paddles'; name: string; detail: string; image: string | null; href: string }
+type Option = { key: string; group: 'Searches' | 'Courts' | 'Paddles'; name: string; detail: string; image: string | null; href: string }
 
-/** Header search for /courts and /paddles: court suggestions everywhere, paddle suggestions on the paddles page. */
+/**
+ * Global header search. Picking a suggestion opens that court (or paddle) directly; submitting the typed text
+ * opens /search with every matching court, paddle and guide. Paddle suggestions show on /paddles and /search.
+ */
 export function HeaderSearch() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const onPaddles = pathname.startsWith('/paddles')
+  const withPaddles = onPaddles || pathname.startsWith('/search')
   const { courts } = useCourts()
   const { paddles } = usePaddles()
   const id = useId()
@@ -21,20 +28,33 @@ export function HeaderSearch() {
     const courtOptions: Option[] = suggestCourts(courts ?? [], q, onPaddles ? 3 : 6).map(c => ({
       key: `court-${c.slug}`, group: 'Courts', name: c.name, detail: [c.city, c.province].filter(Boolean).join(', '), image: c.thumbnail, href: `/courts/${c.slug}`,
     }))
-    const paddleOptions: Option[] = (onPaddles ? suggestPaddles(paddles ?? [], q) : []).map(p => ({
+    const paddleOptions: Option[] = (withPaddles ? suggestPaddles(paddles ?? [], q, onPaddles ? 4 : 3) : []).map(p => ({
       key: `paddle-${p.id}`, group: 'Paddles', name: p.model, detail: p.brand, image: paddleImageSrc(p), href: `/paddles?q=${encodeURIComponent(p.model)}`,
     }))
-    return onPaddles ? [...paddleOptions, ...courtOptions] : courtOptions
-  }, [courts, paddles, q, onPaddles])
+    // Sub-query suggestions ("cebu open now · 12 courts") show people what the court search understands.
+    const searchOptions: Option[] = suggestSubqueries(courts ?? [], q, manilaClock()).map(s => ({
+      key: `search-${s.q}`, group: 'Searches', name: s.q, detail: `${s.label} · ${s.count} court${s.count === 1 ? '' : 's'}`, image: null, href: `/search?q=${encodeURIComponent(s.q)}`,
+    }))
+    // Spec searches ("soft paddles · 45 paddles") show that paddles can be searched by feel, material and size.
+    const specOptions: Option[] = suggestPaddleSearches(paddles ?? [], q).map(s => ({
+      key: `paddle-search-${s.q}`, group: 'Searches', name: s.q, detail: `${s.label} · ${s.count} paddle${s.count === 1 ? '' : 's'}`, image: null, href: `/search?q=${encodeURIComponent(s.q)}`,
+    }))
+    const found: Option[] = [...specOptions, ...(onPaddles ? [] : searchOptions), ...(onPaddles ? [...paddleOptions, ...courtOptions] : [...courtOptions, ...paddleOptions])]
+    const term = q.trim()
+    // Nothing matched as you type: still offer one row that opens the full results page for the typed text.
+    if (!found.length && term) found.push({ key: 'search-all', group: 'Searches', name: `Search for “${term}”`, detail: 'See all results', image: null, href: `/search?q=${encodeURIComponent(term)}` })
+    return found
+  }, [courts, paddles, q, onPaddles, withPaddles])
 
   const shown = open && options.length > 0
+  const grouped = withPaddles || options.some(o => o.group === 'Searches')
   const optId = (i: number) => `${id}-opt-${i}`
   const reset = () => { setQ(''); setOpen(false); setActive(-1) }
   const go = (option: Option) => { navigate(option.href); reset() }
   const searchAll = () => {
     const term = q.trim()
-    const base = onPaddles ? '/paddles' : '/courts'
-    navigate(term ? `${base}?q=${encodeURIComponent(term)}` : base)
+    if (!term) return
+    navigate(`/search?q=${encodeURIComponent(term)}`)
     reset()
   }
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -61,10 +81,10 @@ export function HeaderSearch() {
       {shown && <ul className="search-list header-search-list" role="listbox" id={`${id}-list`} aria-label="Search suggestions">
         {options.map((option, i) => <li key={option.key} id={optId(i)} role="option" aria-selected={i === active}
           className={`search-opt${i === active ? ' active' : ''}${i === 0 || options[i - 1].group !== option.group ? ' group-start' : ''}`}
-          data-group={onPaddles && (i === 0 || options[i - 1].group !== option.group) ? option.group : undefined}
+          data-group={grouped && (i === 0 || options[i - 1].group !== option.group) ? option.group : undefined}
           onMouseDown={e => e.preventDefault()} onClick={() => go(option)} onMouseEnter={() => setActive(i)}>
           <span className="search-text"><span className="search-name">{option.name}</span><span className="search-place">{option.detail}</span></span>
-          {option.image ? <img className={`search-img${option.group === 'Paddles' ? ' search-img-paddle' : ''}`} src={option.image} alt="" width={56} height={42} loading="lazy" /> : <span className="search-img search-img-empty" aria-hidden="true">🏓</span>}
+          {option.group === 'Searches' ? <span className="search-img search-img-empty search-img-query" aria-hidden="true">⌕</span> : option.image ? <img className={`search-img${option.group === 'Paddles' ? ' search-img-paddle' : ''}`} src={option.image} alt="" width={56} height={42} loading="lazy" /> : <span className="search-img search-img-empty" aria-hidden="true">🏓</span>}
         </li>)}
       </ul>}
     </form>

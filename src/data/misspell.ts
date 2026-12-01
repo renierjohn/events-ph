@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import type { CourtIndexItem } from '../types/court.ts'
 import type { Misspelling } from '../types/misspell.ts'
 
-export const fold = (s: string) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+import { fold } from './text.ts'
+
+export { fold }
 const words = (s: string) => fold(s).split(/[^a-z0-9]+/).filter(Boolean)
 
 /** Optimal string alignment distance (Levenshtein + adjacent transpositions), capped for speed. */

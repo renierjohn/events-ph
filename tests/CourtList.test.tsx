@@ -128,3 +128,23 @@ test('mobile filter toggle starts collapsed, expands, and counts active filters'
   fireEvent.change(screen.getByLabelText('City'), { target: { value: 'Taguig' } })
   expect(toggle.textContent).toContain('Filters (1)')
 })
+
+test('fan-out search shows detected intents, relaxes empty filters and offers location for "near me"', async () => {
+  renderList()
+  await screen.findByText('Showing 40 of 95 courts')
+  // Fixture courts have no hours, so "open now" would empty the list: it is dropped and reported.
+  fireEvent.change(screen.getByLabelText('Search courts'), { target: { value: 'best courts in taguig open now near me' } })
+  expect(screen.getByText(/Searching for: Highest rated · Near you/).textContent).toContain('No matches for open now')
+  expect(screen.getByText('Showing 40 of 50 courts')).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Use my location' })).toBeTruthy()
+})
+
+test('"Try" chips suggest sub-queries that work and apply them on click', async () => {
+  renderList()
+  await screen.findByText('Showing 40 of 95 courts')
+  fireEvent.change(screen.getByLabelText('Search courts'), { target: { value: 'taguig' } })
+  const chip = screen.getByRole('button', { name: /best courts in taguig/ })
+  expect(chip.textContent).toContain('50')
+  fireEvent.click(chip)
+  expect((screen.getByLabelText('Search courts') as HTMLInputElement).value).toBe('best courts in taguig')
+})

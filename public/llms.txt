@@ -12,6 +12,23 @@ Court data comes from Google Maps; confirm hours with the venue before visiting.
 - [Paddles](https://events-ph.com/paddles): compare paddles by brand, core thickness, shape, weight, feel, face, core, level and price; search with `?q=<text>`
 - [FireLab](https://events-ph.com/firelab): pickleball guides at `/firelab/<slug>`, including how to play, how to score, what shoes to wear, what a DUPR rating is, how to choose a paddle for your playing style, a glossary of pickleball terms like the Erne, ATP and dink, how to start pickleball with no sports background, and how to play safely and avoid injuries
 
+## Search
+
+One query searches courts, paddles and FireLab guides together. Plain-language phrases are split into parts and each part is applied as a filter (query fan-out):
+
+- Places and names: `cebu`, `dumaguete pickleball`, `makati`
+- Court hours and ranking: `open now`, `open tonight`, `open late`, `open 24 hours`, `best`, `most reviewed`, `near me`
+- Paddle specs: `soft`, `hard`, `foam`, `honeycomb`, `carbon`, `kevlar`, `fiberglass`, `16mm`, `14mm`, `elongated`, `widebody`, `lightweight`, `heavy`, `power`, `control`, `spin`, `beginner`
+- Paddle price: `cheap`, `premium`, `under 5k`, `below ₱10,000`
+
+Endpoints:
+
+- [Search results page](https://events-ph.com/search?q=cebu%20open%20now): `/search?q=<query>`
+- [Search API (JSON)](https://events-ph.com/api/search?q=soft%20paddles%20under%205k): `/api/search?q=<query>&limit=<1-50>` returns `understood` (the filters applied), `counts`, `courts` (name, url, city, address, rating, reviews, coordinates, openNow), `paddles` (name, brand, pricePhp, specs, image, url), `guides`, and `links` to the full lists
+- [OpenSearch description](https://events-ph.com/opensearch.xml)
+
+Example queries: `pickleball courts in cebu open now`, `best courts in makati`, `late night taguig`, `soft carbon paddles`, `cheap beginner paddle under 5k`, `how to score`.
+
 ## Data
 
 - [Court index (JSON)](https://events-ph.com/courts/index.json): slug, name, rating, reviews, city, province, coordinates, thumbnail and address for every court

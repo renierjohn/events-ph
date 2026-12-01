@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CourtCard } from '../components/CourtCard.tsx'
-import { filterCourts, haversine, useCourts } from '../data/courts.ts'
+import { haversine, useCourts } from '../data/courts.ts'
+import { searchCourts, suggestSubqueries, withCorrectedText, type CourtSort } from '../data/courtQuery.ts'
+import { manilaClock } from '../data/hours.ts'
 import { Icon } from '../components/Icon.tsx'
 import type { Coordinates } from '../types/court.ts'
 import { LIST_TITLE } from '../data/seo.ts'
@@ -35,29 +37,31 @@ export default function CourtList() {
   const limit = pagination.key === listKey ? pagination.limit : PAGE_SIZE
   useEffect(() => { document.title = LIST_TITLE }, [])
   const cities = useMemo(() => [...new Set((courts ?? []).map(c => c.city).filter(Boolean))].sort(), [courts])
+  // Fan-out search: the query's intents (open now, best, near me…) run as separate passes over the index.
+  const search = useMemo(() => searchCourts(courts ?? [], { q, city, now: manilaClock(), sort: params.has('sort') ? (sort as CourtSort) : null }), [courts, q, city, sort, params])
   const shown = useMemo(() => {
-    const results = filterCourts(courts ?? [], q, city)
+    const { results } = search
     if (origin) {
       return results
         .map(court => ({ court, km: haversine(origin, court.coordinates) }))
         .filter(x => x.km <= NEARBY_KM)
         .sort((a, b) => a.km - b.km)
     }
-    return [...results].sort((a, b) => sort === 'popular'
-      ? (b.reviews ?? 0) - (a.reviews ?? 0) || (b.rating ?? -1) - (a.rating ?? -1) || a.name.localeCompare(b.name)
-      : sort === 'rating'
-      ? (b.rating ?? -1) - (a.rating ?? -1) || (b.reviews ?? 0) - (a.reviews ?? 0)
-      : sort === 'name-desc' ? b.name.localeCompare(a.name) : a.name.localeCompare(b.name))
-      .map(court => ({ court, km: undefined as number | undefined }))
-  }, [courts, q, city, sort, origin])
+    return results.map(court => ({ court, km: undefined as number | undefined }))
+  }, [search, origin])
+  const { query, relaxed } = search
   // "Did you mean": only offered when the corrected search finds more courts than what was typed.
   const correction = useMemo(() => {
     if (!courts || !q.trim() || origin) return null
-    const suggestion = suggestCorrection(q, courts, misspellings)
-    if (!suggestion) return null
-    const count = filterCourts(courts, suggestion, city).length
+    // Correct only the place/name words; intent phrases ("open now") are not misspellings.
+    const fixed = query.text && suggestCorrection(query.text, courts, misspellings)
+    if (!fixed) return null
+    const suggestion = withCorrectedText(q, query, fixed)
+    const count = searchCourts(courts, { q: suggestion, city, now: manilaClock() }).results.length
     return count > shown.length ? { text: suggestion, count } : null
-  }, [courts, q, city, misspellings, shown.length, origin])
+  }, [courts, q, city, misspellings, shown.length, origin, query])
+  // Sub-query ideas for the typed search ("cebu open now · 12"), so people find out what the search understands.
+  const tryQueries = useMemo(() => (courts && q.trim() && !origin ? suggestSubqueries(courts, q, manilaClock()) : []), [courts, q, origin])
   const activeFilters = [q, city, sort !== DEFAULT_SORT, origin].filter(Boolean).length
   const update = (key: string, value: string) => {
     const next = new URLSearchParams(params)
@@ -106,6 +110,12 @@ export default function CourtList() {
       {error && <div className="empty-state" role="alert"><h2>We couldn’t load the courts</h2><p>Please check your connection and try again.</p><button className="btn" onClick={() => window.location.reload()}>Try again</button></div>}
       {!courts && !error && <p className="loading-state" role="status">Finding your next court…</p>}
       {courts && <div className="results-bar"><p className="muted small" role="status" aria-live="polite" aria-atomic="true">{shown.length > limit ? `Showing ${limit} of ${shown.length} courts` : `${shown.length} court${shown.length === 1 ? '' : 's'}`}</p><span className="small muted">{origin ? `Within ${NEARBY_KM} km · nearest first` : 'Discover. Plan. Play.'}</span></div>}
+      {courts && q && query.labels.length > 0 && <p className="muted small search-intents" role="status">Searching for: {query.labels.filter(l => !relaxed.includes(l)).join(' · ')}{relaxed.length > 0 && <> · <span>No matches for {relaxed.join(', ').toLowerCase()}, so showing all matching courts</span></>}</p>}
+
+      {tryQueries.length > 0 && <div className="search-try" role="group" aria-label="Refine your search"><span className="muted small">Try:</span>{tryQueries.map(t => <button key={t.q} type="button" className="chip search-try-btn" title={t.label} onClick={() => update('q', t.q)}>{t.q} <span aria-hidden="true">·</span> {t.count}</button>)}</div>}
+
+      {courts && query.near && !nearby && <p className="did-you-mean" role="status">Looking for courts near you? <button type="button" onClick={toggleNearby}>Use my location</button></p>}
+
       {correction && <p className="did-you-mean" role="status">Did you mean <button type="button" onClick={() => update('q', correction.text)}>{correction.text}</button>? <span className="muted">{correction.count} court{correction.count === 1 ? '' : 's'}</span></p>}
       {courts && !shown.length && <div className="empty-state"><span className="empty-symbol" aria-hidden="true">⌕</span><h2>No courts found</h2><p>{origin ? `No courts within ${NEARBY_KM} km match. Clear your filters to explore all courts.` : 'Try another name or city, or clear your filters to explore all courts.'}</p><button type="button" className="btn btn-primary" onClick={clear}>Clear filters</button></div>}
       <div className="grid" aria-label="Court results">{shown.slice(0, limit).map(({ court, km }) => <CourtCard key={court.slug} court={court} km={km} />)}</div>

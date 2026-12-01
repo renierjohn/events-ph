@@ -10,6 +10,7 @@ const FireLabDetail = lazy(() => import('./pages/FireLabDetail.tsx'))
 const FireLabList = lazy(() => import('./pages/FireLabList.tsx'))
 const LegalPage = lazy(() => import('./pages/LegalPage.tsx'))
 const PaddleList = lazy(() => import('./pages/PaddleList.tsx'))
+const SearchResults = lazy(() => import('./pages/SearchResults.tsx'))
 import { HeaderSearch } from './components/HeaderSearch.tsx'
 
 // Dev-only debug pages: `import.meta.env.DEV` is false in production builds, so this import is dropped.
@@ -29,7 +30,7 @@ export default function App() {
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
-  const headerSearch = /^\/(courts|paddles)(\/|$)/.test(pathname)
+  const headerSearch = /^\/(courts|paddles|search)(\/|$)/.test(pathname)
   useEffect(() => {
     if (previousPath.current === pathname) return
     previousPath.current = pathname
@@ -46,7 +47,7 @@ export default function App() {
             <img src="/logo.png" alt="" width={32} height={32} className="brand-logo" />
             <span>Events PH<span className="brand-caption">FIND YOUR NEXT GAME</span></span>
           </Link>
-          {headerSearch && <HeaderSearch key={pathname.startsWith('/paddles') ? 'paddles' : 'courts'} />}
+          {headerSearch && <HeaderSearch key={pathname.startsWith('/paddles') ? 'paddles' : pathname.startsWith('/search') ? 'search' : 'courts'} />}
           <nav className="nav" aria-label="Main navigation">
             <NavLink to="/" end className={({ isActive }) => `nav-home${isActive ? ' active' : ''}`}>
               Home
@@ -66,6 +67,7 @@ export default function App() {
         <Route path="/courts" element={<CourtList />} />
         <Route path="/courts/:slug" element={<CourtDetail />} />
         <Route path="/paddles" element={<PaddleList />} />
+        <Route path="/search" element={<SearchResults />} />
         <Route path="/privacy" element={<LegalPage page="privacy" />} />
         <Route path="/terms" element={<LegalPage page="terms" />} />
         {DebugApp && (

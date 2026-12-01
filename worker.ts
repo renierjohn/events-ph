@@ -3,6 +3,9 @@ import { paddleShareMetaFor, paddleShareQuery, PADDLE_SITE_NAME } from './src/da
 import { comparePaddles, compareShareMeta, parseCompare } from './src/data/paddleCompare.ts'
 import { compareChartPng, IMAGE_H, IMAGE_W } from './src/data/paddleCompareImage.ts'
 import type { Paddle } from './src/types/paddle.ts'
+import type { CourtIndexItem } from './src/types/court.ts'
+import { manilaClock } from './src/data/hours.ts'
+import { guideSummaries, siteSearch, type GuideSummary } from './src/data/siteSearch.ts'
 
 interface Env {
   STATIC: Fetcher
@@ -26,11 +29,11 @@ async function staticFile(env: Env, origin: string, path: string): Promise<Respo
 }
 
 /** SPA shell with an explicit status (404 pages must not be indexed). */
-async function shell(env: Env, origin: string, status: number): Promise<Response> {
+async function shell(env: Env, origin: string, status: number, noindex = false): Promise<Response> {
   const res = await staticFile(env, origin, '/index.html')
   const headers = new Headers(res.headers)
   headers.set('cache-control', 'no-cache')
-  if (status === 404) headers.set('x-robots-tag', 'noindex')
+  if (status === 404 || noindex) headers.set('x-robots-tag', 'noindex')
   return new Response(res.body, { status, headers })
 }
 
@@ -63,6 +66,52 @@ async function loadPaddles(env: Env, origin: string): Promise<Paddle[] | null> {
   } catch {
     return null
   }
+}
+
+const SEARCH_TTL_MS = 5 * 60_000
+let courtCache: { at: number; courts: CourtIndexItem[] } | null = null
+let guideCache: { at: number; guides: GuideSummary[] } | null = null
+
+async function loadCourts(env: Env, origin: string): Promise<CourtIndexItem[]> {
+  if (courtCache && Date.now() - courtCache.at < SEARCH_TTL_MS) return courtCache.courts
+  try {
+    const obj = await env.ASSETS.get('courts/index.json')
+    // Preview builds ship the index in dist/ instead of R2.
+    const data: unknown = obj ? await obj.json() : await (await staticFile(env, origin, '/courts/index.json')).json()
+    courtCache = { at: Date.now(), courts: Array.isArray(data) ? (data as CourtIndexItem[]) : [] }
+  } catch {
+    courtCache = { at: Date.now(), courts: [] }
+  }
+  return courtCache.courts
+}
+
+async function loadGuides(env: Env, origin: string): Promise<GuideSummary[]> {
+  if (guideCache && Date.now() - guideCache.at < SEARCH_TTL_MS) return guideCache.guides
+  try {
+    guideCache = { at: Date.now(), guides: guideSummaries(await (await staticFile(env, origin, '/firelab.json')).json()) }
+  } catch {
+    guideCache = { at: Date.now(), guides: [] }
+  }
+  return guideCache.guides
+}
+
+/**
+ * GET /api/search?q=<anything>&limit=<1-50>: courts, paddles and FireLab guides for one query, as JSON.
+ * The machine-readable twin of /search, advertised in OpenSearch, llms.txt and the agent skill.
+ */
+async function serveSearchApi(env: Env, origin: string, req: Request, url: URL): Promise<Response> {
+  const q = url.searchParams.get('q') ?? ''
+  const limit = Math.min(50, Math.max(1, Number(url.searchParams.get('limit')) || 20))
+  const [courts, paddles, guides] = await Promise.all([loadCourts(env, origin), loadPaddles(env, origin), loadGuides(env, origin)])
+  const body = JSON.stringify(siteSearch({ q, courts, paddles: paddles ?? [], guides, now: manilaClock(), limit, origin: SITE_URL }))
+  const headers = {
+    'content-type': 'application/json; charset=utf-8',
+    // "Open now" depends on the time, so keep caches short.
+    'cache-control': 'public, max-age=60',
+    'access-control-allow-origin': '*',
+    'x-robots-tag': 'noindex',
+  }
+  return new Response(req.method === 'HEAD' ? null : body, { headers })
 }
 
 type ShareTags = { title: string; description: string; url: string; image: string; imageAlt: string; png?: boolean }
@@ -172,6 +221,11 @@ export default {
     }
     if (route.kind === 'court') return serveCourt(env, origin, route.slug)
     if (route.kind === 'compare-image') return serveCompareImage(env, origin, req, url, ctx)
+    if (route.kind === 'search-api') return serveSearchApi(env, origin, req, url)
+    if (route.kind === 'search') {
+      if (pathname.endsWith('/')) return Response.redirect(`${origin}/search${url.search}`, 301)
+      return shell(env, origin, 200, true)
+    }
 
     if (pathname === '/courts/') return Response.redirect(`${origin}/courts`, 301)
     if (pathname === '/paddles/') return Response.redirect(`${origin}/paddles${url.search}`, 301)

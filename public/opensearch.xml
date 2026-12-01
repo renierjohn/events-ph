@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
+  <ShortName>Events PH</ShortName>
+  <Description>Search pickleball courts, paddles and guides in the Philippines. Understands phrases like "cebu open now", "best courts in makati", "soft paddles under 5k".</Description>
+  <Tags>pickleball courts paddles philippines</Tags>
+  <InputEncoding>UTF-8</InputEncoding>
+  <Language>en-PH</Language>
+  <Image height="64" width="64" type="image/png">https://events-ph.com/favicon.png</Image>
+  <Url type="text/html" method="get" template="https://events-ph.com/search?q={searchTerms}" />
+  <Url type="application/json" method="get" template="https://events-ph.com/api/search?q={searchTerms}" />
+  <Url type="application/opensearchdescription+xml" rel="self" template="https://events-ph.com/opensearch.xml" />
+</OpenSearchDescription>

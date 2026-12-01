@@ -34,4 +34,7 @@ export type Court = {
 export type CourtIndexItem = Pick<
   Court,
   'slug' | 'name' | 'rating' | 'reviews' | 'city' | 'province' | 'coordinates' | 'thumbnail' | 'address'
->
+> & {
+  /** Opening hours for "open now" / "open late" search. Optional: indexes published before it was added lack it. */
+  hours?: Court['hours']
+}
