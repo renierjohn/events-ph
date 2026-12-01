@@ -8,6 +8,8 @@ export const PADDLE_SITE_NAME = 'Events PH'
 export const PADDLES_DEFAULT_IMAGE = '/images/paddles-banner.png'
 export const SORTS = { relevance: 'Brand: A–Z', 'price-asc': 'Price: low to high', 'price-desc': 'Price: high to low', name: 'Model: A–Z' } as const
 export type Sort = keyof typeof SORTS
+/** Sort used when the URL has none; kept out of share links. */
+export const DEFAULT_SORT: Sort = 'price-desc'
 
 const BY: Record<Sort, (a: IndexedPaddle, b: IndexedPaddle) => number> = {
   relevance: (a, b) => a.paddle.brand.localeCompare(b.paddle.brand),
@@ -18,7 +20,7 @@ const BY: Record<Sort, (a: IndexedPaddle, b: IndexedPaddle) => number> = {
 
 export const parseSort = (params: URLSearchParams): Sort => {
   const s = params.get('sort') ?? ''
-  return s in SORTS ? (s as Sort) : 'relevance'
+  return s in SORTS ? (s as Sort) : DEFAULT_SORT
 }
 export const parseSelection = (params: URLSearchParams): FacetSelection =>
   Object.fromEntries(FACETS.map(({ key }) => [key, params.getAll(key)])) as FacetSelection
@@ -34,7 +36,7 @@ export function paddleShareQuery(params: URLSearchParams): string {
   if (q) out.set('q', q)
   for (const { key } of FACETS) for (const v of params.getAll(key)) if (v) out.append(key, v)
   const sort = parseSort(params)
-  if (sort !== 'relevance') out.set('sort', sort)
+  if (sort !== DEFAULT_SORT) out.set('sort', sort)
   return out.toString()
 }
 

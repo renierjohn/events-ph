@@ -13,6 +13,8 @@
  *   POST   /__debug/jobs/:id/stop
  *   GET    /__debug/seo                            audit of dist/
  *   GET    /__debug/boundary?q=place               OSM boundary polygon (Nominatim)
+ *   GET    /__debug/paddle-candidates              new paddles found on brand stores (R2, written by the cron)
+ *   POST   /__debug/paddle-candidates/:action      { url } add | reject | restore
  */
 import { existsSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -39,6 +41,7 @@ import { addPaddle, applyBrandImage, editPaddle, removePaddle, readPaddles, setB
 import { downloadPaddleImage, importBrandImage, importPaddleImage } from './scripts/lib/paddleImages.ts'
 import { importPaddleCsv } from './scripts/lib/paddleCsv.ts'
 import { getObject, listKeys } from './scripts/lib/r2.ts'
+import { listCandidates, reviewCandidate, type ReviewAction } from './scripts/lib/paddleCandidates.ts'
 import { MisspellError, readMisspellings, removeMisspelling, saveMisspelling } from './scripts/lib/misspell.ts'
 import { defaultPaddleImageQuery, GoogleImageSearchError, searchGooglePaddleImages } from './scripts/lib/googlePaddleImages.ts'
 
@@ -298,6 +301,16 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       if (remote !== null && !Array.isArray(remote)) throw new Error('R2 paddle.json is not an array')
       return send(res, 200, { remote, imageKeys, checkedAt: new Date().toISOString() })
     } catch (error) { throw new HttpError(502, (error as Error).message) }
+  }
+  // Store-discovery candidates (R2 paddle-refresh/candidates.json): list, then add / reject / restore one.
+  if (parts[0] === 'paddle-candidates' && parts.length === 1 && m === 'GET') return send(res, 200, await listCandidates())
+  if (parts[0] === 'paddle-candidates' && parts.length === 2 && m === 'POST' && ['add', 'reject', 'restore'].includes(parts[1])) {
+    const body = await readJson<{ url?: unknown }>(req)
+    if (typeof body.url !== 'string' || !body.url) throw new HttpError(400, 'url is required')
+    if (parts[1] === 'add' && (runningJob() || paddleImageOperations)) throw new HttpError(409, 'Wait for the active job to finish')
+    paddleImageOperations++
+    try { return send(res, 200, await reviewCandidate(PADDLES, body.url, parts[1] as ReviewAction)) }
+    finally { paddleImageOperations-- }
   }
   // CSV price/spec update: preview (apply=false) or write (apply=true).
   if (parts[0] === 'paddle-csv' && parts.length === 1 && m === 'POST') {

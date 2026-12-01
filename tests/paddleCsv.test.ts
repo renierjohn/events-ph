@@ -168,3 +168,15 @@ Luzz,Luzz Mystery,59,,,,,
   expect(saved.find(p => p.id === 'apollon')).toMatchObject({ currency: 'PHP', pricePhp: 3763.79 })
 })
 
+
+test('updates moving the PHP price by less than ₱100 are skipped and not written', async () => {
+  const path = file()
+  // cannon: 1 → 100 (+99, skipped); coral: 1 → 101 (+100, updated)
+  const small = `${H}\nLuzz,Luzz Cannon Paddle,PHP 100,1,new specs,,,\nSix Zero,Coral Pro 16mm,PHP 101,1,,,,\n`
+  const report = await importPaddleCsv(path, small, { apply: true }, rates)
+  expect(report.changes.map(c => c.id)).toEqual(['coral'])
+  expect(report.skipped).toEqual([expect.objectContaining({ line: 2, reason: 'price change under ₱100 (+99 PHP)' })])
+  const saved = readPaddles(path)
+  expect(saved.find(p => p.id === 'cannon')).toMatchObject({ pricePhp: 1, specs: 'old' })
+  expect(saved.find(p => p.id === 'coral')).toMatchObject({ pricePhp: 101 })
+})

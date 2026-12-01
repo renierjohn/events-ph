@@ -1,5 +1,8 @@
 import type { Paddle } from '../../src/types/paddle.ts'
 import { PaddleError, readPaddles, validatePaddleInput, writePaddles } from './paddles.ts'
+import { autoMatch, matchPaddle, modelKey, similarPaddles, words, type PaddleMatchCandidate } from '../../src/data/paddleMatch.ts'
+
+export { AUTO_MATCH_SCORE, matchPaddle, similarPaddles } from '../../src/data/paddleMatch.ts'
 
 /** Free, keyless exchange rates (base PHP): https://www.exchangerate-api.com/docs/free */
 export const RATES_URL = 'https://open.er-api.com/v6/latest/PHP'
@@ -7,7 +10,7 @@ export const RATES_URL = 'https://open.er-api.com/v6/latest/PHP'
 export type CsvPaddleRow = { line: number; brand: string; model: string; currency: string; originalPrice: number; specs: string; sourceUrl: string }
 export type CsvPrice = { originalPrice: number; currency: string; exchangeRateToPhp: number; pricePhp: number; specs: string }
 /** A similar existing paddle offered for a row that would otherwise be added as new (or is ambiguous). */
-export type CsvCandidate = { id: string; brand: string; model: string; score: number; pricePhp: number; originalPrice: number; currency: string }
+export type CsvCandidate = PaddleMatchCandidate
 /** update: matched an existing paddle (picked: chosen by hand from candidates). add: no paddle matched, so the row becomes a new paddle. */
 export type CsvChange = { line: number; kind: 'update' | 'add'; id: string; brand: string; model: string; csvModel: string; picked?: boolean; auto?: number; candidates?: CsvCandidate[]; before: CsvPrice | null; after: CsvPrice }
 /** matches: CSV line → existing paddle id chosen from candidates, or '' to force a new paddle (undo an auto match). */
@@ -115,60 +118,6 @@ export function parsePaddleCsv(text: string): { rows: CsvPaddleRow[]; invalid: {
   return { rows, invalid }
 }
 
-// "vot" is Vietnamese for racket ("Vợt" after accents are stripped).
-const FILLER = new Set(['pickleball', 'paddle', 'paddles', 'racket', 'vot', 'with', 'the'])
-const words = (value: string) => value.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
-const modelKey = (value: string) => words(value).split(' ').filter(w => w && !FILLER.has(w)).join(' ')
-const containsWords = (outer: string, inner: string) => !!inner && ` ${outer} `.includes(` ${inner} `)
-
-/** Brand matches exactly or as whole words ("SLK by Selkirk" → Selkirk). Model matches exactly after
- *  normalizing case/punctuation/filler words, else by whole-word containment when exactly one paddle fits. */
-export function matchPaddle(paddles: Paddle[], brand: string, model: string): { paddle?: Paddle; brand?: string; reason?: 'brand not found' | 'model not found' | 'several paddles match' } {
-  const b = words(brand)
-  const sameBrand = paddles.filter(p => { const pb = words(p.brand); return pb === b || containsWords(b, pb) || containsWords(pb, b) })
-  if (!sameBrand.length) return { reason: 'brand not found' }
-  const known = sameBrand.find(p => words(p.brand) === b)?.brand ?? sameBrand[0].brand
-  const key = modelKey(model)
-  const exact = sameBrand.filter(p => modelKey(p.model) === key)
-  if (exact.length === 1) return { paddle: exact[0], brand: known }
-  if (exact.length > 1) return { brand: known, reason: 'several paddles match' }
-  const loose = sameBrand.filter(p => { const pk = modelKey(p.model); return containsWords(pk, key) || containsWords(key, pk) })
-  if (loose.length === 1) return { paddle: loose[0], brand: known }
-  return { brand: known, reason: loose.length ? 'several paddles match' : 'model not found' }
-}
-
-const baseName = (model: string) => model.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').trim() || model
-const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const weak = (token: string) => /^\d+(mm|oz|g)?$/.test(token)
-
-/** Existing paddles whose model shares words with the CSV model. Each distinctive CSV word becomes a whole-word
- *  regex tested against existing models (same brand first, every brand if the brand is unknown). Sizes and
- *  bare numbers count half and cannot match on their own. Best 3, strongest first. */
-export function similarPaddles(paddles: Paddle[], brand: string, model: string, limit = 3): CsvCandidate[] {
-  const b = words(brand)
-  const brandWords = new Set(b.split(' '))
-  const sameBrand = paddles.filter(p => { const pb = words(p.brand); return pb === b || containsWords(b, pb) || containsWords(pb, b) })
-  for (const p of sameBrand) for (const w of words(p.brand).split(' ')) brandWords.add(w)
-  // Bracketed variant lists ("(Bạc Sparkline / Hồng Risepink)") differ by language and store, so compare the name before them.
-  const tokens = [...new Set(modelKey(baseName(model)).split(' ').filter(t => t && !brandWords.has(t)))]
-  if (!tokens.some(t => !weak(t))) return []
-  const tests = tokens.map(t => ({ weight: weak(t) ? 0.5 : 1, strong: !weak(t), re: new RegExp(`(^| )${escapeRegex(t)}( |$)`) }))
-  const total = tests.reduce((sum, t) => sum + t.weight, 0)
-  return (sameBrand.length ? sameBrand : paddles).flatMap(p => {
-    const key = modelKey(baseName(p.model))
-    const hits = tests.filter(t => t.re.test(key))
-    if (!hits.some(t => t.strong)) return []
-    const own = key.split(' ').filter(w => w && !brandWords.has(w)).length || 1
-    const score = Math.round((hits.reduce((sum, t) => sum + t.weight, 0) / Math.max(total, own)) * 100) / 100
-    return score >= 0.25 ? [{ id: p.id, brand: p.brand, model: p.model, score, pricePhp: p.pricePhp, originalPrice: p.originalPrice, currency: p.currency }] : []
-  }).sort((x, y) => y.score - x.score).slice(0, limit)
-}
-
-/** A similar paddle scoring above this is matched automatically when it is the single best candidate. */
-export const AUTO_MATCH_SCORE = 0.8
-const autoMatch = (candidates: CsvCandidate[]) =>
-  candidates[0] && candidates[0].score > AUTO_MATCH_SCORE && !(candidates[1] && candidates[1].score === candidates[0].score) ? candidates[0] : undefined
-
 const slug = (value: string) => words(value).replace(/ +/g, '-').slice(0, 190).replace(/-+$/, '') || 'paddle'
 const httpUrl = (value: string) => !value ? '' : /^https?:\/\//i.test(value) ? value : `https://${value}`
 
@@ -194,10 +143,13 @@ async function loadPhpRates(): Promise<Record<string, number>> {
 }
 
 const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100
+/** Updates whose PHP price moves by less than this are skipped (not written). */
+export const MIN_PRICE_CHANGE_PHP = 100
 
 /** Match CSV rows to paddles: matched rows update price (converted to PHP) and specs; unmatched rows become new
  *  paddles and list similar existing paddles to pick from (options.matches). Ambiguous rows are skipped with
- *  candidates. Writes only when apply is true; lines in exclude are left out. */
+ *  candidates. Updates moving the PHP price by less than MIN_PRICE_CHANGE_PHP are skipped. Writes only when
+ *  apply is true; lines in exclude are left out. */
 export async function importPaddleCsv(path: string, csv: string, options: CsvImportOptions, getRates: RateFetcher = fetchPhpRates): Promise<CsvReport> {
   const { rows, invalid } = parsePaddleCsv(csv)
   const paddles = readPaddles(path)
@@ -243,6 +195,11 @@ export async function importPaddleCsv(path: string, csv: string, options: CsvImp
       let next
       try { next = validatePaddleInput({ ...current, ...price, specs: row.specs || current.specs }) }
       catch (error) { throw new PaddleError(400, `Line ${row.line}: ${(error as Error).message}`) }
+      const diff = round2(next.pricePhp - current.pricePhp)
+      if (Math.abs(diff) < MIN_PRICE_CHANGE_PHP) {
+        skipped.push({ line: row.line, brand: row.brand, model: row.model, reason: `price change under ₱${MIN_PRICE_CHANGE_PHP} (${diff >= 0 ? '+' : ''}${diff} PHP)` })
+        continue
+      }
       changes.push({ line: row.line, kind: 'update', id, brand: paddle.brand, model: paddle.model, csvModel: row.model, ...(picked ? { picked } : {}), ...(auto ? { auto } : {}), before: pick(current), after: pick(next) })
       if (included) Object.assign(paddle, next, { id, ...(image ? { image } : {}) })
     } else {

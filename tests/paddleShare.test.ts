@@ -15,7 +15,8 @@ test('no filters → no dynamic meta', () => {
 })
 
 test('share query keeps only result-changing params', () => {
-  expect(paddleShareQuery(new URLSearchParams('q=+carbon+&brand=Selkirk&utm_source=fb&sort=relevance'))).toBe('q=carbon&brand=Selkirk')
+  expect(paddleShareQuery(new URLSearchParams('q=+carbon+&brand=Selkirk&utm_source=fb&sort=price-desc'))).toBe('q=carbon&brand=Selkirk')
+  expect(paddleShareQuery(new URLSearchParams('sort=relevance'))).toBe('sort=relevance')
 })
 
 test('filtered meta uses the first result image and describes the filters', () => {

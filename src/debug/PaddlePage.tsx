@@ -5,6 +5,7 @@ import { JobLog } from './JobLog.tsx'
 import PaddleImageEditor from './PaddleImageEditor.tsx'
 import PaddleBrandImages from './PaddleBrandImages.tsx'
 import PaddleCsvImport from './PaddleCsvImport.tsx'
+import PaddleDiscovery from './PaddleDiscovery.tsx'
 import { compareWithR2, type R2Snapshot, type SyncState } from './paddleSync.ts'
 import { paddleBrandImageDir } from '../types/paddle.ts'
 
@@ -184,6 +185,7 @@ export default function PaddlePage() {
       <div className="filters"><label>Search paddles<input type="search" value={query} onChange={(e) => setQuery(e.target.value)} /></label></div>
       <JobLog lines={lines} status={status} />
       <PaddleCsvImport locked={locked} onBusy={setBusy} onApplied={(next) => { setPaddles(next); setForm(null); setEditing(null); setImageEditing(null); setMessage('') }} />
+      <PaddleDiscovery locked={locked} onBusy={setBusy} onAdded={(next, text) => { setPaddles(next); setError(null); setMessage(text) }} />
       {form && (
         <form className="dbg-panel dbg-form" onSubmit={(e) => { e.preventDefault(); void save() }}>
           <h2 ref={editorHeading} tabIndex={-1}>{editing ? 'Edit paddle' : 'Add paddle'}</h2>

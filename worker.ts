@@ -5,11 +5,13 @@ import { compareChartPng, IMAGE_H, IMAGE_W } from './src/data/paddleCompareImage
 import type { Paddle } from './src/types/paddle.ts'
 import type { CourtIndexItem } from './src/types/court.ts'
 import { manilaClock } from './src/data/hours.ts'
+import { runPaddleRefresh } from './worker-paddle-refresh.ts'
 import { guideSummaries, siteSearch, type GuideSummary } from './src/data/siteSearch.ts'
 
 interface Env {
   STATIC: Fetcher
   ASSETS: R2Bucket
+  AI: Ai
 }
 
 const IMMUTABLE = 'public, max-age=31536000, immutable'
@@ -240,5 +242,9 @@ export default {
     const res = await staticFile(env, origin, path === pathname ? path + url.search : path)
     if (res.status === 404 && !/\.[a-z0-9]+$/i.test(pathname)) return shell(env, origin, 404)
     return res
+  },
+  /** Hourly cron (wrangler.toml): refresh one brand's prices, exchange rates and specs in R2 paddle.json. */
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(runPaddleRefresh(env, new Date(controller.scheduledTime)))
   },
 } satisfies ExportedHandler<Env>

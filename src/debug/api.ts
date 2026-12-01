@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Court } from '../types/court.ts'
 import type { R2Snapshot } from './paddleSync.ts'
+import type { PaddleCandidate } from '../data/paddleDiscovery.ts'
 import type { Paddle, PaddleImageCandidate, PaddleInput } from '../types/paddle.ts'
 import type { Misspelling } from '../types/misspell.ts'
 import type { Boundary } from './geo.ts'
@@ -59,6 +60,8 @@ const imageHeaders = (file: Blob, extra: Record<string, string> = {}) => ({
 export const api = {
   paddles: () => call<Paddle[]>('/paddles'),
   paddlesR2: () => call<R2Snapshot>('/paddles-r2'),
+  paddleCandidates: () => call<PaddleCandidate[]>('/paddle-candidates'),
+  reviewPaddleCandidate: (url: string, action: 'add' | 'reject' | 'restore') => call<{ candidates: PaddleCandidate[]; paddles?: Paddle[]; warning?: string }>(`/paddle-candidates/${action}`, json('POST', { url })),
   importPaddleCsv: (csv: string, options: { apply: boolean; exclude?: number[]; matches?: Record<string, string> }) => call<PaddleCsvReport>('/paddle-csv', json('POST', { csv, ...options })),
   createPaddle: (input: PaddleInput) => call<Paddle>('/paddles', json('POST', input)),
   updatePaddle: (id: string, input: PaddleInput) => call<Paddle>(`/paddles/${encodeURIComponent(id)}`, json('PUT', input)),

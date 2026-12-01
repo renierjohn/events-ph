@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { paddleImageSrc, paddleSourceUrl, usePaddles } from '../data/paddles.ts'
 import { FACETS, facetCounts, indexPaddles, matches, type FacetKey, type IndexedPaddle } from '../data/paddleFacets.ts'
-import { filterPaddles, PADDLES_DEFAULT_IMAGE, paddleShareMeta, parseSelection, parseSort, SORTS } from '../data/paddleShare.ts'
+import { filterPaddles, PADDLES_DEFAULT_IMAGE, paddleShareMeta, parseSelection, parseSort, SORTS, DEFAULT_SORT } from '../data/paddleShare.ts'
 import { SITE_NAME, SITE_URL } from '../data/seo.ts'
 import { suggestFrom, useMisspellings } from '../data/misspell.ts'
 import { ShareBar } from '../components/ShareBar.tsx'
@@ -232,7 +232,7 @@ export default function PaddleList() {
 
       <div className="filters">
         <label className="filter-field filter-search"><span>Search paddles</span><input type="search" placeholder="Brand, model, or spec (e.g. 16mm carbon)" value={q} onChange={e => setQuery(e.target.value)} /></label>
-        <label className="filter-field"><span id="paddle-sort-label">Sort by</span><select aria-labelledby="paddle-sort-label" value={sort} onChange={e => update(next => { if (e.target.value === 'relevance') next.delete('sort'); else next.set('sort', e.target.value) })}>{Object.entries(SORTS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+        <label className="filter-field"><span id="paddle-sort-label">Sort by</span><select aria-labelledby="paddle-sort-label" value={sort} onChange={e => update(next => { if (e.target.value === DEFAULT_SORT) next.delete('sort'); else next.set('sort', e.target.value) })}>{Object.entries(SORTS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
         <div className="paddle-filter-actions" ref={actionsRef}>
         <button type="button" className={`btn btn-outline paddle-compare-toggle${compareStuck ? ' stuck' : ''}`} aria-pressed={selecting} disabled={!paddles?.length} onClick={startCompare}>{selecting ? 'Cancel compare' : 'Compare'}</button>
         <button type="button" className="btn btn-outline paddle-filter-toggle" aria-expanded={filtersOpen} aria-controls="paddle-facets" onClick={() => setFiltersOpen(open => !open)}>Advanced Search{active.length ? ` (${active.length})` : ''}<span className="paddle-filter-caret" aria-hidden="true" /></button>

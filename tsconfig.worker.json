@@ -14,5 +14,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["worker.ts", "worker-route.ts"]
+  "include": ["worker.ts", "worker-route.ts", "worker-paddle-refresh.ts"]
 }

@@ -13,3 +13,10 @@ not_found_handling = "none"
 [[r2_buckets]]
 binding = "ASSETS"
 bucket_name = "events-ph-assets"
+
+[ai]
+binding = "AI"
+
+# Hourly paddle refresh: each brand owns one Manila hour (src/data/paddleRefresh.ts REFRESH_ORDER).
+[triggers]
+crons = ["0 * * * *"]
