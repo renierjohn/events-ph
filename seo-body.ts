@@ -8,6 +8,8 @@ import { FIRELAB_DESCRIPTION, FIRELAB_TITLE, fireLabTitle, type FireLabArticle }
 import { paddleImageSrc, paddleSourceUrl, selectFeaturedPaddles } from './src/data/paddles.ts'
 import { FACETS, facetCounts, indexPaddles } from './src/data/paddleFacets.ts'
 import type { Paddle } from './src/types/paddle.ts'
+import { cityFacts, cityFaq, cityPath, citySlug, courtLocality, hoursLine, relatedCities, type City } from './src/data/cities.ts'
+import { fitDescription } from './src/data/courtFaq.ts'
 
 export const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -15,6 +17,7 @@ export const esc = (s: string) =>
 const abs = (path: string) => (path.startsWith('http') ? path : SITE_URL + path)
 export const fireLabUrl = (slug: string) => `${SITE_URL}/firelab/${slug}`
 export const courtUrl = (slug: string) => `${SITE_URL}/courts/${slug}`
+export const cityUrl = (slug: string) => SITE_URL + cityPath(slug)
 
 export function jsonLdScript(data: unknown): string {
   const json = JSON.stringify(data).replace(/</g, '\\u003c')
@@ -82,7 +85,7 @@ function faqJsonLd(c: Court): object | null {
   }
 }
 
-export function courtBodyHtml(c: Court, all: CourtIndexItem[] = []): string {
+export function courtBodyHtml(c: Court, all: CourtIndexItem[] = [], citySlugs: Set<string> = new Set()): string {
   const facts = [
     c.address && `<p>Address: ${esc(c.address)}</p>`,
     c.phone && `<p>Phone: ${esc(c.phone)}</p>`,
@@ -102,7 +105,7 @@ export function courtBodyHtml(c: Court, all: CourtIndexItem[] = []): string {
     .map(({ court: x, km }) => `<li><a href="/courts/${esc(x.slug)}">${esc(x.name)}</a> — ${distanceLabel(km)}</li>`)
     .join('')
   return (
-    `<main><nav><a href="/courts">Courts</a> › ${esc(c.city)}</nav><h1>${esc(c.name)}</h1>` +
+    `<main><nav><a href="/courts">Courts</a> › ${cityLink(c, citySlugs)}</nav><h1>${esc(c.name)}</h1>` +
     `<p>${esc(courtDescription(c))}</p>${facts}${imgs}` +
     (around ? `<h2>Around ${esc(c.name)}</h2><ul>${around}</ul>` : '') +
     (faq ? `<h2>FAQ</h2>${faq}` : '') +
@@ -119,15 +122,16 @@ export function listJsonLd(items: CourtIndexItem[]): object {
   }
 }
 
-export function listBodyHtml(items: CourtIndexItem[]): string {
+export function listBodyHtml(items: CourtIndexItem[], cities: City[] = []): string {
   const li = items
     .map((x) => `<li><a href="/courts/${esc(x.slug)}">${esc(x.name)}</a> — ${esc(x.city)}</li>`)
     .join('')
-  return `<main><h1>Pickleball Courts in the Philippines</h1><ul>${li}</ul></main>`
+  const byCity = cities.length ? `<section><h2>Browse by city</h2><ul>${cities.map((c) => `<li><a href="${cityPath(c.slug)}">Pickleball courts in ${esc(c.name)}</a> (${c.courts.length})</li>`).join('')}</ul></section>` : ''
+  return `<main><h1>Pickleball Courts in the Philippines</h1>${byCity}<ul>${li}</ul></main>`
 }
 
-export function sitemapXml(slugs: string[], fireLabSlugs: string[] = []): string {
-  const urls = [`${SITE_URL}/`, `${SITE_URL}/courts`, `${SITE_URL}/paddles`, `${SITE_URL}/firelab`, ...fireLabSlugs.map(fireLabUrl), `${SITE_URL}/privacy`, `${SITE_URL}/terms`, ...slugs.map(courtUrl)]
+export function sitemapXml(slugs: string[], fireLabSlugs: string[] = [], citySlugs: string[] = []): string {
+  const urls = [`${SITE_URL}/`, `${SITE_URL}/courts`, `${SITE_URL}/paddles`, `${SITE_URL}/firelab`, ...fireLabSlugs.map(fireLabUrl), `${SITE_URL}/privacy`, `${SITE_URL}/terms`, ...citySlugs.map(cityUrl), ...slugs.map(courtUrl)]
   return (
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
     urls.map((u) => `  <url><loc>${esc(u)}</loc></url>`).join('\n') +
@@ -136,9 +140,10 @@ export function sitemapXml(slugs: string[], fireLabSlugs: string[] = []): string
 }
 
 /** public/llms.txt plus a link to every published court, inserted before the "Optional" section. */
-export function llmsTxt(base: string, items: CourtIndexItem[]): string {
+export function llmsTxt(base: string, items: CourtIndexItem[], cities: City[] = []): string {
   if (!items.length) return base
-  const courts = `## Courts\n\n${items.map((c) => `- [${c.name.replace(/[[\]]/g, '\\$&')}](${courtUrl(c.slug)}): ${c.city}`).join('\n')}\n\n`
+  const byCity = cities.length ? `## Courts by city\n\n${cities.map((c) => `- [Pickleball courts in ${c.name}](${cityUrl(c.slug)}): ${c.courts.length} courts, ${c.province}`).join('\n')}\n\n` : ''
+  const courts = `${byCity}## Courts\n\n${items.map((c) => `- [${c.name.replace(/[[\]]/g, '\\$&')}](${courtUrl(c.slug)}): ${c.city}`).join('\n')}\n\n`
   const i = base.indexOf('## Optional')
   return i < 0 ? `${base.trimEnd()}\n\n${courts}` : base.slice(0, i) + courts + base.slice(i)
 }
@@ -221,12 +226,12 @@ export function renderPage(template: string, head: HeadInput, body: string): str
     .replace('<div id="root"></div>', () => `<div id="root">${body}</div>`)
 }
 
-export function courtPage(template: string, c: Court, all: CourtIndexItem[] = []): string {
-  const ld = [courtJsonLd(c), faqJsonLd(c)].filter((x): x is object => x !== null)
+export function courtPage(template: string, c: Court, all: CourtIndexItem[] = [], citySlugs: Set<string> = new Set()): string {
+  const ld = [courtJsonLd(c), faqJsonLd(c), courtBreadcrumbJsonLd(c, citySlugs)].filter((x): x is object => x !== null)
   return renderPage(
     template,
     { title: courtTitle(c), description: courtDescription(c), canonical: courtUrl(c.slug), image: c.thumbnail ?? '/icon-512.png', imageAlt: c.name, jsonLd: ld },
-    courtBodyHtml(c, all),
+    courtBodyHtml(c, all, citySlugs),
   )
 }
 
@@ -330,7 +335,7 @@ export function paddlesPage(template: string, paddles: Paddle[]): string {
   )
 }
 
-export function listPage(template: string, items: CourtIndexItem[]): string {
+export function listPage(template: string, items: CourtIndexItem[], cities: City[] = []): string {
   return renderPage(
     template,
     {
@@ -340,7 +345,7 @@ export function listPage(template: string, items: CourtIndexItem[]): string {
       image: COURTS_IMAGE,
       jsonLd: [listJsonLd(items)],
     },
-    listBodyHtml(items),
+    listBodyHtml(items, cities),
   )
 }
 
@@ -393,4 +398,108 @@ export function fireLabArticlePage(template: string, article: FireLabArticle, ar
   ]
   return renderPage(template, { title: fireLabTitle(article), description: article.description, canonical: url, image: HOME_IMAGE, imageAlt: article.title, jsonLd,
     article: { published: article.publishedDate, modified: article.updatedDate, section: article.category } }, body)
+}
+
+function cityLink(c: Pick<Court, 'city' | 'province' | 'address'>, citySlugs: Set<string>): string {
+  const name = courtLocality(c)
+  const slug = citySlug(name)
+  return citySlugs.has(slug) ? `<a href="${cityPath(slug)}">${esc(name)}</a>` : esc(c.city)
+}
+
+function courtBreadcrumbJsonLd(c: Court, citySlugs: Set<string>): object {
+  const name = courtLocality(c)
+  const slug = citySlug(name)
+  const items = [
+    { name: 'Courts', item: `${SITE_URL}/courts` },
+    ...(citySlugs.has(slug) ? [{ name, item: cityUrl(slug) }] : []),
+    { name: c.name, item: courtUrl(c.slug) },
+  ]
+  return { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, ...x })) }
+}
+
+export const cityTitle = (city: City) => `Pickleball Courts in ${city.name} (${city.courts.length}) | ${SITE_NAME}`
+
+export function cityDescription(city: City): string {
+  const f = cityFacts(city)
+  return fitDescription([
+    `${f.count} pickleball courts in ${city.name}${city.province && city.province !== city.name ? `, ${city.province}` : ''} with opening hours, ratings, photos and directions.`,
+    f.late.length ? `${f.late.length} open until 10 PM or later.` : '',
+    f.rated[0] ? `Top rated: ${f.rated[0].name}.` : '',
+  ].filter(Boolean))
+}
+
+/** /courts/city/<slug>: every court in a city, plus open-late, 24-hour and top-rated lists and an FAQ. */
+export function cityBodyHtml(city: City, all: City[]): string {
+  const f = cityFacts(city)
+  const row = (c: CourtIndexItem) => {
+    const facts = [c.rating != null ? `${c.rating.toFixed(1)}★${c.reviews != null ? ` (${c.reviews} reviews)` : ''}` : '', hoursLine(c.hours) ?? '', c.address ?? ''].filter(Boolean)
+    return `<li><a href="/courts/${esc(c.slug)}">${esc(c.name)}</a>${facts.length ? ` — ${esc(facts.join(' · '))}` : ''}</li>`
+  }
+  const names = (list: CourtIndexItem[]) => list.slice(0, 10).map((c) => `<li><a href="/courts/${esc(c.slug)}">${esc(c.name)}</a>${hoursLine(c.hours) ? ` — ${esc(hoursLine(c.hours)!)}` : ''}</li>`).join('')
+  const faq = cityFaq(city, f).map((x) => `<h3>${esc(x.q)}</h3><p>${esc(x.a)}</p>`).join('')
+  const related = relatedCities(city, all).map((c) => `<li><a href="${cityPath(c.slug)}">${esc(c.name)}</a> (${c.courts.length})</li>`).join('')
+  return (
+    `<main><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/courts">Courts</a> / ${esc(city.name)}</nav>` +
+    `<h1>Pickleball Courts in ${esc(city.name)}</h1><p>${esc(cityDescription(city))}</p>` +
+    `<section><h2>All ${f.count} courts in ${esc(city.name)}</h2><ul>${city.courts.map(row).join('')}</ul></section>` +
+    (f.rated.length ? `<section><h2>Highest rated courts in ${esc(city.name)}</h2><ol>${names(f.rated.slice(0, 5))}</ol></section>` : '') +
+    (f.late.length ? `<section><h2>Courts open late in ${esc(city.name)}</h2><ul>${names(f.late)}</ul></section>` : '') +
+    (f.allDay.length ? `<section><h2>24-hour courts in ${esc(city.name)}</h2><ul>${names(f.allDay)}</ul></section>` : '') +
+    `<section><h2>FAQ</h2>${faq}</section>` +
+    (related ? `<section><h2>Pickleball courts near ${esc(city.name)}</h2><ul>${related}</ul></section>` : '') +
+    `<p><a href="/paddles">Compare pickleball paddles</a> · <a href="/firelab">Learn to play</a></p></main>`
+  )
+}
+
+export function cityPage(template: string, city: City, all: City[]): string {
+  const url = cityUrl(city.slug)
+  const f = cityFacts(city)
+  return renderPage(
+    template,
+    {
+      title: cityTitle(city),
+      description: cityDescription(city),
+      canonical: url,
+      image: city.courts.find((c) => c.thumbnail)?.thumbnail ?? COURTS_IMAGE,
+      imageAlt: `Pickleball courts in ${city.name}`,
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: `Pickleball Courts in ${city.name}`,
+          url,
+          description: cityDescription(city),
+          inLanguage: 'en-PH',
+          about: { '@type': 'City', name: city.name, containedInPlace: { '@type': 'AdministrativeArea', name: city.province }, address: { '@type': 'PostalAddress', addressLocality: city.name, addressRegion: city.province, addressCountry: 'PH' } },
+          mainEntity: {
+            '@type': 'ItemList',
+            numberOfItems: f.count,
+            itemListElement: city.courts.map((c, i) => ({
+              '@type': 'ListItem',
+              position: i + 1,
+              item: {
+                '@type': 'SportsActivityLocation',
+                name: c.name,
+                url: courtUrl(c.slug),
+                ...(c.address ? { address: { '@type': 'PostalAddress', streetAddress: c.address, addressLocality: city.name, addressRegion: city.province, addressCountry: 'PH' } } : {}),
+                geo: { '@type': 'GeoCoordinates', latitude: c.coordinates.lat, longitude: c.coordinates.lng },
+                ...(c.rating != null && c.reviews ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: c.rating, reviewCount: c.reviews, bestRating: 5 } } : {}),
+              },
+            })),
+          },
+        },
+        { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: cityFaq(city, f).map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: 'Courts', item: `${SITE_URL}/courts` },
+            { '@type': 'ListItem', position: 3, name: city.name, item: url },
+          ],
+        },
+      ],
+    },
+    cityBodyHtml(city, all),
+  )
 }

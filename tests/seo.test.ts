@@ -120,3 +120,34 @@ describe('share image tags', () => {
     expect(auditHtml(html, 'https://events-ph.com/paddles').filter((i) => i.level === 'error')).toEqual([])
   })
 })
+
+describe('city pages', async () => {
+  const { cityPage, sitemapXml, listPage, courtPage, llmsTxt } = await import('../seo-body.ts')
+  const { groupCities } = await import('../src/data/cities.ts')
+  const week = (v: string) => Object.fromEntries(['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map(d => [d, v]))
+  const item = (slug: string, name: string, rating: number, hours?: string) => ({ slug, name, rating, reviews: 20, city: 'Cebu City', province: 'Cebu', coordinates: { lat: 10.3, lng: 123.9 }, thumbnail: null, address: `${name} St, Cebu City, 6000 Cebu`, ...(hours ? { hours: week(hours) } : {}) })
+  const items = [item('a', 'Smash', 4.8, '6 PM to 12 AM'), item('b', 'Rally', 4.2, 'Open 24 hours'), item('c', 'Dink', 3.9)]
+  const cities = groupCities(items)
+  const template = '<html><head><title>x</title><meta name="description" content="x"></head><body><div id="root"></div></body></html>'
+
+  test('renders title, canonical, lists, FAQ and structured data', () => {
+    const html = cityPage(template, cities[0], cities)
+    expect(html).toContain('<title>Pickleball Courts in Cebu (3) | Events PH</title>')
+    expect(html).toContain('<link rel="canonical" href="https://events-ph.com/courts/city/cebu">')
+    expect(html).toContain('<h1>Pickleball Courts in Cebu</h1>')
+    expect(html).toContain('<a href="/courts/a">Smash</a> — 4.8★ (20 reviews) · Daily 6 PM to 12 AM')
+    expect(html).toContain('Courts open late in Cebu')
+    expect(html).toContain('24-hour courts in Cebu')
+    expect(html).toContain('Is there a 24-hour pickleball court in Cebu?')
+    for (const type of ['"@type":"CollectionPage"', '"@type":"FAQPage"', '"@type":"BreadcrumbList"', '"@type":"SportsActivityLocation"']) expect(html).toContain(type)
+  })
+  test('sitemap, list page, court breadcrumb and llms.txt link city pages', () => {
+    expect(sitemapXml(['a'], [], ['cebu'])).toContain('<loc>https://events-ph.com/courts/city/cebu</loc>')
+    expect(listPage(template, items, cities)).toContain('<a href="/courts/city/cebu">Pickleball courts in Cebu</a> (3)')
+    expect(llmsTxt('# x\n', items, cities)).toContain('- [Pickleball courts in Cebu](https://events-ph.com/courts/city/cebu): 3 courts, Cebu')
+    const court = { ...items[0], placeId: 'p', category: null, phone: null, website: null, plusCode: null, hours: null, mapsUrl: 'https://maps.google.com', images: [], scrapedAt: '', r2: { complete: true, files: {} } }
+    const html = courtPage(template, court, items, new Set(['cebu']))
+    expect(html).toContain('<a href="/courts">Courts</a> › <a href="/courts/city/cebu">Cebu</a>')
+    expect(html).toContain('"name":"Cebu","item":"https://events-ph.com/courts/city/cebu"')
+  })
+})

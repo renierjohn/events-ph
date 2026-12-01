@@ -6,6 +6,7 @@ import NotFound from './pages/NotFound.tsx'
 // Route-level code splitting: the landing page ships alone; other pages load on navigation.
 const CourtDetail = lazy(() => import('./pages/CourtDetail.tsx'))
 const CourtList = lazy(() => import('./pages/CourtList.tsx'))
+const CityCourts = lazy(() => import('./pages/CityCourts.tsx'))
 const FireLabDetail = lazy(() => import('./pages/FireLabDetail.tsx'))
 const FireLabList = lazy(() => import('./pages/FireLabList.tsx'))
 const LegalPage = lazy(() => import('./pages/LegalPage.tsx'))
@@ -66,6 +67,7 @@ export default function App() {
         <Route path="/firelab/:slug" element={<FireLabDetail />} />
         <Route path="/courts" element={<CourtList />} />
         <Route path="/courts/:slug" element={<CourtDetail />} />
+        <Route path="/courts/city/:slug" element={<CityCourts />} />
         <Route path="/paddles" element={<PaddleList />} />
         <Route path="/search" element={<SearchResults />} />
         <Route path="/privacy" element={<LegalPage page="privacy" />} />

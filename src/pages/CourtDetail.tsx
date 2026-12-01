@@ -13,6 +13,7 @@ import { useOpMatch } from '../data/useOpMatch.ts'
 import { ShareBar } from '../components/ShareBar.tsx'
 import { Stars } from '../components/Stars.tsx'
 import { courtDescription, courtFaq } from '../data/courtFaq.ts'
+import { cityPath, citySlug, courtLocality, groupCities } from '../data/cities.ts'
 import { courtsWithin, nearestCourts, useCourt, useCourts } from '../data/courts.ts'
 import { usePaddles } from '../data/paddles.ts'
 import { SITE_URL, courtTitle } from '../data/seo.ts'
@@ -45,6 +46,9 @@ export default function CourtDetail() {
   // Fallback when nothing is within 5 km: nearest courts in the same city.
   const nearby = courts && within.length === 0 ? nearestCourts(court, courts, 4) : []
   const faq = courtFaq(court)
+  // Link the court's city page when that city has one (2+ courts).
+  const cityName = courtLocality(court)
+  const cityCrumb = courts && groupCities(courts).some(c => c.slug === citySlug(cityName)) ? { name: cityName, slug: citySlug(cityName) } : null
   const { lat, lng } = court.coordinates
   const url = `${SITE_URL}/courts/${court.slug}`
   const hours = DAYS.filter((d) => court.hours?.[d])
@@ -57,6 +61,7 @@ export default function CourtDetail() {
           <span aria-hidden="true">/</span>
           <Link to="/courts">Courts</Link>
           <span aria-hidden="true">/</span>
+          {cityCrumb && <><Link to={cityPath(cityCrumb.slug)}>{cityCrumb.name}</Link><span aria-hidden="true">/</span></>}
           <span className="crumbs-here" aria-current="page">{court.name}</span>
         </nav>
         <h1 className="court-title">{court.name}</h1>

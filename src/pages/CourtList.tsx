@@ -4,6 +4,7 @@ import { CourtCard } from '../components/CourtCard.tsx'
 import { haversine, useCourts } from '../data/courts.ts'
 import { searchCourts, suggestSubqueries, withCorrectedText, type CourtSort } from '../data/courtQuery.ts'
 import { manilaClock } from '../data/hours.ts'
+import { cityPath, groupCities } from '../data/cities.ts'
 import { Icon } from '../components/Icon.tsx'
 import type { Coordinates } from '../types/court.ts'
 import { LIST_TITLE } from '../data/seo.ts'
@@ -36,6 +37,7 @@ export default function CourtList() {
   const listKey = origin ? `${filterKey}|near:${origin.lat},${origin.lng}` : filterKey
   const limit = pagination.key === listKey ? pagination.limit : PAGE_SIZE
   useEffect(() => { document.title = LIST_TITLE }, [])
+  const cityPages = useMemo(() => groupCities(courts ?? []), [courts])
   const cities = useMemo(() => [...new Set((courts ?? []).map(c => c.city).filter(Boolean))].sort(), [courts])
   // Fan-out search: the query's intents (open now, best, near me…) run as separate passes over the index.
   const search = useMemo(() => searchCourts(courts ?? [], { q, city, now: manilaClock(), sort: params.has('sort') ? (sort as CourtSort) : null }), [courts, q, city, sort, params])
@@ -118,6 +120,7 @@ export default function CourtList() {
 
       {correction && <p className="did-you-mean" role="status">Did you mean <button type="button" onClick={() => update('q', correction.text)}>{correction.text}</button>? <span className="muted">{correction.count} court{correction.count === 1 ? '' : 's'}</span></p>}
       {courts && !shown.length && <div className="empty-state"><span className="empty-symbol" aria-hidden="true">⌕</span><h2>No courts found</h2><p>{origin ? `No courts within ${NEARBY_KM} km match. Clear your filters to explore all courts.` : 'Try another name or city, or clear your filters to explore all courts.'}</p><button type="button" className="btn btn-primary" onClick={clear}>Clear filters</button></div>}
+      {!q && !city && !origin && cityPages.length > 0 && <nav className="search-try city-links" aria-label="Browse by city"><span className="muted small">Browse by city:</span>{cityPages.slice(0, 16).map(c => <Link key={c.slug} className="chip search-try-btn" to={cityPath(c.slug)}>{c.name} · {c.courts.length}</Link>)}</nav>}
       <div className="grid" aria-label="Court results">{shown.slice(0, limit).map(({ court, km }) => <CourtCard key={court.slug} court={court} km={km} />)}</div>
       {shown.length > limit && <div className="load-more"><button type="button" className="btn btn-outline btn-lg" onClick={() => setPagination({ key: listKey, limit: limit + PAGE_SIZE })}>Load More</button><span className="muted small">{Math.min(PAGE_SIZE, shown.length - limit)} more</span></div>}
     </main>

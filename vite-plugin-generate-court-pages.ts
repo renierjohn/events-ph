@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { Plugin } from 'vite'
-import { courtPage, fireLabArticlePage, fireLabListPage, homePage, legalPage, listPage, llmsTxt, paddlesPage, setImageInfo, sitemapXml } from './seo-body.ts'
+import { cityPage, courtPage, fireLabArticlePage, fireLabListPage, homePage, legalPage, listPage, llmsTxt, paddlesPage, setImageInfo, sitemapXml } from './seo-body.ts'
 import { imageFileInfo } from './scripts/lib/imageSize.ts'
 import { SITE_URL } from './src/data/seo.ts'
 import { parseFireLab } from './src/data/firelab.ts'
@@ -9,6 +9,7 @@ import type { Court } from './src/types/court.ts'
 import { toIndexItem } from './scripts/lib/courtsIndex.ts'
 import { isDeleted, loadDeleted, type Deleted } from './scripts/lib/deleted.ts'
 import { readPaddles } from './scripts/lib/paddles.ts'
+import { groupCities } from './src/data/cities.ts'
 
 const COURTS = resolve('public/courts')
 
@@ -61,8 +62,13 @@ export function generateCourtPages(): Plugin {
       const pending = all.filter((c) => !c.r2?.complete && !isDeleted(deleted, { slug: c.slug, placeId: c.placeId }))
       mkdirSync(join(outDir, 'courts'), { recursive: true })
       const items = courts.map(toIndexItem)
-      for (const c of courts) writeFileSync(join(outDir, 'courts', `${c.slug}.html`), courtPage(template, c, items))
-      writeFileSync(join(outDir, 'courts', 'index.html'), listPage(template, courts.map(toIndexItem)))
+      const cities = groupCities(items)
+      const citySlugs = new Set(cities.map((c) => c.slug))
+      for (const c of courts) writeFileSync(join(outDir, 'courts', `${c.slug}.html`), courtPage(template, c, items, citySlugs))
+      writeFileSync(join(outDir, 'courts', 'index.html'), listPage(template, items, cities))
+      // City pages: /courts/city/<slug> (see src/data/cities.ts).
+      mkdirSync(join(outDir, 'courts', 'city'), { recursive: true })
+      for (const city of cities) writeFileSync(join(outDir, 'courts', 'city', `${city.slug}.html`), cityPage(template, city, cities))
       // index.html stays a clean SPA shell (the worker serves it for 404s); the home page gets its own file.
       writeFileSync(join(outDir, 'home.html'), homePage(template, courts.map(toIndexItem), readPaddles(resolve('public/paddle.json'))))
       writeFileSync(join(outDir, 'paddles.html'), paddlesPage(template, readPaddles(resolve('public/paddle.json'))))
@@ -72,12 +78,12 @@ export function generateCourtPages(): Plugin {
       for (const article of fireLab) writeFileSync(join(outDir, 'firelab', `${article.slug}.html`), fireLabArticlePage(template, article, fireLab))
       writeFileSync(join(outDir, 'privacy.html'), legalPage(template, 'privacy'))
       writeFileSync(join(outDir, 'terms.html'), legalPage(template, 'terms'))
-      writeFileSync(join(outDir, 'sitemap.xml'), sitemapXml(courts.map((c) => c.slug), fireLab.map((a) => a.slug)))
+      writeFileSync(join(outDir, 'sitemap.xml'), sitemapXml(courts.map((c) => c.slug), fireLab.map((a) => a.slug), cities.map((c) => c.slug)))
       writeFileSync(join(outDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`)
-      writeFileSync(join(outDir, 'llms.txt'), llmsTxt(readFileSync(resolve('public/llms.txt'), 'utf8'), items))
+      writeFileSync(join(outDir, 'llms.txt'), llmsTxt(readFileSync(resolve('public/llms.txt'), 'utf8'), items, cities))
       const redirects = Object.fromEntries(loadDeleted().items.map((x) => [x.slug, '/courts']))
       writeFileSync(join(outDir, 'redirects.json'), JSON.stringify(redirects))
-      console.log(`generate-court-pages: ${courts.length} court page(s)${includePending ? ' (INCLUDE_PENDING=1: not for deploy)' : ''}`)
+      console.log(`generate-court-pages: ${courts.length} court page(s), ${cities.length} city page(s)${includePending ? ' (INCLUDE_PENDING=1: not for deploy)' : ''}`)
       if (!includePending && pending.length)
         console.log(
           `generate-court-pages: skipped ${pending.length} court(s) not uploaded to R2 ` +
@@ -106,7 +112,8 @@ export function excludePublicCourts(): Plugin {
       const dir = join(outDir, 'courts')
       if (!existsSync(dir)) return
       for (const d of readdirSync(dir, { withFileTypes: true })) {
-        if (d.isDirectory() || d.name === 'index.json') rmSync(join(dir, d.name), { recursive: true, force: true })
+        // courts/city/ holds the generated city pages, not R2 court data.
+        if ((d.isDirectory() && d.name !== 'city') || d.name === 'index.json') rmSync(join(dir, d.name), { recursive: true, force: true })
       }
     },
   }

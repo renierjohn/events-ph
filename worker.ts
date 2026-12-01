@@ -220,6 +220,11 @@ export default {
       return res
     }
     if (route.kind === 'court') return serveCourt(env, origin, route.slug)
+    if (route.kind === 'city') {
+      if (pathname.endsWith('/')) return Response.redirect(`${origin}/courts/city/${route.slug}${url.search}`, 301)
+      const page = await staticFile(env, origin, `/courts/city/${route.slug}.html`)
+      return page.ok ? page : shell(env, origin, 404)
+    }
     if (route.kind === 'compare-image') return serveCompareImage(env, origin, req, url, ctx)
     if (route.kind === 'search-api') return serveSearchApi(env, origin, req, url)
     if (route.kind === 'search') {
