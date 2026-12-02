@@ -7,9 +7,11 @@ import { Icon } from '../components/Icon.tsx'
 import { NearbyCard } from '../components/NearbyCard.tsx'
 import { NearbyMap } from '../components/NearbyMap.tsx'
 import PaddleCarousel from '../components/PaddleCarousel.tsx'
-import { OpMatchBanner } from '../components/OpMatchBanner.tsx'
+import { CreateMatchButton, NewDot, OpMatchBanner } from '../components/OpMatchBanner.tsx'
 import { courtStorageKey } from '../data/opMatch.ts'
 import { useOpMatch } from '../data/useOpMatch.ts'
+import { useMatchSync, useRecentMatches, useUnseenActivity } from '../data/matchCloud.ts'
+import { RecentMatches } from '../components/RecentMatches.tsx'
 import { ShareBar } from '../components/ShareBar.tsx'
 import { Stars } from '../components/Stars.tsx'
 import { courtDescription, courtFaq } from '../data/courtFaq.ts'
@@ -31,6 +33,14 @@ export default function CourtDetail() {
   const op = useOpMatch(courtStorageKey(slug))
   const opButton = useRef<HTMLButtonElement>(null)
   const closeOp = () => { op.close(); requestAnimationFrame(() => opButton.current?.focus()) }
+  const syncStatus = useMatchSync(op.session)
+  const recent = useRecentMatches({ court: slug })
+  const [recentFor, setRecentFor] = useState<string | null>(null)
+  const recentOpen = recentFor === slug && !op.open
+  const recentButton = useRef<HTMLButtonElement>(null)
+  const activity = useUnseenActivity({ court: slug }, recent ?? [], op.session?.id)
+  useEffect(() => { if (recentOpen && recent && activity.unseen) activity.markSeen(recent) }, [recentOpen, recent, activity])
+  const closeRecent = () => { setRecentFor(null); requestAnimationFrame(() => recentButton.current?.focus()) }
   const within = useMemo(() => (court && courts ? courtsWithin(court, courts, RADIUS_KM) : []), [court, courts])
 
   useEffect(() => {
@@ -72,8 +82,9 @@ export default function CourtDetail() {
         </div>
         <ShareBar url={url} title={court.name} />
 
-        {op.open ? <OpMatchBanner embedded session={op.session} onChange={op.change} onClose={closeOp} closeLabel="Back to court" shareUrl={url}
+        {op.open ? <OpMatchBanner mode={op.mode} syncStatus={syncStatus} court={{ name: court.name, slug: court.slug }} embedded session={op.session} onChange={op.change} onClose={closeOp} closeLabel="Back to court" shareUrl={url}
           shared={op.shared ? { session: op.shared, onAccept: op.acceptShared, onDecline: op.declineShared } : null} defaultTitle={`Open play at ${court.name}`.slice(0, 60)} /> :
+        recentOpen && recent ? <RecentMatches matches={recent} courtName={court.name} onClose={closeRecent} /> :
         <div className="court-grid">
           <div className="court-media">
             {court.images.length ? (
@@ -84,7 +95,8 @@ export default function CourtDetail() {
             <FreeComments />
           </div>
           <aside className="court-side">
-            <button ref={opButton} type="button" className="btn btn-outline op-cta op-cta-court" onClick={op.openMatch}><Icon name="play" />Create OP Match</button>
+            <CreateMatchButton buttonRef={opButton} className="op-cta-court" onPick={op.openMatch} />
+            {!!recent?.length && <button ref={recentButton} type="button" className="btn btn-outline op-cta op-cta-court" onClick={() => setRecentFor(slug)}><Icon name="clock" />Recent Matches ({recent.length}){activity.unseen && <NewDot />}</button>}
             <Link className="btn btn-outline op-cta op-cta-court" to="/firelab"><img className="op-cta-logo" src="/logo.png" alt="" width={20} height={20} />Explore FireLab</Link>
             <div className="info-card">
               <h2 className="info-heading">Plan your visit</h2>

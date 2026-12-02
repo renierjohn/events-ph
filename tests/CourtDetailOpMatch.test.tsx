@@ -19,17 +19,18 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 const mount = (url = '/courts/smash') => render(<MemoryRouter initialEntries={[url]}><Routes><Route path="/courts/:slug" element={<CourtDetail />} /></Routes></MemoryRouter>)
 
-test('Create OP Match and Explore FireLab sit above Plan your visit and replaces the court grid', async () => {
+test('Create Match → Open Play and Explore FireLab sit above Plan your visit and replaces the court grid', async () => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify({ session: newSession('Homepage match', 'doubles', 1, ['W', 'X', 'Y', 'Z']), open: false }))
   const { container } = mount()
-  const button = await screen.findByRole('button', { name: 'Create OP Match' })
+  const button = await screen.findByRole('button', { name: 'Create Match' })
   const fireLab = screen.getByRole('link', { name: 'Explore FireLab' })
-  expect(button.nextElementSibling).toBe(fireLab)
+  expect(button.parentElement?.nextElementSibling).toBe(fireLab)
   expect(fireLab.getAttribute('href')).toBe('/firelab')
   expect(fireLab.nextElementSibling?.querySelector('h2')?.textContent).toBe('Plan your visit')
   fireEvent.click(button)
+  fireEvent.click(screen.getByRole('button', { name: 'Open Play' }))
   expect(container.querySelector('.court-grid')).toBeNull()
-  expect(screen.getByRole('heading', { level: 2, name: 'OP Match generator' })).toBe(document.activeElement)
+  expect(screen.getByRole('heading', { level: 2, name: 'Open Play generator' })).toBe(document.activeElement)
   expect((screen.getByLabelText('Session name') as HTMLInputElement).value).toBe('Open play at Smash Club')
   fireEvent.change(screen.getByLabelText(/Players/), { target: { value: 'A, B, C, D' } })
   fireEvent.click(screen.getByRole('button', { name: /Generate first round/ }))
@@ -37,6 +38,8 @@ test('Create OP Match and Explore FireLab sit above Plan your visit and replaces
   // Each page keeps its own match: the homepage one is untouched.
   const saved = JSON.parse(localStorage.getItem(courtStorageKey('smash'))!)
   expect(saved.session.title).toBe('Open play at Smash Club')
+  expect(saved.session.court).toEqual({ name: 'Smash Club', slug: 'smash' })
+  expect(screen.queryByRole('combobox', { name: /Court name/ })).toBeNull()
   expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).session.title).toBe('Homepage match')
   const share = within(screen.getByRole('group', { name: 'Share this match' })).getByRole('link', { name: /Share on Facebook/ }).getAttribute('href')!
   expect(decodeURIComponent(share)).toContain('https://events-ph.com/courts/smash?op=')

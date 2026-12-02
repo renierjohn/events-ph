@@ -23,6 +23,8 @@
     "build:preview": "INCLUDE_PENDING=1 KEEP_COURTS=1 bun run build"
   },
   "dependencies": {
+    "firebase": "^13.4.0",
+    "jspdf": "^4.2.1",
     "leaflet": "1.9.4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

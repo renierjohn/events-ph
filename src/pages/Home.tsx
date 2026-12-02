@@ -7,10 +7,11 @@ import { SITE_NAME, SITE_URL } from '../data/seo.ts'
 import { LocationBanner, type LocationState } from '../components/LocationBanner.tsx'
 import PaddleCarousel from '../components/PaddleCarousel.tsx'
 import { usePaddles } from '../data/paddles.ts'
-import { OpMatchBanner } from '../components/OpMatchBanner.tsx'
-import { Icon } from '../components/Icon.tsx'
+import { CreateMatchButton, OpMatchBanner } from '../components/OpMatchBanner.tsx'
 import { STORAGE_KEY } from '../data/opMatch.ts'
 import { useOpMatch } from '../data/useOpMatch.ts'
+import { useLatestActivity, useMatchSync, useRecentMatches, useUnseenActivity } from '../data/matchCloud.ts'
+import { RecentMatches } from '../components/RecentMatches.tsx'
 
 export default function Home() {
   const { courts, error } = useCourts()
@@ -19,6 +20,17 @@ export default function Home() {
   const op = useOpMatch(STORAGE_KEY)
   const opButton = useRef<HTMLButtonElement>(null)
   const closeOp = () => { op.close(); requestAnimationFrame(() => opButton.current?.focus()) }
+  const syncStatus = useMatchSync(op.session)
+  const [recentOpen, setRecentOpen] = useState(false)
+  const showRecent = recentOpen && !op.open && !location
+  // Firebase loads only once the list is opened.
+  const recent = useRecentMatches(showRecent ? 'all' : null)
+  // While the list is closed, only the latest update is read, to light the dot.
+  const latest = useLatestActivity(showRecent ? null : 'all')
+  const activity = useUnseenActivity('all', recent ?? latest, op.session?.id)
+  // Viewing the list (including live updates while open) marks it seen.
+  useEffect(() => { if (showRecent && recent && activity.unseen) activity.markSeen(recent) }, [showRecent, recent, activity])
+  const closeRecent = () => { setRecentOpen(false); requestAnimationFrame(() => opButton.current?.focus()) }
   const locationButton = useRef<HTMLButtonElement>(null)
   const request = useRef(0)
   const restoreFocus = useRef(false)
@@ -60,9 +72,10 @@ export default function Home() {
   useEffect(() => { document.title = `Pickleball Courts in the Philippines | ${SITE_NAME}` }, [])
   return (
     <main>
-      <section className={`hero${location ? ' hero-nearby' : ''}${op.open && !location ? ' hero-op' : ''}`}>
-        {op.open && !location ? <OpMatchBanner session={op.session} onChange={op.change} onClose={closeOp} shareUrl={`${SITE_URL}/`}
+      <section className={`hero${location ? ' hero-nearby' : ''}${(op.open || showRecent) && !location ? ' hero-op' : ''}`}>
+        {op.open && !location ? <OpMatchBanner mode={op.mode} syncStatus={syncStatus} courtOptions={courts} session={op.session} onChange={op.change} onClose={closeOp} shareUrl={`${SITE_URL}/`}
           shared={op.shared ? { session: op.shared, onAccept: op.acceptShared, onDecline: op.declineShared } : null} />
+        : showRecent ? <RecentMatches matches={recent} embedded={false} closeLabel="Back to search" onClose={closeRecent} />
         : location ? <LocationBanner location={location} courts={courts} courtsError={error} onRetry={locate} onBack={backToSearch} /> :
         <div className="wrap hero-layout">
           <div className="hero-copy">
@@ -70,7 +83,7 @@ export default function Home() {
             <h1>Find your court.</h1>
             <p className="lead">Discover pickleball courts across the Philippines. Find your spot, bring your people, and get out and play.</p>
             <CourtSearch courts={courts} paddles={paddles} onLocate={locate} locationButtonRef={locationButton} />
-            <button ref={opButton} type="button" className="btn btn-outline op-cta" onClick={op.openMatch}><Icon name="play" />Create OP Match</button>
+            <CreateMatchButton buttonRef={opButton} onPick={op.openMatch} onRecent={() => setRecentOpen(true)} recentUnseen={activity.unseen} />
             <Link className="hero-browse" to="/courts">Explore all courts <span aria-hidden="true">↗</span></Link>
             <div className="hero-facts"><span>Photos & venue details</span><span>Local court discovery</span><span>Directions in a tap</span></div>
           </div>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { decodeSession, encodeSession, loadStored, saveStored, type Session, type Stored } from './opMatch.ts'
+import { decodeSession, encodeSession, loadStored, modeOf, saveStored, type Mode, type Session, type Stored } from './opMatch.ts'
 
 /**
  * OP Match state for one page, saved under `storageKey`.
@@ -24,10 +24,12 @@ export function useOpMatch(storageKey: string) {
     session: state.op.session,
     open: state.op.open,
     shared: state.shared,
-    openMatch: () => set({ ...state.op, open: true }),
-    change: (session: Session | null) => set({ session, open: true }),
+    /** Match type picked from "Create Match" (or the saved session's). */
+    mode: (state.op.mode ?? (state.op.session ? modeOf(state.op.session) : 'op')) as Mode,
+    openMatch: (mode: Mode) => set({ ...state.op, open: true, mode }),
+    change: (session: Session | null) => set({ session, open: true, mode: session ? modeOf(session) : state.op.mode }),
     close: () => set({ ...state.op, open: false }, null),
-    acceptShared: () => state.shared && set({ session: state.shared, open: true }, null),
+    acceptShared: () => state.shared && set({ session: state.shared, open: true, mode: modeOf(state.shared) }, null),
     declineShared: () => set(state.op, null),
   }
 }
@@ -36,6 +38,7 @@ function init(key: string, code: string | null) {
   const stored = loadStored(key)
   const incoming = code ? decodeSession(code) : null
   if (!incoming) return { key, op: stored, shared: null as Session | null }
-  if (stored.session && encodeSession(stored.session) !== code) return { key, op: { ...stored, open: true }, shared: incoming as Session | null }
-  return { key, op: { session: stored.session ?? incoming, open: true }, shared: null as Session | null }
+  if (stored.session && encodeSession(stored.session) !== code) return { key, op: { ...stored, open: true, mode: modeOf(stored.session) }, shared: incoming as Session | null }
+  const session = stored.session ?? incoming
+  return { key, op: { session, open: true, mode: modeOf(session) }, shared: null as Session | null }
 }

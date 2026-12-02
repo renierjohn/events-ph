@@ -635,6 +635,39 @@ button.chip-map { min-height: 44px; }
 @media (max-width: 760px) { .zoom-lightbox { padding: 12px; } .zoom-dialog { padding-top: 56px; height: calc(100dvh - 24px); } .zoom-toolbar .btn { padding-inline: 12px; } }
 /* ---------- OP Match generator (homepage banner) ---------- */
 .op-cta { display: flex; width: fit-content; margin-top: 16px; gap: 8px; font-weight: 700; }
+.op-pick .btn, .op-cta { position: relative; }
+.op-dot { position: absolute; top: -4px; left: -4px; width: 12px; height: 12px; border-radius: 50%; background: #dc2626; box-shadow: 0 0 0 2px var(--surface); animation: op-dot-pulse 2s ease-out infinite; }
+@keyframes op-dot-pulse { 0% { box-shadow: 0 0 0 2px var(--surface), 0 0 0 2px rgb(220 38 38 / .5); } 70% { box-shadow: 0 0 0 2px var(--surface), 0 0 0 9px rgb(220 38 38 / 0); } 100% { box-shadow: 0 0 0 2px var(--surface), 0 0 0 2px rgb(220 38 38 / 0); } }
+@media (prefers-reduced-motion: reduce) { .op-dot { animation: none; } }
+.op-pick-menu { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.op-pick-menu .btn { font-weight: 700; }
+.op-cta-court + .op-pick-menu { margin: -6px 0 16px; }
+.op-cta-court + .op-pick-menu .btn { flex: 1; justify-content: center; }
+.op-court-pick { position: relative; }
+.op-court-pick .search-list { top: calc(100% + 4px); }
+.op-venue { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-weight: 700; }
+.op-venue .icon { width: 16px; height: 16px; }
+.op-pdf .icon { fill: none; }
+.op-pdf { width: 100%; justify-content: center; gap: 8px; margin-top: 14px; font-weight: 700; }
+.op-sync { font-size: .72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--line); color: var(--muted); margin-left: auto; }
+.op-sync-saved { background: var(--accent-soft); color: var(--accent-hover); }
+.op-sync-error { background: #fef3f2; color: #b42318; }
+.op-cta-court .icon { fill: none; }
+.op-recent-day + .op-recent-day { margin-top: 22px; }
+.op-recent-date { margin: 0 0 10px; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.op-recent { border-top: 1px solid var(--line); padding: 14px 0; display: grid; gap: 10px; }
+.op-recent h4 { margin: 0; font-size: 1rem; }
+.op-recent-court { margin: 4px 0 0; font-size: .85rem; }
+.op-recent-court .icon { width: 14px; height: 14px; }
+.op-recent .op-hint { margin-top: 2px; }
+.op-recent .op-round-head { align-items: center; }
+.op-recent .op-progress { margin: 0; }
+.op-recent-details { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 4px; }
+.op-recent-panel { border: 1px solid var(--line-strong); border-radius: 14px; padding: 12px 14px; background: var(--bg); min-width: 0; }
+.op-recent-panel h5 { margin: 0 0 10px; font-size: .82rem; }
+.op-recent-panel .op-log { margin: 0; max-height: 220px; }
+@media (max-width: 760px) { .op-recent-details { grid-template-columns: 1fr; } }
+.op-king .op-kind { background: #fdf1c7; color: #8a5a00; }
 .op-cta .icon, .op-banner .icon { width: 18px; height: 18px; fill: currentColor; }
 .hero-op { padding-block: 36px 48px; }
 .op-banner { display: grid; gap: 18px; }
@@ -685,6 +718,7 @@ button.chip-map { min-height: 44px; }
 .op-team.won .op-team-btn { border-color: var(--accent); background: var(--accent-soft); }
 .op-team.won .op-team-badge { color: var(--accent-hover); }
 .op-team.lost .op-team-btn { opacity: .6; }
+.op-score:disabled { cursor: default; pointer-events: none; }
 .op-score { width: 58px; flex: none; text-align: center; font: inherit; font-weight: 700; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--text); }
 .op-vs { text-align: center; font-size: .7rem; font-weight: 800; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
 .op-resting { font-size: .88rem; margin: 14px 0 0; }

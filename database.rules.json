@@ -1,0 +1,106 @@
+{
+  "rules": {
+    "recent": {
+      ".read": true,
+      ".indexOn": [
+        "createdAt",
+        "updatedAt"
+      ],
+      "$id": {
+        ".write": "auth != null && $id.matches(/^[a-f0-9]{24}$/) && (data.exists() ? data.child('owner').val() === auth.uid : newData.child('owner').val() === auth.uid)",
+        ".validate": "newData.hasChildren(['owner', 'title', 'mode', 'format', 'players', 'rounds', 'code', 'createdAt', 'updatedAt'])",
+        "owner": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "title": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "mode": {
+          ".validate": "newData.val() === 'op' || newData.val() === 'king'"
+        },
+        "format": {
+          ".validate": "newData.val() === 'doubles' || newData.val() === 'singles'"
+        },
+        "court": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "slug": {
+          ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9-]{1,120}$/)"
+        },
+        "players": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 64"
+        },
+        "rounds": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+        },
+        "code": {
+          ".validate": "newData.isString() && newData.val().length <= 100000"
+        },
+        "log": {
+          ".validate": "newData.isString() && newData.val().length <= 20000"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000 && (!data.exists() || newData.val() === data.val())"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "matches": {
+      "$slug": {
+        ".read": "$slug.matches(/^[a-z0-9-]{1,120}$/)",
+        ".indexOn": [
+          "createdAt",
+          "updatedAt"
+        ],
+        "$id": {
+          ".write": "auth != null && $slug.matches(/^[a-z0-9-]{1,120}$/) && $id.matches(/^[a-f0-9]{24}$/) && (data.exists() ? data.child('owner').val() === auth.uid : newData.child('owner').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['owner', 'title', 'mode', 'format', 'players', 'rounds', 'code', 'createdAt', 'updatedAt'])",
+          "owner": {
+            ".validate": "newData.val() === auth.uid"
+          },
+          "title": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "mode": {
+            ".validate": "newData.val() === 'op' || newData.val() === 'king'"
+          },
+          "format": {
+            ".validate": "newData.val() === 'doubles' || newData.val() === 'singles'"
+          },
+          "court": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "slug": {
+            ".validate": "newData.val() === $slug"
+          },
+          "players": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 64"
+          },
+          "rounds": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+          },
+          "code": {
+            ".validate": "newData.isString() && newData.val().length <= 100000"
+          },
+          "log": {
+            ".validate": "newData.isString() && newData.val().length <= 20000"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() <= now + 60000 && (!data.exists() || newData.val() === data.val())"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    }
+  }
+}

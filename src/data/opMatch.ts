@@ -3,14 +3,24 @@
  * Round 1 is random. Every later round groups last round's winners against winners and losers against losers;
  * players who sat out (or just joined) fill the middle. Partners are reshuffled to avoid repeat partnerships,
  * and whoever has played the most sits out first when there are more players than court spots.
+ *
+ * King of the Court mode: round 1 is random; after that the winning team stays on its court and the next players
+ * in line challenge them. Losers join the back of the line, so the waiting order carries from round to round.
  */
 export type Format = 'doubles' | 'singles'
 export type Player = { id: number; name: string; active: boolean }
-export type MatchKind = 'random' | 'winners' | 'losers' | 'mixed'
+export type Mode = 'op' | 'king'
+export type MatchKind = 'random' | 'winners' | 'losers' | 'mixed' | 'king' | 'queue'
 export type Match = { court: number; teams: [number[], number[]]; winner: 0 | 1 | null; score: [number | null, number | null]; kind: MatchKind }
 export type Round = { matches: Match[]; resting: number[] }
 export type LogEntry = { at: number; text: string }
-export type Session = { v: 1; title: string; format: Format; courts: number; players: Player[]; rounds: Round[]; log: LogEntry[] }
+/** Where the match is played: a listed court (with slug) or a name typed in by the organiser. */
+export type MatchCourt = { name: string; slug?: string }
+/**
+ * `id`/`createdAt` mark a match created on this device (it can be published to its court page).
+ * Copies opened from share links have neither, so they are never published as someone else's match.
+ */
+export type Session = { v: 1; id?: string; createdAt?: number; mode?: Mode; court?: MatchCourt; title: string; format: Format; courts: number; players: Player[]; rounds: Round[]; log: LogEntry[] }
 export type Standing = { player: Player; played: number; wins: number; losses: number }
 
 export const MAX_PLAYERS = 64
@@ -19,9 +29,26 @@ const MAX_LOG = 200
 export const teamSize = (format: Format) => (format === 'doubles' ? 2 : 1)
 const perMatch = (format: Format) => teamSize(format) * 2
 
-export function newSession(title: string, format: Format, courts: number, names: string[], now = Date.now()): Session {
+export const modeOf = (session: Session): Mode => session.mode ?? 'op'
+const KINDS: MatchKind[] = ['random', 'winners', 'losers', 'mixed', 'king', 'queue']
+
+export function newSession(title: string, format: Format, courts: number, names: string[], now = Date.now(), mode: Mode = 'op', court: MatchCourt | null = null): Session {
   const players = cleanNames(names).map((name, id) => ({ id, name, active: true }))
-  return { v: 1, title: title.trim().slice(0, 60) || 'Open play', format, courts: clampCourts(courts), players, rounds: [], log: [{ at: now, text: `Session created with ${players.length} players` }] }
+  const venue = cleanCourt(court)
+  return { v: 1, id: newId(), createdAt: now, mode, ...(venue ? { court: venue } : {}), title: title.trim().slice(0, 60) || 'Open play', format, courts: clampCourts(courts), players, rounds: [], log: [{ at: now, text: `Session created with ${players.length} players` }] }
+}
+
+const newId = () => {
+  const bytes = new Uint8Array(12)
+  crypto.getRandomValues(bytes)
+  return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
+}
+
+function cleanCourt(court: MatchCourt | null | undefined): MatchCourt | null {
+  const name = String(court?.name ?? '').trim().replace(/\s+/g, ' ').slice(0, 80)
+  if (!name) return null
+  const slug = typeof court?.slug === 'string' && /^[a-z0-9-]{1,120}$/.test(court.slug) ? court.slug : undefined
+  return slug ? { name, slug } : { name }
 }
 
 export const clampCourts = (n: number) => Math.min(MAX_COURTS, Math.max(1, Math.round(Number.isFinite(n) ? n : 1)))
@@ -103,6 +130,8 @@ export function generateRound(session: Session, random: () => number = Math.rand
   const size = perMatch(session.format)
   if (matches < 1) throw new Error(`Add at least ${size} active players to make a match.`)
 
+  if (previous && modeOf(session) === 'king') return kingRound(session, previous, matches, size, now)
+
   const table = new Map(standings(session).map(s => [s.player.id, s]))
   const rested = new Set(previous?.resting ?? [])
   const winners: number[] = [], losers: number[] = []
@@ -137,6 +166,37 @@ export function generateRound(session: Session, random: () => number = Math.rand
   }
   const next = { ...session, rounds: [...session.rounds, { matches: built, resting }] }
   return log(next, `Round ${next.rounds.length} generated: ${built.length} match${built.length === 1 ? '' : 'es'}${resting.length ? `, ${resting.length} resting` : ''}`, now)
+}
+
+/**
+ * King of the Court: each court's winners stay, the line (resting → newcomers → bumped winners → losers) fills the rest.
+ * Losers are queued last court first, so with no one waiting the losing teams swap courts instead of a rematch.
+ */
+function kingRound(session: Session, previous: Round, matches: number, size: number, now: number): Session {
+  const active = new Set(session.players.filter(p => p.active).map(p => p.id))
+  const half = size / 2
+  const stays = new Map<number, number[]>()
+  const bumped: number[] = [], losers: number[] = [], seen = new Set(previous.resting)
+  for (const match of [...previous.matches].reverse()) {
+    match.teams.flat().forEach(id => seen.add(id))
+    if (match.winner === null) continue
+    const win = match.teams[match.winner], lose = match.teams[1 - match.winner]
+    // A winning team keeps its court only while that court is still in play and the whole team is active.
+    if (match.court <= matches && win.every(id => active.has(id))) stays.set(match.court, win)
+    else bumped.unshift(...win)
+    losers.push(...lose)
+  }
+  const staying = new Set([...stays.values()].flat())
+  const newcomers = [...active].filter(id => !seen.has(id))
+  const line = [...new Set([...previous.resting, ...newcomers, ...bumped, ...losers])].filter(id => active.has(id) && !staying.has(id))
+  const built: Match[] = []
+  for (let court = 1; court <= matches; court++) {
+    const king = stays.get(court)
+    const teams: [number[], number[]] = [king ?? line.splice(0, half), line.splice(0, half)]
+    built.push({ court, teams, winner: null, score: [null, null], kind: king ? 'king' : 'queue' })
+  }
+  const next = { ...session, rounds: [...session.rounds, { matches: built, resting: line }] }
+  return log(next, `Round ${next.rounds.length} generated: ${built.length} match${built.length === 1 ? '' : 'es'}${line.length ? `, ${line.length} waiting` : ''}`, now)
 }
 
 export const teamName = (session: Session, team: number[]) => team.map(id => nameOf(session, id)).join(' & ')
@@ -198,7 +258,7 @@ export const setCourts = (session: Session, courts: number, now = Date.now()) =>
 
 /* ---------- Share links: compact, URL-safe ---------- */
 
-type Packed = { v: 1; t: string; f: 'd' | 's'; c: number; p: [string, 0 | 1][]; r: [number[][], (number | null)[][]][] }
+type Packed = { v: 1; m?: 'k'; k?: [string, string?]; t: string; f: 'd' | 's'; c: number; p: [string, 0 | 1][]; r: [number[][], (number | null)[][]][] }
 
 const toBase64Url = (text: string) => {
   const bytes = new TextEncoder().encode(text)
@@ -215,11 +275,12 @@ const fromBase64Url = (value: string) => {
 export function encodeSession(session: Session): string {
   const index = new Map(session.players.map((p, i) => [p.id, i]))
   const packed: Packed = {
-    v: 1, t: session.title, f: session.format === 'doubles' ? 'd' : 's', c: session.courts,
+    v: 1, ...(modeOf(session) === 'king' ? { m: 'k' as const } : {}),
+    ...(session.court ? { k: (session.court.slug ? [session.court.name, session.court.slug] : [session.court.name]) as [string, string?] } : {}), t: session.title, f: session.format === 'doubles' ? 'd' : 's', c: session.courts,
     p: session.players.map(p => [p.name, p.active ? 1 : 0]),
     // Each match: [teamA..., -1, teamB..., -2, winner(-1 none)], then scores.
     r: session.rounds.map(r => [
-      r.matches.map(m => [...m.teams[0].map(id => index.get(id)!), -1, ...m.teams[1].map(id => index.get(id)!), -2, m.winner ?? -1, ['random', 'winners', 'losers', 'mixed'].indexOf(m.kind)]),
+      r.matches.map(m => [...m.teams[0].map(id => index.get(id)!), -1, ...m.teams[1].map(id => index.get(id)!), -2, m.winner ?? -1, KINDS.indexOf(m.kind)]),
       [r.resting.map(id => index.get(id)!), ...r.matches.map(m => m.score)],
     ]),
   }
@@ -232,7 +293,6 @@ export function decodeSession(value: string, now = Date.now()): Session | null {
     if (p.v !== 1 || !Array.isArray(p.p) || !Array.isArray(p.r) || p.p.length > MAX_PLAYERS) return null
     const players = p.p.map(([name, active], id) => ({ id, name: String(name).slice(0, 40), active: active === 1 }))
     const valid = (id: unknown): id is number => Number.isInteger(id) && (id as number) >= 0 && (id as number) < players.length
-    const kinds: MatchKind[] = ['random', 'winners', 'losers', 'mixed']
     const rounds: Round[] = p.r.map(([matches, [resting, ...scores]]) => ({
       resting: (resting as number[]).filter(valid),
       matches: matches.map((m, i) => {
@@ -240,11 +300,12 @@ export function decodeSession(value: string, now = Date.now()): Session | null {
         const teams: [number[], number[]] = [m.slice(0, split).filter(valid), m.slice(split + 1, end).filter(valid)]
         const winner = m[end + 1] === 0 || m[end + 1] === 1 ? (m[end + 1] as 0 | 1) : null
         const score = (scores[i] ?? [null, null]).map(s => (typeof s === 'number' ? s : null)) as [number | null, number | null]
-        return { court: i + 1, teams, winner, score, kind: kinds[m[end + 2]] ?? 'mixed' }
+        return { court: i + 1, teams, winner, score, kind: KINDS[m[end + 2]] ?? 'mixed' }
       }),
     }))
+    const court = Array.isArray(p.k) ? cleanCourt({ name: p.k[0], slug: p.k[1] }) : null
     return {
-      v: 1, title: String(p.t || 'Open play').slice(0, 60), format: p.f === 's' ? 'singles' : 'doubles', courts: clampCourts(p.c),
+      v: 1, mode: p.m === 'k' ? 'king' : 'op', ...(court ? { court } : {}), title: String(p.t || 'Open play').slice(0, 60), format: p.f === 's' ? 'singles' : 'doubles', courts: clampCourts(p.c),
       players, rounds, log: [{ at: now, text: 'Opened from a shared link' }],
     }
   } catch { return null }
@@ -255,12 +316,13 @@ export function decodeSession(value: string, now = Date.now()): Session | null {
 /** Each page keeps its own match: the homepage, and one per court. */
 export const STORAGE_KEY = 'events-ph:op-match'
 export const courtStorageKey = (slug: string) => `${STORAGE_KEY}:court:${slug}`
-export type Stored = { session: Session | null; open: boolean }
+/** `mode` is the match type picked from "Create Match"; it can differ from a saved session's until a new one is created. */
+export type Stored = { session: Session | null; open: boolean; mode?: Mode }
 
 export function loadStored(key = STORAGE_KEY): Stored {
   try {
     const value = JSON.parse(localStorage.getItem(key) ?? 'null') as Stored | null
-    if (value && typeof value === 'object' && (value.session === null || value.session?.v === 1)) return { session: value.session, open: !!value.open }
+    if (value && typeof value === 'object' && (value.session === null || value.session?.v === 1)) return { session: value.session, open: !!value.open, mode: value.mode === 'king' ? 'king' : value.session ? modeOf(value.session) : 'op' }
   } catch { /* storage blocked or corrupt: start fresh */ }
   return { session: null, open: false }
 }

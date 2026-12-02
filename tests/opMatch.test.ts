@@ -99,3 +99,53 @@ test('share codes round-trip players, rounds, results and scores', () => {
   expect(back.log[0].text).toBe('Opened from a shared link')
   expect(decodeSession('not-valid')).toBeNull()
 })
+
+test('king of the court: winners stay, the line challenges, losers go to the back', () => {
+  let s = generateRound(newSession('KOTC', 'doubles', 2, [...names, 'Ivy', 'Jo'], 0, 'king'), seeded())
+  expect(s.rounds[0].matches.every(m => m.kind === 'random')).toBe(true)
+  const [w1, l1] = s.rounds[0].matches[0].teams
+  const [l2, w2] = s.rounds[0].matches[1].teams
+  const waiting = s.rounds[0].resting
+  s = setWinner(setWinner(s, 0, 0), 1, 1)
+  s = generateRound(s, seeded(2))
+  const [c1, c2] = s.rounds[1].matches
+  expect(c1.teams[0]).toEqual(w1)
+  expect(c2.teams[0]).toEqual(w2)
+  expect([c1.kind, c2.kind]).toEqual(['king', 'king'])
+  // The two waiting players challenge court 1; court 2's losers (queued first) challenge court 2.
+  expect(c1.teams[1]).toEqual(waiting)
+  expect(c2.teams[1]).toEqual(l2)
+  expect(s.rounds[1].resting).toEqual(l1)
+})
+
+test('king of the court: no one waiting swaps losing teams; a paused winner frees the court', () => {
+  let s = generateRound(newSession('KOTC', 'singles', 2, ['A', 'B', 'C', 'D'], 0, 'king'), seeded())
+  const [[a], [b]] = s.rounds[0].matches[0].teams
+  const [[c], [d]] = s.rounds[0].matches[1].teams
+  s = generateRound(winAll(s), seeded())
+  expect(s.rounds[1].matches.map(m => m.teams.flat())).toEqual([[a, d], [c, b]])
+  s = togglePlayer(winAll(s), a)
+  s = addPlayers(s, ['E'])
+  s = generateRound(s, seeded())
+  expect(s.rounds[1 + 1].matches[0].kind).toBe('queue')
+  expect(s.rounds[2].matches[1].teams[0]).toEqual([c])
+})
+
+test('king mode survives share links and old sessions default to OP', () => {
+  const s = generateRound(newSession('KOTC', 'singles', 1, ['A', 'B', 'C'], 0, 'king'), seeded())
+  expect(decodeSession(encodeSession(s))!.mode).toBe('king')
+  expect(decodeSession(encodeSession(generateRound(newSession('OP', 'singles', 1, ['A', 'B']), seeded())))!.mode).toBe('op')
+  const kinged = winAll(s)
+  const next = generateRound(kinged, seeded())
+  expect(decodeSession(encodeSession(next))!.rounds[1].matches[0].kind).toBe('king')
+})
+
+test('court name is cleaned, optional, and travels in share links', () => {
+  const s = newSession('Sat', 'singles', 1, ['A', 'B'], 0, 'op', { name: '  Smash   Club ', slug: 'smash-club' })
+  expect(s.court).toEqual({ name: 'Smash Club', slug: 'smash-club' })
+  expect(decodeSession(encodeSession(s))!.court).toEqual({ name: 'Smash Club', slug: 'smash-club' })
+  const custom = newSession('Sat', 'singles', 1, ['A', 'B'], 0, 'op', { name: 'Barangay Gym', slug: '../bad' })
+  expect(custom.court).toEqual({ name: 'Barangay Gym' })
+  expect(decodeSession(encodeSession(custom))!.court).toEqual({ name: 'Barangay Gym' })
+  expect(newSession('Sat', 'singles', 1, ['A', 'B'], 0, 'op', { name: '  ' }).court).toBeUndefined()
+})
